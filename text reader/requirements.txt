@@ -1,0 +1,7 @@
+ultralytics>=8.3.0
+easyocr>=1.7.2
+opencv-python>=4.9.0
+numpy
+
+# Raspberry Pi: ใช้ opencv-python-headless ถ้าไม่ต้องเปิดหน้าต่างภาพ
+# และ pip install ncnn ถ้าจะใช้โมเดลแบบ *_ncnn_model

@@ -1,0 +1,599 @@
+[
+ {
+  "f": "20260929_083336_0cad6d718fc8.jpg",
+  "gt": null,
+  "y": {
+   "type": null,
+   "cconf": 0,
+   "digits": "",
+   "dconf": [],
+   "t_cnt": 0.13037891598651186,
+   "t_dig": 0,
+   "n_cnt": 0
+  },
+  "cells": "",
+  "cells_src": null,
+  "t_cells": 0.27228666696464643
+ },
+ {
+  "f": "20260929_085704_7701fbfe0c34.jpg",
+  "gt": null,
+  "y": {
+   "type": null,
+   "cconf": 0,
+   "digits": "",
+   "dconf": [],
+   "t_cnt": 0.13679683295777068,
+   "t_dig": 0,
+   "n_cnt": 0
+  },
+  "cells": "",
+  "cells_src": null,
+  "t_cells": 0.12976095802150667
+ },
+ {
+  "f": "20260929_100712_6ca125a485c7.jpg",
+  "gt": null,
+  "y": {
+   "type": null,
+   "cconf": 0,
+   "digits": "",
+   "dconf": [],
+   "t_cnt": 0.13251845800550655,
+   "t_dig": 0,
+   "n_cnt": 0
+  },
+  "cells": "",
+  "cells_src": null,
+  "t_cells": 0.13468583294888958
+ },
+ {
+  "f": "20260930_065650_80753a2f01f8.jpg",
+  "gt": null,
+  "y": {
+   "type": null,
+   "cconf": 0,
+   "digits": "",
+   "dconf": [],
+   "t_cnt": 0.13905041699763387,
+   "t_dig": 0,
+   "n_cnt": 0
+  },
+  "cells": "",
+  "cells_src": null,
+  "t_cells": 0.2610292080207728
+ },
+ {
+  "f": "20261001_081303_4acdb30a1108.jpg",
+  "gt": null,
+  "y": {
+   "type": null,
+   "cconf": 0,
+   "digits": "",
+   "dconf": [],
+   "t_cnt": 0.13754175003850833,
+   "t_dig": 0,
+   "n_cnt": 0
+  },
+  "cells": "",
+  "cells_src": null,
+  "t_cells": 0.2124352080281824
+ },
+ {
+  "f": "20261001_081650_d8fa0c27c141.jpg",
+  "gt": null,
+  "y": {
+   "type": null,
+   "cconf": 0,
+   "digits": "",
+   "dconf": [],
+   "t_cnt": 0.13485412497539073,
+   "t_dig": 0,
+   "n_cnt": 0
+  },
+  "cells": "",
+  "cells_src": null,
+  "t_cells": 0.1412751249736175
+ },
+ {
+  "f": "20261006_121028_ef83cedd41c2.jpg",
+  "gt": null,
+  "y": {
+   "type": null,
+   "cconf": 0,
+   "digits": "",
+   "dconf": [],
+   "t_cnt": 0.12880433298414573,
+   "t_dig": 0,
+   "n_cnt": 0
+  },
+  "cells": "",
+  "cells_src": null,
+  "t_cells": 0.13928941695485264
+ },
+ {
+  "f": "20261006_123500_64aa2472ff34.jpg",
+  "gt": null,
+  "y": {
+   "type": null,
+   "cconf": 0,
+   "digits": "",
+   "dconf": [],
+   "t_cnt": 0.13801983394660056,
+   "t_dig": 0,
+   "n_cnt": 0
+  },
+  "cells": "",
+  "cells_src": null,
+  "t_cells": 0.11248037498444319
+ },
+ {
+  "f": "20261006_123523_13c9eb33fedc.jpg",
+  "gt": null,
+  "y": {
+   "type": null,
+   "cconf": 0,
+   "digits": "",
+   "dconf": [],
+   "t_cnt": 0.13767729100072756,
+   "t_dig": 0,
+   "n_cnt": 0
+  },
+  "cells": "",
+  "cells_src": null,
+  "t_cells": 0.13519179198192433
+ },
+ {
+  "f": "20261006_123532_c11e2b1fa816.jpg",
+  "gt": null,
+  "y": {
+   "type": null,
+   "cconf": 0,
+   "digits": "",
+   "dconf": [],
+   "t_cnt": 0.13301329198293388,
+   "t_dig": 0,
+   "n_cnt": 0
+  },
+  "cells": "",
+  "cells_src": null,
+  "t_cells": 0.14274354197550565
+ },
+ {
+  "f": "20261006_123549_5e75236fb3a7.jpg",
+  "gt": null,
+  "y": {
+   "type": null,
+   "cconf": 0,
+   "digits": "",
+   "dconf": [],
+   "t_cnt": 0.12631979101570323,
+   "t_dig": 0,
+   "n_cnt": 0
+  },
+  "cells": "",
+  "cells_src": null,
+  "t_cells": 0.10063724999781698
+ },
+ {
+  "f": "20261006_123636_f6b37ac1a257.jpg",
+  "gt": null,
+  "y": {
+   "type": null,
+   "cconf": 0,
+   "digits": "",
+   "dconf": [],
+   "t_cnt": 0.12799995800014585,
+   "t_dig": 0,
+   "n_cnt": 0
+  },
+  "cells": "",
+  "cells_src": null,
+  "t_cells": 0.12219591601751745
+ },
+ {
+  "f": "20261006_131347_e1c5178e305f.jpg",
+  "gt": null,
+  "y": {
+   "type": null,
+   "cconf": 0,
+   "digits": "",
+   "dconf": [],
+   "t_cnt": 0.1320440829731524,
+   "t_dig": 0,
+   "n_cnt": 0
+  },
+  "cells": "",
+  "cells_src": "reai",
+  "t_cells": 0.009297374985180795
+ },
+ {
+  "f": "20261006_131643_b34984496561.jpg",
+  "gt": null,
+  "y": {
+   "type": null,
+   "cconf": 0,
+   "digits": "",
+   "dconf": [],
+   "t_cnt": 0.14938429201720282,
+   "t_dig": 0,
+   "n_cnt": 0
+  },
+  "cells": "",
+  "cells_src": "reai",
+  "t_cells": 0.014391500037163496
+ },
+ {
+  "f": "20261006_131811_827d1cb4dfeb.jpg",
+  "gt": null,
+  "y": {
+   "type": null,
+   "cconf": 0,
+   "digits": "",
+   "dconf": [],
+   "t_cnt": 0.13251641695387661,
+   "t_dig": 0,
+   "n_cnt": 0
+  },
+  "cells": "",
+  "cells_src": "reai",
+  "t_cells": 0.01006150001194328
+ },
+ {
+  "f": "20261006_131824_2f29b0fd6bb6.jpg",
+  "gt": null,
+  "y": {
+   "type": null,
+   "cconf": 0,
+   "digits": "",
+   "dconf": [],
+   "t_cnt": 0.180471875006333,
+   "t_dig": 0,
+   "n_cnt": 0
+  },
+  "cells": "",
+  "cells_src": "reai",
+  "t_cells": 0.010532665997743607
+ },
+ {
+  "f": "20261006_131835_b89b128f8ed8.jpg",
+  "gt": null,
+  "y": {
+   "type": null,
+   "cconf": 0,
+   "digits": "",
+   "dconf": [],
+   "t_cnt": 0.143196250020992,
+   "t_dig": 0,
+   "n_cnt": 0
+  },
+  "cells": "",
+  "cells_src": "reai",
+  "t_cells": 0.00972395803546533
+ },
+ {
+  "f": "20261006_133431_d4b022993f1c.jpg",
+  "gt": null,
+  "y": {
+   "type": null,
+   "cconf": 0,
+   "digits": "",
+   "dconf": [],
+   "t_cnt": 0.13930104195605963,
+   "t_dig": 0,
+   "n_cnt": 0
+  },
+  "cells": "",
+  "cells_src": null,
+  "t_cells": 0.10339508298784494
+ },
+ {
+  "f": "20261006_134404_0433b74e258b.jpg",
+  "gt": null,
+  "y": {
+   "type": null,
+   "cconf": 0,
+   "digits": "",
+   "dconf": [],
+   "t_cnt": 0.1341401250101626,
+   "t_dig": 0,
+   "n_cnt": 0
+  },
+  "cells": "",
+  "cells_src": "reai",
+  "t_cells": 0.009019457967951894
+ },
+ {
+  "f": "20261006_134415_2fb780151126.jpg",
+  "gt": null,
+  "y": {
+   "type": null,
+   "cconf": 0,
+   "digits": "",
+   "dconf": [],
+   "t_cnt": 0.1482660000328906,
+   "t_dig": 0,
+   "n_cnt": 0
+  },
+  "cells": "",
+  "cells_src": "reai",
+  "t_cells": 0.010664457979146391
+ },
+ {
+  "f": "20261006_134427_2a3aee1e4a37.jpg",
+  "gt": null,
+  "y": {
+   "type": null,
+   "cconf": 0,
+   "digits": "",
+   "dconf": [],
+   "t_cnt": 0.1414918750524521,
+   "t_dig": 0,
+   "n_cnt": 0
+  },
+  "cells": "",
+  "cells_src": "reai",
+  "t_cells": 0.010010999976657331
+ },
+ {
+  "f": "20261006_134534_661f570de758.jpg",
+  "gt": null,
+  "y": {
+   "type": null,
+   "cconf": 0,
+   "digits": "",
+   "dconf": [],
+   "t_cnt": 0.13244354201015085,
+   "t_dig": 0,
+   "n_cnt": 0
+  },
+  "cells": "",
+  "cells_src": "reai",
+  "t_cells": 0.00916466600028798
+ },
+ {
+  "f": "20261006_134603_e1cd470cf3f3.jpg",
+  "gt": null,
+  "y": {
+   "type": null,
+   "cconf": 0,
+   "digits": "",
+   "dconf": [],
+   "t_cnt": 0.13333012495422736,
+   "t_dig": 0,
+   "n_cnt": 0
+  },
+  "cells": "",
+  "cells_src": "reai",
+  "t_cells": 0.009415749984327704
+ },
+ {
+  "f": "20261006_134649_e4d405ddfd8b.jpg",
+  "gt": null,
+  "y": {
+   "type": null,
+   "cconf": 0,
+   "digits": "",
+   "dconf": [],
+   "t_cnt": 0.12676275003468618,
+   "t_dig": 0,
+   "n_cnt": 0
+  },
+  "cells": "",
+  "cells_src": "reai",
+  "t_cells": 0.009312082955148071
+ },
+ {
+  "f": "20261007_105509_f2fac5f5b006.jpg",
+  "gt": {
+   "type": "water",
+   "digits": "1234",
+   "what": "การ์ดกลมถือด้วยมือ ไม่มีกรอบ REAI"
+  },
+  "y": {
+   "type": null,
+   "cconf": 0,
+   "digits": "",
+   "dconf": [],
+   "t_cnt": 0.1248227910255082,
+   "t_dig": 0,
+   "n_cnt": 0
+  },
+  "cells": "1234",
+  "cells_src": "row",
+  "t_cells": 0.1330731250345707
+ },
+ {
+  "f": "20261007_131522_54d5eb9b0561.jpg",
+  "gt": {
+   "type": "water",
+   "digits": "",
+   "what": "REAI ทรงกลม ช่องว่าง"
+  },
+  "y": {
+   "type": null,
+   "cconf": 0,
+   "digits": "",
+   "dconf": [],
+   "t_cnt": 0.1259023750317283,
+   "t_dig": 0,
+   "n_cnt": 0
+  },
+  "cells": "29",
+  "cells_src": "reai",
+  "t_cells": 0.009198207990266383
+ },
+ {
+  "f": "20261012_120422_9bd97858ef3b.jpg",
+  "gt": {
+   "type": "elec",
+   "digits": "6201",
+   "what": "REAI สี่เหลี่ยม"
+  },
+  "y": {
+   "type": "water",
+   "cconf": 0.39,
+   "box": [
+    580,
+    367,
+    1208,
+    552
+   ],
+   "n_cnt": 1,
+   "digits": "6201",
+   "dconf": [
+    0.88,
+    0.91,
+    0.88,
+    0.89
+   ],
+   "t_cnt": 0.13816441700328141,
+   "t_dig": 0.09751662501366809
+  },
+  "cells": "6201",
+  "cells_src": "row",
+  "t_cells": 0.11457770800916478
+ },
+ {
+  "f": "20261012_120807_0dabeb1c277a.jpg",
+  "gt": {
+   "type": "water",
+   "digits": "8785",
+   "what": "REAI ทรงกลม ใกล้"
+  },
+  "y": {
+   "type": null,
+   "cconf": 0,
+   "digits": "",
+   "dconf": [],
+   "t_cnt": 0.12577895901631564,
+   "t_dig": 0,
+   "n_cnt": 0
+  },
+  "cells": "",
+  "cells_src": null,
+  "t_cells": 0.11638433299958706
+ },
+ {
+  "f": "20261012_120837_1e4dbca8f02c.jpg",
+  "gt": {
+   "type": "water",
+   "digits": "7527",
+   "what": "REAI ทรงกลม เอียง"
+  },
+  "y": {
+   "type": null,
+   "cconf": 0,
+   "digits": "",
+   "dconf": [],
+   "t_cnt": 0.1250725410063751,
+   "t_dig": 0,
+   "n_cnt": 0
+  },
+  "cells": "",
+  "cells_src": null,
+  "t_cells": 0.10086941695772111
+ },
+ {
+  "f": "20261012_120901_4daff1cffdbf.jpg",
+  "gt": {
+   "type": "water",
+   "digits": "7527",
+   "what": "REAI ทรงกลม ใกล้มาก"
+  },
+  "y": {
+   "type": null,
+   "cconf": 0,
+   "digits": "",
+   "dconf": [],
+   "t_cnt": 0.12075262499274686,
+   "t_dig": 0,
+   "n_cnt": 0
+  },
+  "cells": "",
+  "cells_src": null,
+  "t_cells": 0.1190795410075225
+ },
+ {
+  "f": "20261014_123732_d20fd19d6c7a.jpg",
+  "gt": {
+   "type": "elec",
+   "digits": "2664",
+   "what": "REAI สี่เหลี่ยม"
+  },
+  "y": {
+   "type": "water",
+   "cconf": 0.3,
+   "box": [
+    748,
+    531,
+    1151,
+    718
+   ],
+   "n_cnt": 1,
+   "digits": "2664",
+   "dconf": [
+    0.84,
+    0.9,
+    0.9,
+    0.81
+   ],
+   "t_cnt": 0.12826374999713153,
+   "t_dig": 0.02370795904425904
+  },
+  "cells": "2664",
+  "cells_src": "row",
+  "t_cells": 0.1138831659918651
+ },
+ {
+  "f": "20261014_123743_ee35aa618aaa.jpg",
+  "gt": {
+   "type": "elec",
+   "digits": "6201",
+   "what": "REAI สี่เหลี่ยม"
+  },
+  "y": {
+   "type": null,
+   "cconf": 0,
+   "digits": "",
+   "dconf": [],
+   "t_cnt": 0.12034129101084545,
+   "t_dig": 0,
+   "n_cnt": 0
+  },
+  "cells": "",
+  "cells_src": null,
+  "t_cells": 0.1010349589632824
+ },
+ {
+  "f": "20261014_123821_79f670d86ce3.jpg",
+  "gt": {
+   "type": "elec",
+   "digits": "5977",
+   "what": "REAI สี่เหลี่ยม"
+  },
+  "y": {
+   "type": "water",
+   "cconf": 0.35,
+   "box": [
+    574,
+    532,
+    1035,
+    688
+   ],
+   "n_cnt": 1,
+   "digits": "5977",
+   "dconf": [
+    0.85,
+    0.9,
+    0.91,
+    0.92
+   ],
+   "t_cnt": 0.1242514579789713,
+   "t_dig": 0.020022584008984268
+  },
+  "cells": "",
+  "cells_src": null,
+  "t_cells": 0.1036697500385344
+ }
+]

@@ -1,3 +1,4 @@
+import { cadSpriteRect } from './motion-cad.mjs?v=20261004c';
 import { DEFAULTS, clamp, deriveGeometry, emptyPose, simulateDuration, stepPose, wheelRpmToMotion } from './kinematics.mjs';
 
 const $ = (id) => document.getElementById(id);
@@ -7,6 +8,8 @@ const controls = {
   leftRpm: $('left-rpm'), rightRpm: $('right-rpm'),
 };
 const simulationView = $('simulation');
+let motionCad = null;
+let viewZoom = 1;
 let pose = emptyPose();
 let history = [{ xM: 0, yM: 0 }];
 let running = false;
@@ -84,9 +87,9 @@ function setPreset(name) {
 function worldTransform() {
   const points = history.concat([{ xM: pose.xM, yM: pose.yM }]);
   const farthestPoint = Math.max(...points.map(p => Math.max(Math.abs(p.xM), Math.abs(p.yM))));
-  const extent = Math.max(1.25, farthestPoint + .65);
+  const extent = viewZoom > 1 ? 1.25 / viewZoom : Math.max(1.25, farthestPoint + .65);
   const scale = 720 / (2 * extent);
-  return { scale, cx: 600, cy: 360, extent };
+  return { scale, cx:600-(viewZoom > 1 ? pose.xM*scale : 0), cy:360+(viewZoom > 1 ? pose.yM*scale : 0), extent };
 }
 
 function draw() {
@@ -95,11 +98,14 @@ function draw() {
   $('grid-scale').textContent = `${gridM} m`;
   const grid = $('grid-lines');
   grid.replaceChildren();
-  const span = Math.ceil(extent / gridM) * gridM;
-  for (let m = -span; m <= span + 1e-9; m += gridM) {
-    const x = cx + m * scale, y = cy - m * scale;
-    grid.append(svgLine(x, 0, x, 720), svgLine(0, y, 1200, y));
+  for (let i = Math.ceil(-cx / scale / gridM); i <= Math.floor((1200-cx) / scale / gridM); i++) {
+    const x = cx+i*gridM*scale; grid.append(svgLine(x,0,x,720));
   }
+  for (let i = Math.ceil((cy-720) / scale / gridM); i <= Math.floor(cy / scale / gridM); i++) {
+    const y = cy-i*gridM*scale; grid.append(svgLine(0,y,1200,y));
+  }
+  for (const key of ['y1','y2']) $('field-x-axis').setAttribute(key,cy);
+  for (const key of ['x1','x2']) $('field-y-axis').setAttribute(key,cx);
   $('path-line').setAttribute('points', history.map(p => `${cx + p.xM * scale},${cy - p.yM * scale}`).join(' '));
   const robotX = cx + pose.xM * scale;
   const robotY = cy - pose.yM * scale;
@@ -136,6 +142,8 @@ function drawGeometry() {
   const label = (point, text, cls = 'geo-label') => add('text', {x:point[0],y:point[1],class:cls}, text);
   const shift = (point, distance) => [point[0] + forward[0] * distance, point[1] + forward[1] * distance];
   const dot = point => add('circle',{cx:point[0],cy:point[1],r:5,class:'geo-dot'});
+  if (motionCad) add('image', {...cadSpriteRect(motionCad,scale), href:`./assets/${motionCad.topImage}`,
+    preserveAspectRatio:'none', class:'motion-geometry-cad', transform:`translate(${centre[0]} ${centre[1]}) rotate(${-angle*180/Math.PI})`});
   line([80,570],[230,570],'geo-axis'); line([80,570],[80,435],'geo-axis');
   label([235,577],'x'); label([65,428],'y');
   line(shift(at(low-b*.35),0),shift(at(high+b*.35),0),'geo-guide');
@@ -175,10 +183,17 @@ function drawRobot(x, y, theta, scale) {
   const wheelD = p.wheelDiameterMm / 1000 * scale; const wheelW = p.wheelWidthMm / 1000 * scale; const track = p.trackWidthMm / 1000 * scale;
   const robot = $('robot-g');
   robot.setAttribute('transform', `translate(${x} ${y}) rotate(${-theta * 180 / Math.PI})`);
-  setRect($('robot-body'), -length / 2, -width / 2, length, width, Math.min(22, width * .2));
+  $('robot-body').toggleAttribute('hidden', Boolean(motionCad));
+  $('robot-cad-image').toggleAttribute('hidden', !motionCad);
+  if (motionCad) for (const [key,value] of Object.entries(cadSpriteRect(motionCad,scale))) $('robot-cad-image').setAttribute(key,value);
+  else setRect($('robot-body'), -length / 2, -width / 2, length, width, Math.min(22, width * .2));
   setRect($('wheel-left'), -wheelD / 2, -track / 2 - wheelW / 2, wheelD, wheelW, 3);
   setRect($('wheel-right'), -wheelD / 2, track / 2 - wheelW / 2, wheelD, wheelW, 3);
-  $('robot-arrow').setAttribute('transform', `scale(${Math.max(.55, length / 115)})`);
+  if (motionCad) {
+    const nose = cadSpriteRect(motionCad,scale);
+    $('robot-arrow').setAttribute('d','M 0 0 L -14 -7 L -14 7 Z');
+    $('robot-arrow').setAttribute('transform',`translate(${nose.x+nose.width+20} 0)`);
+  } else $('robot-arrow').setAttribute('transform', `scale(${Math.max(.55, length / 115)})`);
 }
 
 function setRect(element, x, y, width, height, radius) {
@@ -215,6 +230,7 @@ $('pause').addEventListener('click', () => { running = false; $('sim-state').tex
 $('reset-simulation').addEventListener('click', resetSimulation);
 $('reset-parameters').addEventListener('click', () => { controls.wheelDiameterMm.value = DEFAULTS.wheelDiameterMm; controls.wheelWidthMm.value = DEFAULTS.wheelWidthMm; controls.trackWidthMm.value = DEFAULTS.trackWidthMm; controls.countsPerRev.value = DEFAULTS.countsPerRev; controls.ratedRpm.value = DEFAULTS.ratedRpm; controls.duration.value = 5; setPreset('forward'); resetSimulation(); });
 window.addEventListener('resize', draw);
+$('motion-zoom').addEventListener('change', () => { viewZoom = Number($('motion-zoom').value); draw(); });
 
 class CadPreview {
   constructor(canvasElement) { this.canvas = canvasElement; this.ctx = canvasElement.getContext('2d'); this.meshes = []; this.angle = -.65; this.pitch = .78; this.last = performance.now(); this.drag = null; this.active = false; this.part = null; this.requestId = 0; this.bind(); }
@@ -250,9 +266,21 @@ document.querySelectorAll('[data-cad-mode]').forEach(button => button.addEventLi
   cadPreview.active = false; cadPreview.requestId++;
   $('cad-assembly').hidden = mode !== 'assembly';
   $('cad-photos').hidden = mode !== 'photos';
+  $('cad-top').hidden = mode !== 'top';
   $('cad-part').hidden = mode !== 'lower' && mode !== 'upper';
   document.querySelectorAll('[data-cad-mode]').forEach(item => item.setAttribute('aria-pressed', item === button ? 'true' : 'false'));
   if (mode === 'lower' || mode === 'upper') cadPreview.load(mode);
-  else { $('cad-status').textContent = mode === 'assembly' ? 'Assembly จาก Fusion' : 'ภาพหุ่นจริงจากผู้ใช้'; $('cad-status').className = 'cad-status ok'; }
+  else { $('cad-status').textContent = mode === 'photos' ? 'ภาพหุ่นจริงจากผู้ใช้' : 'Assam3 · รุ่นล่าสุด'; $('cad-status').className = 'cad-status ok'; }
 }));
+fetch('./assets/motion-assam3.json').then(response => {
+  if (!response.ok) throw new Error(`HTTP ${response.status}`); return response.json();
+}).then(async cad => {
+  cadSpriteRect(cad,1000);
+  const sprite = new Image();
+  await new Promise((resolve,reject) => { sprite.onload=resolve; sprite.onerror=()=>reject(new Error('โหลดภาพมุมบนไม่ได้')); sprite.src=`./assets/${cad.topImage}`; });
+  motionCad = cad;
+  $('robot-cad-image').setAttribute('href',sprite.src);
+  $('motion-cad-note').textContent = 'Assam3 รุ่นล่าสุด · จุด C = กึ่งกลางเพลาล้อขับ · ด้านรู/กล้องเป็นทิศเดินหน้า · กรอบสีส้มแสดงมิติล้อจากอินพุต แยกจากล้อใน CAD (C59) · ยังไม่มีล้อฟรี 4 ล้อใน STL นี้';
+  draw();
+}).catch(error => { $('motion-cad-note').textContent = `โหลด Assam3 ไม่ได้ (${error.message}) · ภาพสี่เหลี่ยมเป็นสัญลักษณ์สำรอง`; });
 updateReadout(); draw(); requestAnimationFrame(animate);

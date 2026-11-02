@@ -1,0 +1,263 @@
+{
+  "date": "2026-10-13",
+  "assumptions": {
+    "theta0": 20.25,
+    "theta1": 50.25,
+    "physicalServoDeltaDeg": 60,
+    "geometryOrigin": "CAD model base, positive y vertical",
+    "uiCalibration": "unmeasured; this is an assumed physical stroke, not verified UI 0–60",
+    "FF6Location": "unresolved, both cases retained",
+    "loading": "quasistatic raising; no angular acceleration or measured friction",
+    "eta": "1/.8/.65 hypothetical mechanical efficiencies during raising",
+    "torqueCapacity": "11 kgf.cm is catalog stall reference, not continuous rated torque"
+  },
+  "cases": [
+    {
+      "id": "A",
+      "description": "FF6 lifted with camera",
+      "mTopG": 300.36,
+      "massMastG": 696.1300000000005,
+      "rows": [
+        {
+          "physicalServoDeltaAssumedDeg": 0,
+          "theta": 20.25,
+          "H": 125.01163337344553,
+          "hMast": 258.51163337344553,
+          "cgY": 116.78087188567153,
+          "tauIdealKgfCm": 7.629412736990973,
+          "tauEta08": 9.536765921238716,
+          "tauEta065": 11.73755805690919,
+          "stallRatioIdeal": 1.4417885595134783,
+          "stallRatioEta065": 0.9371625636837609
+        },
+        {
+          "physicalServoDeltaAssumedDeg": 10,
+          "theta": 25.25,
+          "H": 153.9593989867886,
+          "hMast": 287.45939898678864,
+          "cgY": 135.5550657382168,
+          "tauIdealKgfCm": 7.341815884801082,
+          "tauEta08": 9.177269856001352,
+          "tauEta065": 11.295101361232433,
+          "stallRatioIdeal": 1.4982669373079809,
+          "stallRatioEta065": 0.9738735092501876
+        },
+        {
+          "physicalServoDeltaAssumedDeg": 20,
+          "theta": 30.25,
+          "H": 181.6796072663618,
+          "hMast": 315.1796072663618,
+          "cgY": 153.5330256331512,
+          "tauIdealKgfCm": 6.994478515650644,
+          "tauEta08": 8.743098144563305,
+          "tauEta065": 10.760736177924068,
+          "stallRatioIdeal": 1.5726690668055834,
+          "stallRatioEta065": 1.0222348934236292
+        },
+        {
+          "physicalServoDeltaAssumedDeg": 30,
+          "theta": 35.25,
+          "H": 207.94662836041886,
+          "hMast": 341.44662836041886,
+          "cgY": 170.5683953101529,
+          "tauIdealKgfCm": 6.590115961798433,
+          "tauEta08": 8.23764495224804,
+          "tauEta065": 10.138639941228357,
+          "stallRatioIdeal": 1.6691663794331952,
+          "stallRatioEta065": 1.0849581466315772
+        },
+        {
+          "physicalServoDeltaAssumedDeg": 40,
+          "theta": 40.25,
+          "H": 232.54570592603704,
+          "hMast": 366.04570592603704,
+          "cgY": 186.52187117637163,
+          "tauIdealKgfCm": 6.131662358264417,
+          "tauEta08": 7.66457794783052,
+          "tauEta065": 9.433326705022179,
+          "stallRatioIdeal": 1.7939670120899447,
+          "stallRatioEta065": 1.1660785578584643
+        },
+        {
+          "physicalServoDeltaAssumedDeg": 50,
+          "theta": 45.25,
+          "H": 255.27396181458266,
+          "hMast": 388.77396181458266,
+          "cgY": 201.26185304752593,
+          "tauIdealKgfCm": 5.622332962242922,
+          "tauEta08": 7.027916202803652,
+          "tauEta065": 8.649743018835265,
+          "stallRatioIdeal": 1.9564832025906487,
+          "stallRatioEta065": 1.2717140816839216
+        },
+        {
+          "physicalServoDeltaAssumedDeg": 60,
+          "theta": 50.25,
+          "H": 275.94147880052276,
+          "hMast": 409.44147880052276,
+          "cgY": 214.6651457797914,
+          "tauIdealKgfCm": 5.06561501328564,
+          "tauEta08": 6.33201876660705,
+          "tauEta065": 7.793253866593292,
+          "stallRatioIdeal": 2.171503355693275,
+          "stallRatioEta065": 1.4114771812006286
+        }
+      ],
+      "deltaCgY": 97.88427389411987,
+      "deltaHMast": 150.92984542707723,
+      "max": {
+        "theta": 20.25,
+        "tau": 7.629412736990973
+      },
+      "energyIdealJ": 0.6684551617378136,
+      "integralJ": 0.6684551617378787,
+      "energyMechInputEta08J": 0.835568952172267,
+      "energyMechInputEta065J": 1.0283925565197132,
+      "averageTorqueKgfCm": 6.509130634367419,
+      "sensitivity": [
+        {
+          "eta": 1,
+          "requiredKgfCm": 7.629412736990973,
+          "ratioToStall": 1.4417885595134783,
+          "requiredForHypotheticalSF15": 11.444119105486461
+        },
+        {
+          "eta": 0.8,
+          "requiredKgfCm": 9.536765921238716,
+          "ratioToStall": 1.1534308476107829,
+          "requiredForHypotheticalSF15": 14.305148881858075
+        },
+        {
+          "eta": 0.65,
+          "requiredKgfCm": 11.73755805690919,
+          "ratioToStall": 0.9371625636837609,
+          "requiredForHypotheticalSF15": 17.606337085363787
+        }
+      ]
+    },
+    {
+      "id": "B",
+      "description": "FF6 fixed to chassis, excluded from mast",
+      "mTopG": 167.82,
+      "massMastG": 563.5900000000005,
+      "rows": [
+        {
+          "physicalServoDeltaAssumedDeg": 0,
+          "theta": 20.25,
+          "H": 125.01163337344553,
+          "hMast": 258.51163337344553,
+          "cgY": 101.64839569758757,
+          "tauIdealKgfCm": 5.389657479695069,
+          "tauEta08": 6.737071849618836,
+          "tauEta065": 8.291780737992413,
+          "stallRatioIdeal": 2.040946023275369,
+          "stallRatioEta065": 1.32661491512899
+        },
+        {
+          "physicalServoDeltaAssumedDeg": 10,
+          "theta": 25.25,
+          "H": 153.9593989867886,
+          "hMast": 287.45939898678864,
+          "cgY": 118.03006093682149,
+          "tauIdealKgfCm": 5.186480292845142,
+          "tauEta08": 6.483100366056427,
+          "tauEta065": 7.979200450530988,
+          "stallRatioIdeal": 2.1208988329088476,
+          "stallRatioEta065": 1.378584241390751
+        },
+        {
+          "physicalServoDeltaAssumedDeg": 20,
+          "theta": 30.25,
+          "H": 181.6796072663618,
+          "hMast": 315.1796072663618,
+          "cgY": 133.71692694985586,
+          "tauIdealKgfCm": 4.941097764828746,
+          "tauEta08": 6.176372206035932,
+          "tauEta065": 7.601688868967302,
+          "stallRatioIdeal": 2.22622593673397,
+          "stallRatioEta065": 1.4470468588770804
+        },
+        {
+          "physicalServoDeltaAssumedDeg": 30,
+          "theta": 35.25,
+          "H": 207.94662836041886,
+          "hMast": 341.44662836041886,
+          "cgY": 148.58128032277747,
+          "tauIdealKgfCm": 4.655428239461571,
+          "tauEta08": 5.819285299326964,
+          "tauEta065": 7.16219729147934,
+          "stallRatioIdeal": 2.362833113129936,
+          "stallRatioEta065": 1.5358415235344582
+        },
+        {
+          "physicalServoDeltaAssumedDeg": 40,
+          "theta": 40.25,
+          "H": 232.54570592603704,
+          "hMast": 366.04570592603704,
+          "cgY": 162.5015617582249,
+          "tauIdealKgfCm": 4.331544491900675,
+          "tauEta08": 5.414430614875843,
+          "tauEta065": 6.663914602924115,
+          "stallRatioIdeal": 2.5395098724180984,
+          "stallRatioEta065": 1.650681417071764
+        },
+        {
+          "physicalServoDeltaAssumedDeg": 50,
+          "theta": 45.25,
+          "H": 255.27396181458266,
+          "hMast": 388.77396181458266,
+          "cgY": 175.3629335790499,
+          "tauIdealKgfCm": 3.9717178149966252,
+          "tauEta08": 4.964647268745781,
+          "tauEta065": 6.110335099994808,
+          "stallRatioIdeal": 2.769582460885214,
+          "stallRatioEta065": 1.8002285995753893
+        },
+        {
+          "physicalServoDeltaAssumedDeg": 60,
+          "theta": 50.25,
+          "H": 275.94147880052276,
+          "hMast": 409.44147880052276,
+          "cgY": 187.05789173727752,
+          "tauIdealKgfCm": 3.578411574375733,
+          "tauEta08": 4.473014467969667,
+          "tauEta065": 5.505248575962666,
+          "stallRatioIdeal": 3.0739896100182356,
+          "stallRatioEta065": 1.9980932465118533
+        }
+      ],
+      "deltaCgY": 85.40949603968994,
+      "deltaHMast": 150.92984542707723,
+      "max": {
+        "theta": 20.25,
+        "tau": 5.389657479695069
+      },
+      "energyIdealJ": 0.4722135505342173,
+      "integralJ": 0.4722135505342634,
+      "energyMechInputEta08J": 0.5902669381677716,
+      "energyMechInputEta065J": 0.7264823854372574,
+      "averageTorqueKgfCm": 4.598213707789829,
+      "sensitivity": [
+        {
+          "eta": 1,
+          "requiredKgfCm": 5.389657479695069,
+          "ratioToStall": 2.040946023275369,
+          "requiredForHypotheticalSF15": 8.084486219542605
+        },
+        {
+          "eta": 0.8,
+          "requiredKgfCm": 6.737071849618836,
+          "ratioToStall": 1.6327568186202954,
+          "requiredForHypotheticalSF15": 10.105607774428256
+        },
+        {
+          "eta": 0.65,
+          "requiredKgfCm": 8.291780737992413,
+          "ratioToStall": 1.32661491512899,
+          "requiredForHypotheticalSF15": 12.437671106988622
+        }
+      ]
+    }
+  ],
+  "checks": "analytic torque vs CG derivative: 5 angles from imported script; Simpson work integral and monotonic torque: 201 samples per case"
+}

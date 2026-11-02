@@ -1,0 +1,54 @@
+/* Scoped teaching view. Existing equations, model and inputs are preserved. */
+#tab-lift .simulation-overview { grid-template-columns: minmax(0, 1fr); }
+#tab-lift .simulation-overview > .result-grid { grid-template-columns: repeat(4, minmax(0, 1fr)) !important; }
+.lift-comparison { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.12fr); gap: 14px; align-items: start; }
+.lift-comparison > article { min-width: 0; }
+.lift-comparison .lf-sim-grid { grid-template-columns: minmax(0, 1fr); }
+.lift-comparison #lf-view { max-height: 580px; }
+.lift-comparison .lf-side { display: grid; gap: 12px; }
+.lift-comparison .panel-heading { align-items: flex-start; flex-wrap: wrap; }
+.lift-comparison .lf-readouts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.lift-annotation-panel { padding: 18px; }
+.lift-annotation-panel .hint { margin: 0 0 12px; }
+.lift-sync { color: #337257; font-size: 11px; background: #edf5eb; border: 1px solid #d7e7d4; padding: 4px 8px; border-radius: 6px; }
+.lift-topics { display: flex; flex-wrap: wrap; gap: 5px; margin: 12px 0; }
+.lift-topics button { border: 1px solid #d5e1d6; background: #f8fbf6; color: #4b6354; border-radius: 7px; padding: 7px 9px; font: inherit; font-size: 11px; }
+.lift-topics button[aria-pressed=true] { background: #206448; border-color: #206448; color: white; }
+.lift-topics button:hover { border-color: #598c70; }
+.lift-topics button:focus-visible, .lift-point-picker select:focus-visible { outline: 3px solid #74bfa0; outline-offset: 2px; }
+.lift-point-picker { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 8px 0 12px; font-size: 11px; color: #52685d; }
+.lift-point-picker[hidden] { display: none; }
+.lift-point-picker select { border: 1px solid #bdd2c2; border-radius: 6px; background: white; color: #244e39; font: inherit; padding: 6px 9px; }
+#lift-annotation-view { display: block; width: 100%; height: auto; border: 1px solid #dce6da; border-radius: 10px; background: #f5f8f1; font-family: inherit; }
+#lift-annotation-view .la-link { stroke: #b8caba; stroke-linecap: round; }
+#lift-annotation-view .la-highlight { stroke: #c99749; stroke-linecap: round; }
+#lift-annotation-view .la-base { fill: #dae6d7; stroke: #7c9d85; }
+#lift-annotation-view .la-gear { fill: #e8e0ef; stroke: #947ab1; stroke-width: 1.5; }
+#lift-annotation-view .la-platform { fill: #d2e2cf; stroke: #769a79; }
+#lift-annotation-view .la-camera { fill: #263e33; stroke: #172c21; }
+#lift-annotation-view .la-lens { fill: #aed4d2; stroke: #f3faf7; stroke-width: 2; }
+#lift-annotation-view .la-servo { fill: #5a6c62; stroke: white; stroke-width: 1; }
+#lift-annotation-view .la-servo-label { fill: white; font-size: 11px; }
+#lift-annotation-view .la-ground { stroke: #a9bdae; stroke-width: 2; }
+#lift-annotation-view .la-small { fill: #426251; font-size: 12px; }
+#lift-annotation-view .la-dashed { stroke: #9bb8a6; stroke-dasharray: 4 4; stroke-width: 1; }
+#lift-annotation-view .la-angle { stroke: #2679a3; stroke-width: 2; fill: none; }
+#lift-annotation-view .la-pin { fill: #fff; stroke: #426b54; stroke-width: 1.5; }
+#lift-annotation-view .la-pin.active { fill: #a44c45; stroke: #fff; stroke-width: 2; }
+#lift-annotation-view .la-joint-hit { cursor: pointer; }
+#lift-annotation-view .la-joint-hit:focus { outline: none; }
+#lift-annotation-view .la-joint-hit:focus .la-pin { stroke: #2679a3; stroke-width: 4; }
+#lift-annotation-view .la-zoom-bg { fill: #f8f6fc; stroke: #d9cbe5; }
+#lift-annotation-view .la-pitch { fill: #e9e2f0; stroke: #8060a4; stroke-width: 2; stroke-dasharray: 4 3; }
+#lift-annotation-view .la-card-title { fill: #2f493a; font-size: 13px; font-weight: 650; }
+#lift-annotation-view .la-card-formula { fill: #5e7064; font-size: 12px; }
+#lift-annotation-view .la-card-value { font-size: 17px; font-weight: 650; }
+#lift-annotation-view .la-card-note { fill: #5f7468; font-size: 11px; }
+.lift-equation-detail { padding: 12px 14px; margin-top: 12px; background: #eef5e9; border: 1px solid #dce8d6; border-radius: 9px; min-width: 0; color: #2d523c; font-size: 12px; }
+.lift-live-equation { overflow-x: auto; overflow-y: hidden; padding: 3px 0; }
+.lift-live-equation .katex-display { margin: 6px 0; text-align: left; font-size: 12px; }
+.lift-live-equation .katex-display > .katex { text-align: left; }
+.lift-annotation-note { margin: 10px 0 12px; color: #526957; font-size: 11px; line-height: 1.8; }
+@media (max-width: 1250px) and (min-width: 901px) { #tab-lift.layout { grid-template-columns: 240px minmax(0, 1fr); gap: 14px; } }
+@media (max-width: 760px) { .lift-comparison { grid-template-columns: minmax(0, 1fr); } .lift-annotation-panel { padding: 12px; } #tab-lift .simulation-overview > .result-grid { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; } }
+@media print { .lift-comparison { display: block; } .lift-comparison > article { margin-bottom: 16px; } .lift-topics, .lift-point-picker { display: none; } #lift-annotation-view { max-height: 650px; } }

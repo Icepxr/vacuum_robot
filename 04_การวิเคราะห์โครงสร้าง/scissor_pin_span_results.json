@@ -1,0 +1,72 @@
+[
+  {
+    "file": "05_CAD/part-scissor/แขน (74.2mm).stl",
+    "section_z_mm": -1.4,
+    "rings": [
+      {
+        "center_xy_mm": [
+          -46.500000175201876,
+          0.0
+        ],
+        "radius_mm": 1.699999968525828,
+        "vertices": 29,
+        "max_radial_error_mm": 1.3527812456892718e-06
+      },
+      {
+        "center_xy_mm": [
+          -1.833533581673354e-08,
+          0.0
+        ],
+        "radius_mm": 1.700000013105776,
+        "vertices": 29,
+        "max_radial_error_mm": 6.741172353663671e-08
+      },
+      {
+        "center_xy_mm": [
+          46.49999982479712,
+          0.0
+        ],
+        "radius_mm": 1.699999968525828,
+        "vertices": 29,
+        "max_radial_error_mm": 1.3527802495971741e-06
+      }
+    ],
+    "end_pin_span_mm": 92.999999999999,
+    "limitation": "Local pin span only; assembled orientation, travel limits and masses not determined."
+  },
+  {
+    "file": "05_CAD/part-scissor/แขน (85mm).stl",
+    "section_z_mm": -1.4,
+    "rings": [
+      {
+        "center_xy_mm": [
+          -46.500000175201876,
+          0.0
+        ],
+        "radius_mm": 1.699999968525828,
+        "vertices": 29,
+        "max_radial_error_mm": 1.3527812456892718e-06
+      },
+      {
+        "center_xy_mm": [
+          -1.833533581673354e-08,
+          0.0
+        ],
+        "radius_mm": 1.700000013105776,
+        "vertices": 29,
+        "max_radial_error_mm": 6.741172353663671e-08
+      },
+      {
+        "center_xy_mm": [
+          46.49999982479712,
+          0.0
+        ],
+        "radius_mm": 1.699999968525828,
+        "vertices": 29,
+        "max_radial_error_mm": 1.3527802495971741e-06
+      }
+    ],
+    "end_pin_span_mm": 92.999999999999,
+    "limitation": "Local pin span only; assembled orientation, travel limits and masses not determined."
+  }
+]

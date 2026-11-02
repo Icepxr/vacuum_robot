@@ -36,6 +36,18 @@
         "11_pi5_vision/src"
       ],
       "port": 8767
+    },
+    {
+      "name": "aria-web-wt",
+      "runtimeExecutable": "python3",
+      "runtimeArgs": [
+        "-m",
+        "http.server",
+        "8768",
+        "--directory",
+        ".claude/worktrees/aria-main/aria/web"
+      ],
+      "port": 8768
     }
   ]
 }

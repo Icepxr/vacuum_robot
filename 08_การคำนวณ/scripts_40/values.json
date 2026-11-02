@@ -1,0 +1,262 @@
+{
+  "date": "2026-10-16",
+  "source": "/Users/daiyazwaehama/Downloads/รายการคำนวณแขนยกกล้อง.docx",
+  "sourceSha256": "9457d892b2b106aad8c7998c9bb3ae681125f211681fc2c2609fa929d086255a",
+  "status": "report inputs accepted; no independent STEP/FBD verification",
+  "geometry": [
+    {
+      "travel": 0,
+      "theta": 6.32,
+      "phi": 7.134401323275647,
+      "H": 173.37907263374268,
+      "deltaPhi": -0.005598676724352991,
+      "deltaH": -0.020927366257325275,
+      "tauKgfCmFromRoundedNmm": 7.2297879500135105,
+      "deltaKgfCm": -0.00021204998648993723
+    },
+    {
+      "travel": 10,
+      "theta": 11.32,
+      "phi": 12.782651307926018,
+      "H": 204.51595743478734,
+      "deltaPhi": -0.0073486920739807005,
+      "deltaH": 0.015957434787338798,
+      "tauKgfCmFromRoundedNmm": 7.127816328715718,
+      "deltaKgfCm": -0.002183671284281985
+    },
+    {
+      "travel": 20,
+      "theta": 16.32,
+      "phi": 18.437692117139594,
+      "H": 235.08742458629558,
+      "deltaPhi": -0.0023078828604070623,
+      "deltaH": -0.012575413704411176,
+      "tauKgfCmFromRoundedNmm": 6.974858896769029,
+      "deltaKgfCm": 0.004858896769029286
+    },
+    {
+      "travel": 30,
+      "theta": 21.32,
+      "phi": 24.10270686562982,
+      "H": 264.84909569872025,
+      "deltaPhi": -0.007293134370179644,
+      "deltaH": 0.04909569872023667,
+      "tauKgfCmFromRoundedNmm": 6.760718492043664,
+      "deltaKgfCm": 0.0007184920436644759
+    },
+    {
+      "travel": 40,
+      "theta": 26.32,
+      "phi": 29.7810880909086,
+      "H": 293.5623509108451,
+      "deltaPhi": -0.00891190909139894,
+      "deltaH": -0.03764908915491105,
+      "tauKgfCmFromRoundedNmm": 6.485395114539624,
+      "deltaKgfCm": -0.004604885460376629
+    },
+    {
+      "travel": 50,
+      "theta": 31.32,
+      "phi": 35.476518380675074,
+      "H": 320.9959943310438,
+      "deltaPhi": -0.0034816193249227467,
+      "deltaH": -0.004005668956210684,
+      "tauKgfCmFromRoundedNmm": 6.169283088516465,
+      "deltaKgfCm": 0.009283088516465199
+    },
+    {
+      "travel": 60,
+      "theta": 36.32,
+      "phi": 41.19306609684372,
+      "H": 346.9278387579533,
+      "deltaPhi": -0.006933903156280508,
+      "deltaH": 0.027838757953304594,
+      "tauKgfCmFromRoundedNmm": 5.791988089714632,
+      "deltaKgfCm": 0.0019880897146320464
+    },
+    {
+      "travel": 70,
+      "theta": 41.32,
+      "phi": 46.93530240409239,
+      "H": 371.1461879543089,
+      "deltaPhi": -0.004697595907607877,
+      "deltaH": 0.04618795430889122,
+      "tauKgfCmFromRoundedNmm": 5.373904442393681,
+      "deltaKgfCm": 0.003904442393681151
+    },
+    {
+      "travel": 80,
+      "theta": 46.32,
+      "phi": 52.708448102188655,
+      "H": 393.4511921384507,
+      "deltaPhi": -0.0015518978113462367,
+      "deltaH": 0.05119213845074455,
+      "tauKgfCmFromRoundedNmm": 4.915032146553614,
+      "deltaKgfCm": 0.0050321465536136145
+    },
+    {
+      "travel": 90,
+      "theta": 51.32,
+      "phi": 58.518562258233956,
+      "H": 413.65604818968075,
+      "deltaPhi": -0.0014377417660469405,
+      "deltaH": 0.056048189680723226,
+      "tauKgfCmFromRoundedNmm": 4.40517404006465,
+      "deltaKgfCm": 0.00517404006464961
+    },
+    {
+      "travel": 99.8,
+      "theta": 56.22,
+      "phi": 64.25522052315313,
+      "H": 431.25269095713907,
+      "deltaPhi": 0.005220523153127488,
+      "deltaH": 0.052690957139077454,
+      "tauKgfCmFromRoundedNmm": 3.874921609316127,
+      "deltaKgfCm": 0.00492160931612684
+    }
+  ],
+  "DOF": 1,
+  "massSumRoundedG": 695.8,
+  "massReportG": 695.9,
+  "sections": {
+    "Aend": 24.84,
+    "Amid": 46.44,
+    "I": 759.9132
+  },
+  "links": [
+    {
+      "stage": 1,
+      "axialEnd": 1.4251207729468598,
+      "bendingCenter": 0.9948504645004194,
+      "shear": 0.09375000000000001,
+      "combinedCenter": 1.7571243663092049,
+      "SF": 26.74824895788242,
+      "vonMisesIllustrative": 1.7646113527282785
+    },
+    {
+      "stage": 2,
+      "axialEnd": 1.4130434782608696,
+      "bendingCenter": 1.9028489043222305,
+      "shear": 0.18055555555555555,
+      "combinedCenter": 2.6586628578106026,
+      "SF": 17.678059428228632,
+      "vonMisesIllustrative": 2.676992550872633
+    },
+    {
+      "stage": 3,
+      "axialEnd": 0.9057971014492754,
+      "bendingCenter": 0.5684859797145253,
+      "shear": 0.05208333333333333,
+      "combinedCenter": 1.0529821037455331,
+      "SF": 44.63513656387665,
+      "vonMisesIllustrative": 1.056839312119729
+    }
+  ],
+  "buckling": {
+    "E": 1500.0,
+    "L": 93.0,
+    "K": 1,
+    "Iwidth8": 104.97600000000001,
+    "Iwidth12": 157.46400000000003,
+    "PcrWidth8": 179.68636691098794,
+    "PcrWidth12": 269.52955036648194,
+    "SFwidth8": 5.075886070931863,
+    "SFwidth12": 7.613829106397795
+  },
+  "shafts": [
+    {
+      "joint": "J3",
+      "M": 243,
+      "smoothSigma": 91.67324722093171,
+      "smoothSF": 2.6179938779914944,
+      "assumedThreadRoot": 2.386565,
+      "coreSigma": 182.09020194735612,
+      "coreSF": 1.3180280840667424
+    },
+    {
+      "joint": "J4",
+      "M": 212,
+      "smoothSigma": 79.97830621743837,
+      "smoothSF": 3.000813737509118,
+      "assumedThreadRoot": 2.386565,
+      "coreSigma": 158.86058770715843,
+      "coreSF": 1.510758605793483
+    },
+    {
+      "joint": "J12/J13",
+      "M": 130,
+      "smoothSigma": 49.04330098239146,
+      "smoothSF": 4.893634710399485,
+      "assumedThreadRoot": 2.386565,
+      "coreSigma": 97.4145113298613,
+      "coreSF": 2.463698649447834
+    },
+    {
+      "joint": "J1/J2",
+      "M": 220,
+      "smoothSigma": 82.99635550866246,
+      "smoothSF": 2.891693237963332,
+      "assumedThreadRoot": 2.386565,
+      "coreSigma": 164.85532686591912,
+      "coreSF": 1.4558219292191745
+    },
+    {
+      "joint": "J14/J15",
+      "M": 117,
+      "smoothSigma": 44.13897088415231,
+      "smoothSF": 5.437371900443873,
+      "assumedThreadRoot": 2.386565,
+      "coreSigma": 87.67306019687517,
+      "coreSF": 2.7374429438309265
+    }
+  ],
+  "torque": {
+    "staticNmm": 709.3,
+    "staticKgfCm": 7.232847098652444,
+    "withFrictionNmm": 850.3,
+    "withFrictionKgfCm": 8.670646958951323,
+    "staticStallRatio48": 1.2996265332017485,
+    "staticStallRatio6": 1.5208395601297056,
+    "frictionStallRatio48": 1.0841174879454312,
+    "frictionStallRatio6": 1.268648124191462,
+    "assistToHalfStall6": 310.9342499999999,
+    "assistToHalfStall48": 389.3874499999999
+  },
+  "horn": {
+    "FperScrew": 23.633333333333333,
+    "shankArea": 3.141592653589793,
+    "threadTensileArea": 2.07,
+    "shankShear": 7.52272364347692,
+    "threadAreaShear": 11.4170692431562,
+    "shankSF": 15.951669327113194,
+    "threadAreaSF": 10.510578279266571,
+    "servoShaftShear": 18.506844011997835,
+    "crossbarStrongSigma224": 5.25,
+    "crossbarWeakSigma224": 10.5
+  },
+  "payload": {
+    "topDyDpsiMmPerRad": 179.54800302441168,
+    "extraTorquePer10gNmm": 17.613659096694786,
+    "additionalMassToStall48G": 120.75289772727282,
+    "additionalMassToStall6G": 209.90426136363644
+  },
+  "energy": {
+    "fromRoundedTorqueTableJ": 1.0179423422746687,
+    "fromRoundedCGJ": 1.02401685
+  },
+  "materialUpgradeUsingReportStress": {
+    "steel88SF": 6.986899563318778,
+    "stainlessA270SF": 4.9126637554585155
+  },
+  "beamModelExample": {
+    "F": 21.0,
+    "span": 92.6,
+    "UDLmaxM": 243.075,
+    "centerPointMaxM": 486.15,
+    "centerPointSmoothSigma": 183.40308286607387
+  },
+  "tipping": {
+    "sideDeg": 8.701687387947908,
+    "depthDeg": 11.154659738928297
+  }
+}

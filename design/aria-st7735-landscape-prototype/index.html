@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#12091d">
+  <title>ARIA · ST7735 Landscape State Study</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#state-gallery">ข้ามไปดูทุกสถานะ</a>
+  <div class="ambient ambient-one" aria-hidden="true"></div>
+  <div class="ambient ambient-two" aria-hidden="true"></div>
+
+  <header class="site-header">
+    <a class="brand" href="./" aria-label="ARIA display study">
+      <span class="brand-orbit" aria-hidden="true"><i></i><b>✦</b></span>
+      <span><strong>ARIA</strong><small>DISPLAY LAB</small></span>
+    </a>
+    <div class="hardware-chip" aria-label="ขนาดหน้าจอเป้าหมาย">
+      <span class="live-dot" aria-hidden="true"></span>
+      ST7735 · 160 × 128 · LANDSCAPE
+    </div>
+  </header>
+
+  <main>
+    <section class="intro" aria-labelledby="page-title">
+      <div class="intro-copy">
+        <p class="eyebrow">STATE SYSTEM · CONCEPT PROTOTYPE</p>
+        <h1 id="page-title">ทุกสถานะของหุ่น<br><span>บนจอเล็กที่อ่านได้ทันที</span></h1>
+        <p>แปลงภาษาภาพจาก <code>aria-co2-ring-concept.html</code> สู่จอ ST7735 แนวนอน โดยคงข้อมูล สีสถานะ และลำดับความสำคัญเดิมจากเฟิร์มแวร์</p>
+      </div>
+      <div class="intro-meta" aria-label="ขอบเขตต้นแบบ">
+        <span><b>21</b> STATES</span>
+        <span><b>4</b> GROUPS</span>
+        <span><b>3</b> DIRECTIONS</span>
+      </div>
+    </section>
+
+    <section class="focus-stage" aria-labelledby="focus-heading">
+      <div class="focus-copy">
+        <p class="eyebrow">LIVE PREVIEW</p>
+        <div class="focus-title-row">
+          <div>
+            <h2 id="focus-heading">พร้อมใช้งาน</h2>
+            <p id="focus-description">หน้าหลักสำหรับอ่านค่าคุณภาพอากาศ</p>
+          </div>
+          <span id="focus-index" class="state-index">01 / 21</span>
+        </div>
+        <dl class="focus-facts">
+          <div><dt>กลุ่ม</dt><dd id="focus-group">อยู่ด้วยกัน</dd></div>
+          <div><dt>สีหลัก</dt><dd id="focus-tone">Mint / Ready</dd></div>
+          <div><dt>แหล่งอ้างอิง</dt><dd><code id="focus-source">Page::Ready</code></dd></div>
+        </dl>
+        <div class="focus-actions">
+          <button class="round-button" id="previous-state" type="button" aria-label="สถานะก่อนหน้า">←</button>
+          <button class="round-button" id="next-state" type="button" aria-label="สถานะถัดไป">→</button>
+          <span>กดการ์ดด้านล่างเพื่อขยาย</span>
+        </div>
+      </div>
+      <div class="focus-visual">
+        <div class="orbit-line orbit-line-one" aria-hidden="true"></div>
+        <div class="orbit-line orbit-line-two" aria-hidden="true"></div>
+        <div id="focus-screen" class="large-screen"></div>
+      </div>
+    </section>
+
+    <section class="gallery-section" aria-labelledby="gallery-title">
+      <div class="gallery-head">
+        <div>
+          <p class="eyebrow">COMPLETE STATE MAP</p>
+          <h2 id="gallery-title">จอทั้งหมด</h2>
+        </div>
+        <p><span id="visible-count">21</span> สถานะที่แสดง</p>
+      </div>
+      <nav class="filters" aria-label="กรองกลุ่มสถานะ">
+        <button type="button" data-filter="all" aria-pressed="true">ทั้งหมด <span>21</span></button>
+        <button type="button" data-filter="everyday" aria-pressed="false">อยู่ด้วยกัน <span>5</span></button>
+        <button type="button" data-filter="connection" aria-pressed="false">เชื่อมต่อ <span>4</span></button>
+        <button type="button" data-filter="camera" aria-pressed="false">กล้องและมิเตอร์ <span>5</span></button>
+        <button type="button" data-filter="attention" aria-pressed="false">ต้องดูแล <span>7</span></button>
+      </nav>
+      <div id="state-gallery" class="state-grid" aria-live="polite"></div>
+    </section>
+
+    <section class="notes" aria-labelledby="notes-title">
+      <div>
+        <p class="eyebrow">DESIGN RULES</p>
+        <h2 id="notes-title">สิ่งที่ตั้งใจคงไว้</h2>
+      </div>
+      <div class="rule-list">
+        <article><b>01</b><h3>สถานะจริงเท่านั้น</h3><p>ไม่สร้างเปอร์เซ็นต์งาน แบตเตอรี่ หรือสถานะชาร์จที่ระบบยังไม่ได้ส่งมา</p></article>
+        <article><b>02</b><h3>อ่านก่อน ตกแต่งทีหลัง</h3><p>ค่าหลักและคำเตือนใช้พื้นที่มากที่สุด ส่วนลวดลายวงโคจรอยู่เฉพาะพื้นเว็บ</p></article>
+        <article><b>03</b><h3>สีมีความหมาย</h3><p>เขียวคือพร้อม เหลืองคือต้องสนใจ ชมพูคือผิดปกติ และม่วงอ่อนคือกำลังดำเนินการ</p></article>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <span>ARIA · ST7735 LANDSCAPE STUDY</span>
+    <span>Prototype only · ไม่มีการเชื่อมต่อหุ่นจริง</span>
+  </footer>
+
+  <aside class="variant-switcher" aria-label="เลือกแนวหน้าจอ">
+    <button id="previous-variant" type="button" aria-label="แนวก่อนหน้า">←</button>
+    <div><small>DISPLAY DIRECTION</small><strong id="variant-label">A · ORBIT RAIL</strong></div>
+    <button id="next-variant" type="button" aria-label="แนวถัดไป">→</button>
+  </aside>
+
+  <script src="app.js"></script>
+</body>
+</html>

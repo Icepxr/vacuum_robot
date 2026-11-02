@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="th">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>CG ของเสา — ดูที่มาจาก CAD</title><link rel="stylesheet" href="cg-explainer.css"></head>
+<body>
+<main>
+  <header><div class="eyebrow">ARIA · สมุดคำนวณ / เสายก</div><h1>จุด CG มาจากไหน?</h1><p class="intro">เลือกชิ้นส่วน → อ่านพิกัดจาก CAD → ย้ายตำแหน่งตามมุมก้าน → เฉลี่ยถ่วงมวล</p><a class="back" href="./#lift">กลับหน้า sim หลัก ↗</a></header>
+  <div class="notice"><strong>ภาพต้นทางกับผลประมาณ แสดงแยกกัน</strong> · ภาพซ้ายคือ STL จริงในท่าที่ไฟล์บันทึกไว้ ภาพขวาคือเรขาคณิตจำลอง ตำแหน่ง CG ในท่าใหม่ยังประมาณตามโมเดลเดิม ไม่ใช่ผลวัดบนหุ่น</div>
+  <section class="controls" aria-label="ตัวเลือกคำนวณ">
+    <label class="angle">มุมก้าน θ <output id="angle-value">20.25°</output><input id="angle" type="range" min="20.25" max="67.11545323" step="any" value="20.25"><span class="hint">ช่วงอ้างอิงของแบบจำลอง · ไม่ใช่มุมคำสั่งบนหน้าควบคุม</span></label>
+    <div class="presets"><button data-angle="20.25">20.25°</button><button data-angle="50.25">50.25°</button><button data-angle="67.11545323">ท่า STL</button></div>
+    <label>ตำแหน่ง FF6 <select id="ff6"><option value="moving">ยกพร้อมกล้อง — กรณี A</option><option value="fixed">อยู่กับตัวหุ่น — กรณี B</option></select><span class="hint">ตำแหน่งจริงยังรอยืนยัน</span></label>
+  </section>
+  <div class="scope" role="group" aria-label="เลือกกลุ่มมวล"><button data-scope="all" aria-pressed="true">รวมชุดเสา</button><button data-scope="top">ชุดบน</button><button data-scope="movingPrint">ชิ้นพิมพ์เคลื่อนที่</button><button data-scope="servo">เซอร์โวยก</button><button data-scope="base">ฐาน</button></div>
+  <section class="views">
+    <article class="card"><div class="card-head"><div><span class="step">01 / ต้นทาง</span><h2>CAD ในท่า STL</h2><p>θ = 67.115° คงที่ · พิกัด x–y หรือ z–y</p></div><select id="view" aria-label="มุมมอง CAD"><option value="front">ด้านหน้า x–y</option><option value="side">ด้านข้าง z–y</option></select></div>
+      <div class="view-options"><label><input id="zoom" type="checkbox"> ขยายชิ้นที่เลือก</label><label><input id="all-points" type="checkbox"> จุด centroid ทุกชิ้นในกลุ่ม</label></div>
+      <svg id="cad" role="img" aria-label="ภาพ STL จริงพร้อม centroid และกรอบชิ้นส่วนที่เลือก"></svg>
+      <div class="legend"><span class="box-key"></span> กรอบขอบเขตชิ้นส่วน <span class="point-key"></span> centroid เนื้อ CAD <span class="square-key"></span> กลางกรอบ</div>
+      <p class="caption">centroid คือค่าเฉลี่ยตำแหน่งของเนื้อ CAD ตัน ส่วนจุดกลางกรอบคิดจากขอบต่ำสุด–สูงสุด จึงไม่จำเป็นต้องเป็นจุดเดียวกัน</p>
+    </article>
+    <article class="card"><div class="card-head"><div><span class="step">02 / ประมาณท่าใหม่</span><h2>พิกัด y เปลี่ยนอย่างไร</h2><p id="pose-label"></p></div><span class="pill">แบบจำลอง</span></div>
+      <svg id="mechanism" viewBox="0 0 650 650" role="img" aria-label="ภาพกลไกและความสูง CG ของแต่ละกลุ่ม"></svg>
+      <p class="caption">จุดสีในแถบข้างภาพระบุเฉพาะ <strong>ความสูง y</strong> ไม่ใช่พิกัด x ของ CG ในท่าใหม่ เส้นดำคือความสูง CG ของกลุ่มที่เลือก</p>
+    </article>
+  </section>
+  <section class="trace card">
+    <div class="card-head"><div><span class="step">03 / ตามรอยหนึ่งชิ้น</span><h2>จากพิกัดต้นทาง สู่ตำแหน่งที่นำไปคิด</h2></div><label>เลือกชิ้น CAD <select id="part" aria-label="เลือกหมายเลขชิ้น CAD"></select></label></div>
+    <div id="part-details"></div><div class="presets" style="margin-top:12px;flex-wrap:wrap"><button data-sample="7">#7 · ตามรอยเซอร์โวยก</button><button data-sample="0">#0 · ดู centroid ต่างจากกลางกรอบ</button></div>
+    <div class="trace-grid"><div><h3>อ่านจากตาราง CAD</h3><div id="source-values" class="math"></div></div><div><h3>สัดส่วนตำแหน่ง f</h3><div id="fraction" class="math"></div></div><div><h3>ย้ายมาที่มุมก้านปัจจุบัน</h3><div id="position" class="math"></div></div></div>
+    <p class="caption">นิยาม centroid เนื้อ CAD ตัน: y = Σ(Vₖ × yₖ) / ΣVₖ โดยแบ่งเนื้อเป็นปริมาตรย่อย ไม่ใช่นำจุดยอด STL มาเฉลี่ยตรง ๆ หน้านี้อ่านค่า com_mm จากตารางที่โปรเจกต์สกัดไว้เดิม ส่วนภาพสร้างใหม่จากสามเหลี่ยม STL จริง</p><p id="part-warning" class="warning"></p>
+  </section>
+  <section class="card calculation"><span class="step">04 / รวมมวล</span><h2 id="sum-title"></h2><p>ชิ้นหนักมีอิทธิพลต่อจุดเฉลี่ยมากกว่าชิ้นเบา ใช้ m × y รวมกันแล้วหารด้วยมวลรวม</p>
+    <div id="sum-formula" class="big-math"></div><div id="weight-bars"></div>
+    <div class="table-wrap"><table><thead><tr><th>กลุ่ม</th><th>มวล m (g)</th><th>CG y (mm)</th><th>m × y (g·mm)</th><th>ส่วนที่บวกเข้า yG (mm)</th></tr></thead><tbody id="group-table"></tbody><tfoot id="group-total"></tfoot></table></div>
+    <p class="hint">ผลต่างจากการปัดเลขอาจเกิดได้ โค้ดรวมค่าความละเอียดเต็มก่อนแสดงผล</p>
+  </section>
+  <section class="card"><details><summary>เปิดตารางรายชิ้น เพื่อคำนวณมือตาม</summary><p>เลขชิ้นตรงกับ idx ในข้อมูล CAD กดแถวเพื่อดูจุดนั้นบนภาพซ้าย มวลรายชิ้นเป็นการจัดสรรตาม template</p><div class="table-wrap part-table"><table><thead><tr><th>ชิ้น</th><th>กลุ่ม</th><th>มวลจัดสรร (g)</th><th>y ต้นทาง (mm)</th><th>y ปัจจุบัน (mm)</th><th>m × y</th></tr></thead><tbody id="parts-table"></tbody></table></div></details></section>
+  <section class="assumptions"><h2>สิ่งที่ภาพนี้ยืนยันได้ และที่ยังต้องตรวจ</h2><p>ภาพ STL มาจาก <strong>arm assembly.stl</strong> ของคุณ พิกัด centroid รายชิ้นมาจากตาราง CAD เดิม ภาพไม่ได้พิสูจน์ว่าค่าเหล่านี้เป็น CG จริงของชิ้นพิมพ์ที่มี infill หรืออุปกรณ์ภายใน</p><p>Model Filament ให้มวลรวมกลุ่ม ส่วนพิกัดรายชิ้นยังใช้ template และสัดส่วน f คงที่ ชุดบนถือว่าคงแนวเดิม ข้อมูล FF6 มวลแกนโลหะ สกรู สาย และมุมจริงยังไม่ครบ จึงยังเป็นประมาณการ</p><p class="hint" id="provenance"></p><p><a href="assets/cg-cad-source.json">ข้อมูลภาพและพิกัดต้นทาง JSON ↗</a> · <a href="assets/arm-parts.json">ตารางที่โมเดลคำนวณใช้ ↗</a></p></section>
+  <p id="error" role="alert" hidden></p>
+</main><script type="module" src="js/cg-explainer.mjs"></script>
+</body></html>

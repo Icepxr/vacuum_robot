@@ -1,0 +1,80 @@
+[
+  {
+    "file": "05_CAD/Robot_lowerpart.stl",
+    "coordinate_frame": "own STL origin; assumed mm",
+    "triangles": 3582,
+    "bounds_mm": [
+      [
+        -57.401912689208984,
+        -117.10453033447266,
+        19.069141387939453
+      ],
+      [
+        277.59808349609375,
+        142.89547729492188,
+        123.06914520263672
+      ]
+    ],
+    "size_mm": [
+      334.99999618530273,
+      260.00000762939453,
+      104.00000381469727
+    ],
+    "signed_volume_mm3": 911832.2575821708,
+    "homogeneous_volume_centroid_mm": [
+      133.81252645000836,
+      13.116599353616932,
+      62.44851604805673
+    ],
+    "centroid_relative_to_bounds_min_mm": [
+      191.21443913921735,
+      130.22112968808958,
+      43.37937466011728
+    ],
+    "topology_check_vertex_quantization_mm": 0.0001,
+    "edges_not_shared_by_two_triangles": 0,
+    "edges_with_unbalanced_orientation": 0,
+    "collapsed_facets_after_quantization": 66,
+    "watertight_oriented_edge_check_passed": true,
+    "limitation": "Not robot CG; requires assembly transforms and actual component masses."
+  },
+  {
+    "file": "05_CAD/Robot_upperpart.stl",
+    "coordinate_frame": "own STL origin; assumed mm",
+    "triangles": 1830,
+    "bounds_mm": [
+      [
+        -194.94349670410156,
+        -205.0,
+        -0.7646901607513428
+      ],
+      [
+        65.0564956665039,
+        50.0,
+        54.23530960083008
+      ]
+    ],
+    "size_mm": [
+      259.99999237060547,
+      255.0,
+      54.99999976158142
+    ],
+    "signed_volume_mm3": 461001.8919849087,
+    "homogeneous_volume_centroid_mm": [
+      -65.41137392509778,
+      -67.00112080231297,
+      18.73335651839513
+    ],
+    "centroid_relative_to_bounds_min_mm": [
+      129.53212277900377,
+      137.99887919768702,
+      19.498046679146473
+    ],
+    "topology_check_vertex_quantization_mm": 0.0001,
+    "edges_not_shared_by_two_triangles": 0,
+    "edges_with_unbalanced_orientation": 0,
+    "collapsed_facets_after_quantization": 0,
+    "watertight_oriented_edge_check_passed": true,
+    "limitation": "Not robot CG; requires assembly transforms and actual component masses."
+  }
+]

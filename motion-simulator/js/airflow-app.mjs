@@ -1,15 +1,19 @@
-import { AIR_DEFAULTS, CFM_TO_M3S, solveOperatingPoint, terminalVelocity, systemCurve, fanDp, PLA_DENSITY, DEBRIS_SHAPES, DEBRIS_DEFAULTS, debrisFate } from './airflow.mjs?v=20261003b';
+import { buildAssamScene, sectionCaption } from './airpath-view.mjs?v=20261004b';
+import { AIR_DEFAULTS, CFM_TO_M3S, solveOperatingPoint, terminalVelocity, systemCurve, fanDp, PLA_DENSITY, DEBRIS_SHAPES, DEBRIS_DEFAULTS, debrisFate } from './airflow.mjs?v=20261005avc';
+import { BLOWER_SPEC, BLOWER_CURVE, MMH2O_TO_PA, catalogPressure } from './blower.mjs?v=20261005avc';
 
 const $ = (id) => document.getElementById(id);
 const NS = 'http://www.w3.org/2000/svg';
 const SLOWDOWN = 40;
-const PMAX_BAND = [300, 486.2];
 
 // ---------- แท็บ ----------
 const subtitles = {
   motion: 'จำลองการเคลื่อนที่แบบ differential drive จากมิติจริงและ encoder',
   air: 'ทางเดินฝุ่นและแรงดูดของ blower — แบบจำลองท่อ 1 มิติบนหน้าตัด CAD จริง',
   power: 'งบพลังงาน ผัง 4 buck — กระแสต่อราง แบตลดตามเวลา และรอบต่อการชาร์จในแต่ละสถานการณ์',
+  lift: 'เสายก scissor เฟืองซิงก์ — จลนศาสตร์ แรงบิดเซอร์โว ความแข็งแรงก้าน และการเอียง จาก CAD จริง',
+  robot: 'หุ่นทั้งคัน — CoG ฐานรองรับ การพลิกบนพื้นเอียง/ตอนเบรก แรงกดล้อ และการยึดเกาะ ตามมุมเสา',
+  flow: 'ลำดับการทำงาน — ผังครบเส้นหุ่น → คลาวด์ → บิล และผังตัวหุ่นในสนาม จากโค้ดปัจจุบัน',
 };
 const TABS = Object.keys(subtitles);
 function selectTab(name) {
@@ -23,15 +27,18 @@ function selectTab(name) {
 }
 document.querySelectorAll('[data-tab]').forEach(b => b.addEventListener('click', () => selectTab(b.dataset.tab)));
 { const h = location.hash.slice(1); let saved = null; try { saved = localStorage.getItem('mrc-lab-tab'); } catch {}
-  const want = TABS.includes(h) ? h : saved; if (want && want !== 'motion' && TABS.includes(want)) selectTab(want); }
+  const want = TABS.includes(h) ? h : saved; if (want && want !== 'motion' && TABS.includes(want)) queueMicrotask(() => selectTab(want)); }
 
 // ---------- อินพุต ----------
 const inputs = {
   pMaxPa: $('air-pmax'), qFreeCfm: $('air-qfree'), curve: $('air-curve'),
   edgeFrontMm: $('air-edge-front'), edgeRearMm: $('air-edge-rear'),
   chWidMm: $('air-ch-w'), chHgtMm: $('air-ch-h'), chLenMm: $('air-ch-l'),
+  bayWidMm: $('air-bin-w'), bayHgtMm: $('air-bin-h'),
   holeDiaMm: $('air-hole'), filterPaAt10: $('air-filter'),
 };
+$('air-catalog-points').innerHTML = '<table><thead><tr><th>Q (CFM)</th><th>Q (L/s)</th><th>ΔP (mmH₂O)</th><th>ΔP (Pa)</th><th>ที่มา</th></tr></thead><tbody>' +
+  BLOWER_CURVE.map(([q, pressure], i) => `<tr><td>${q}</td><td>${(q * CFM_TO_M3S * 1e3).toFixed(3)}</td><td>${pressure}</td><td>${(pressure * MMH2O_TO_PA).toFixed(2)}</td><td>${i === 0 || i === BLOWER_CURVE.length - 1 ? 'ตารางสเปก AVC' : 'อ่านเส้น U · ประมาณการ'}</td></tr>`).join('') + '</tbody></table>';
 const dbx = {
   shape: $('air-shape'), sizeMm: $('air-size'), lenMm: $('air-len'), cd: $('air-cd'), mu: $('air-mu'),
   brushRpm: $('air-brush-rpm'), brushDiaMm: $('air-brush-d'), stepMm: $('air-step'), rampDeg: $('air-ramp'),
@@ -44,32 +51,67 @@ function syncShape() {
   $('air-len-wrap').hidden = sh !== 'rod';
 }
 dbx.shape.addEventListener('change', () => { dbx.cd.value = DEBRIS_SHAPES[dbx.shape.value].cd; syncShape(); render(); });
-$('air-debris-reset').addEventListener('click', () => { setDebris({ ...DEBRIS_DEFAULTS }); render(); });
+$('air-debris-reset').addEventListener('click', () => { setDebris({ ...DEBRIS_DEFAULTS, ...selectedDebris() }); render(); });
 syncShape();
 function readParams() {
   const p = {};
   for (const [k, el] of Object.entries(inputs)) p[k] = k === 'curve' ? el.value : Number(el.value);
   return p;
 }
-function setParams(p) { for (const [k, v] of Object.entries(p)) if (inputs[k]) inputs[k].value = k === 'curve' ? v : +(+v).toFixed(2); }
+function setParams(p) { for (const [k, v] of Object.entries(p)) if (inputs[k]) inputs[k].value = k === 'curve' ? v : +(+v).toFixed(k === 'pMaxPa' ? 5 : 2); }
 const PRESETS = {
-  r1: { edgeFrontMm: 8.2, edgeRearMm: 27.2, filterPaAt10: 0 },
+  r1: { ...AIR_DEFAULTS },
   r2: { edgeFrontMm: 3, edgeRearMm: 3, filterPaAt10: 0 },
-  filter: { edgeFrontMm: 8.2, edgeRearMm: 27.2, filterPaAt10: 100 },
+  filter: { filterPaAt10: 100 },
 };
-document.querySelectorAll('[data-air-preset]').forEach(b => b.addEventListener('click', () => { setParams(PRESETS[b.dataset.airPreset]); render(); }));
+document.querySelectorAll('[data-air-preset]').forEach(b => b.addEventListener('click', () => {
+  setParams(PRESETS[b.dataset.airPreset]);
+  if (b.dataset.airPreset === 'r1') { setDebris({ ...DEBRIS_DEFAULTS }); $('air-cad-source').value = 'legacy'; changeSource(); }
+  render();
+}));
 $('air-reset').addEventListener('click', () => {
-  setParams({ pMaxPa: AIR_DEFAULTS.pMaxPa, qFreeCfm: AIR_DEFAULTS.qFreeCfm, curve: 'lin', edgeFrontMm: 8.2, edgeRearMm: 27.2,
-    chWidMm: 25, chHgtMm: 50, chLenMm: 165, holeDiaMm: 79.9, filterPaAt10: 0 });
-  setDebris({ ...DEBRIS_DEFAULTS }); render();
+  setParams({ ...AIR_DEFAULTS, ...selectedProfile() });
+  setDebris({ ...DEBRIS_DEFAULTS, ...selectedDebris() }); render();
 });
 for (const el of [...Object.values(inputs), ...Object.values(dbx)]) el.addEventListener('input', render);
 
 // ---------- CAD sections ----------
-let sections = null;
-fetch('./assets/airpath-sections.json').then(r => r.ok ? r.json() : Promise.reject(r.status))
-  .then(j => { sections = j; buildScene(); render(); })
-  .catch(e => { $('air-validation').textContent = `โหลดหน้าตัด CAD ไม่ได้ (${e}) — เปิดผ่าน http server`; });
+let sections = null, datasets = {}, cadError = '';
+function selectedProfile() { return $('air-cad-source').value === 'assam3' ? (datasets.assam3?.profile ?? {}) : AIR_DEFAULTS; }
+function selectedDebris() { return $('air-cad-source').value === 'assam3' ? (datasets.assam3?.debrisProfile ?? {}) : DEBRIS_DEFAULTS; }
+function changeSource() {
+  sections = datasets[$('air-cad-source').value] ?? null;
+  $('air-use-cad').disabled = !sections;
+  PATHS = sections?.paths ?? LEGACY_PATHS;
+  const crossButton = document.querySelector('[data-air-view="cross"]');
+  crossButton.disabled = $('air-cad-source').value === 'legacy';
+  if (crossButton.disabled && view === 'cross') view = 'side';
+  document.querySelectorAll('[data-air-view]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.airView === view)));
+  buildScene(); render();
+}
+$('air-cad-source').addEventListener('change', changeSource);
+$('air-use-cad').addEventListener('click', () => { setParams(selectedProfile()); setDebris(selectedDebris()); render(); });
+$('air-cross-section').addEventListener('change', () => { buildScene(); render(); });
+Promise.allSettled(['assam3', 'legacy'].map(async key => {
+  const response = await fetch(`./assets/${key === 'assam3' ? 'airpath-assam3' : 'airpath-sections'}.json`);
+  if (!response.ok) throw new Error(`${key}: HTTP ${response.status}`);
+  datasets[key] = await response.json();
+})).then(results => {
+  cadError = results.filter(r => r.status === 'rejected').map(r => String(r.reason)).join('; ');
+  const data = datasets.assam3;
+  if (data) {
+    const table = document.createElement('table');
+    const header = table.createTHead().insertRow();
+    for (const label of ['มิติ', 'รุ่นเดิม', 'Assam3', 'หน่วย', 'ที่มา / ข้อจำกัด']) { const th = document.createElement('th'); th.textContent = label; header.append(th); }
+    const body = table.createTBody();
+    for (const row of data.measurements) {
+      const tr = body.insertRow();
+      for (const value of [row.name, row.old, row.latest, row.unit, row.status]) tr.insertCell().textContent = value;
+    }
+    $('air-cad-comparison').replaceChildren(table);
+  } else $('air-cad-comparison').textContent = `โหลดตารางมิติไม่ได้: ${cadError}`;
+  changeSource();
+});
 
 let view = 'side';
 document.querySelectorAll('[data-air-view]').forEach(b => b.addEventListener('click', () => {
@@ -83,12 +125,13 @@ function syncPlay() { playBtn.textContent = playing ? '⏸ หยุด' : '▶ 
 playBtn.addEventListener('click', () => { playing = !playing; syncPlay(); }); syncPlay();
 
 // เส้นทางอนุภาค (mm) และช่วงความเร็ว: 0 ช่องใต้พื้น · 1 กล่องท้าย · 2 ช่องตรง · 3 ถัง · 4 รูขึ้น blower
-const PATHS = {
+const LEGACY_PATHS = {
   side: { pts: [[248, -34], [244, -14], [224, 2], [198, 20], [30, 20], [-15, 20], [0, 47], [0, 95]], seg: [0, 1, 1, 2, 3, 4, 4],
           boxDrop: [[200, -19], [222, -24]], chDrop: [[150, -1], [190, -1]], binDrop: [[-35, -1], [20, -1]], extent: [-62, 285, -40, 108], ax: ['x', 'z'] },
   top:  { pts: [[248, -160], [248, -64], [222, -63], [198, -62], [30, -62], [-15, -63], [0, -64], [0, -64.1]], seg: [0, 1, 1, 2, 3, 4, 4],
           boxDrop: [[204, -85], [222, -40]], chDrop: [[150, -72], [190, -52]], binDrop: [[-40, -100], [20, -30]], extent: [-62, 285, -205, 72], ax: ['x', 'y'] },
 };
+let PATHS = LEGACY_PATHS;
 const svg = $('air-view');
 let mapX, mapY, layerParticles, labels = {};
 function el(tag, attrs, parent) { const e = document.createElementNS(NS, tag); for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, v); if (parent) parent.appendChild(e); return e; }
@@ -96,8 +139,16 @@ function polyline(pts, cls, parent) { return el('polyline', { points: pts.map(([
 function text(x, y, t, cls, parent, anchor = 'middle') { const e = el('text', { x: mapX(x), y: mapY(y), class: cls, 'text-anchor': anchor }, parent); e.textContent = t; return e; }
 
 function buildScene() {
-  svg.replaceChildren();
-  if (!sections) return;
+  syncPlay(); playBtn.disabled = view === 'cross';
+  svg.replaceChildren(); labels = {}; layerParticles = null; particles = []; piles = []; spawnAcc = 0;
+  $('air-cross-control').hidden = view !== 'cross';
+  if (!sections) { $('air-section-caption').textContent = cadError ? `โหลดหน้าตัดไม่ได้: ${cadError} · เปิดผ่าน HTTP server` : 'กำลังโหลดหน้าตัด CAD…'; return; }
+  if (sections.paths) {
+    $('air-section-caption').textContent = sectionCaption(sections, view, $('air-cross-section').value);
+    ({ mapX, mapY, labels, layerParticles } = buildAssamScene(svg, sections, view, $('air-cross-section').value));
+    return;
+  }
+  $('air-section-caption').textContent = `Newassembly รุ่นเดิม · ${view === 'side' ? 'y = −62 mm · แกน x / z' : 'z = 20 mm · แกน x / y'} · หมุนจาก Y-up เป็น Z-up · หน่วย mm`;
   const P = PATHS[view], [x0, x1, y0, y1] = P.extent, W = 1100, H = 520, pad = 28;
   const s = Math.min((W - 2 * pad) / (x1 - x0), (H - 2 * pad) / (y1 - y0));
   const ox = (W - s * (x1 - x0)) / 2, oy = (H - s * (y1 - y0)) / 2;
@@ -152,7 +203,7 @@ function fate(kind) {
 }
 function tick(now) {
   const dt = Math.min(0.05, (now - lastT) / 1000); lastT = now;
-  if (playing && result && layerParticles && !$('tab-air').hidden) {
+  if (view !== 'cross' && playing && result && layerParticles && !$('tab-air').hidden) {
     spawnAcc += dt * 14;
     while (spawnAcc > 1) { spawnAcc--; const kind = Math.random() < .3 ? 'dust' : 'debris'; const f = fate(kind);
       particles.push({ s: 0, kind, ...f, off: rnd(-4, 4), state: f.lift ? 'green' : 'amber', node: el('circle', { r: kind === 'dust' ? 1.6 : 3.4 }, layerParticles) }); }
@@ -196,11 +247,13 @@ function drawChart(p, r) {
   const xt = el('text', { x: (L + W - R) / 2, y: H - 8, 'text-anchor': 'middle', class: 'chart-text' }, c); xt.textContent = 'Q (L/s)';
   const yt = el('text', { x: 14, y: (T + H - B) / 2, 'text-anchor': 'middle', class: 'chart-text', transform: `rotate(-90 14 ${(T + H - B) / 2})` }, c); yt.textContent = 'ΔP (Pa)';
   const qf = p.qFreeCfm * CFM_TO_M3S, n = 60, qs = Array.from({ length: n + 1 }, (_, i) => qf * i / n);
-  const lo = qs.map(q => [X(q * 1e3), Y(fanDp(q, { ...p, pMaxPa: PMAX_BAND[0] }))]), hi = qs.map(q => [X(q * 1e3), Y(fanDp(q, { ...p, pMaxPa: PMAX_BAND[1] }))]);
-  el('polygon', { points: [...lo, ...hi.reverse()].map(a => a.join(',')).join(' '), class: 'chart-band', fill: 'rgba(141,164,175,.14)' }, c);
   const curve = systemCurve(p, n);
   el('polyline', { points: curve.map(k => `${X(k.q * 1e3)},${Y(Math.max(0, k.fan))}`).join(' '), class: 'chart-fan', fill: 'none', stroke: '#eaf6fa' }, c);
   el('polyline', { points: curve.filter(k => k.sys <= pMax).map(k => `${X(k.q * 1e3)},${Y(k.sys)}`).join(' '), class: 'chart-sys', fill: 'none', stroke: '#30d5e8' }, c);
+  if (p.curve === 'catalog') for (const [cfm] of BLOWER_CURVE) {
+    const q = cfm / BLOWER_SPEC.qFreeCfm * qf;
+    el('circle', { cx: X(q * 1e3), cy: Y(fanDp(q, p)), r: 2.5, fill: '#eaf6fa' }, c);
+  }
   el('circle', { cx: X(r.q * 1e3), cy: Y(r.dpFan), r: 6, class: 'chart-op' }, c);
   const lab = el('text', { x: X(r.q * 1e3) - 10, y: Y(r.dpFan) - 12, 'text-anchor': 'end', class: 'air-speed-label' }, c);
   lab.textContent = `${(r.q * 1e3).toFixed(2)} L/s · ${r.dpFan.toFixed(0)} Pa`;
@@ -211,28 +264,40 @@ const f1 = (v, d = 1) => Number(v).toFixed(d);
 // แต่ละขั้น: [หัวข้อ, ป้าย, [{note?, tex}]] · tex เรนเดอร์ด้วย KaTeX (ถ้าโหลดไม่ได้จะแสดง TeX ดิบ)
 const n = (v, d = 2) => Number(v).toFixed(d);
 const T = s => `\\text{${s}}`;
+function usesCatalogEndpoints(p) {
+  return Math.abs(p.pMaxPa - BLOWER_SPEC.pMaxPa) < 1e-4 && Math.abs(p.qFreeCfm - BLOWER_SPEC.qFreeCfm) < 1e-6;
+}
 function steps(p, r, F) {
   const g = r.geometry, t = r.terms, q = r.q, rho = p.rho;
   const edgeLen = p.slotLenMm + p.slotWidMm;
   const re = rho * t.vCh * g.dhCh / p.mu;
   const sum = t.inlet + t.chEntry + t.chFriction + t.dump + t.hole + t.filter;
   const qL = n(q * 1e3), qf = p.qFreeCfm * CFM_TO_M3S * 1e3;
-  const fanTex = p.curve === 'lin'
+  const refQ = q / (p.qFreeCfm * CFM_TO_M3S) * BLOWER_SPEC.qFreeCfm;
+  const cp = catalogPressure(refQ);
+  const fanTex = p.curve === 'catalog'
+    ? String.raw`P(Q)=P_i+(P_{i+1}-P_i)\frac{Q-Q_i}{Q_{i+1}-Q_i},\quad \Delta P_\text{fan}=P(Q)\times9.80665`
+    : p.curve === 'lin'
     ? String.raw`\Delta P_\text{fan}(Q) = \Delta P_\text{max}\left(1 - \frac{Q}{Q_\text{free}}\right)`
     : String.raw`\Delta P_\text{fan}(Q) = \Delta P_\text{max}\left[1 - \left(\frac{Q}{Q_\text{free}}\right)^{2}\right]`;
   const loss = (label, k, v, val) => String.raw`${T(label)} &: & ${k} \times \tfrac12(${rho})(${n(v)})^2 &= ${n(val, 1)}\ \text{Pa}`;
   return [
-    ['ลมสูงสุดของ blower (ไม่มีตัวต้าน)', 'สเปกร้าน', [
+    ['ลมสูงสุดของ AVC BA10033B12U ที่ 12 V', usesCatalogEndpoints(p) ? 'สเปก AVC' : 'ผู้ใช้กำหนด', [
       { tex: String.raw`Q_\text{free} = ${n(p.qFreeCfm)}\ \text{CFM} \times 4.71947\times10^{-4}\ \frac{\text{m}^3/\text{s}}{\text{CFM}} = ${n(qf)}\ \text{L/s}` }]],
-    ['ความดันสูงสุดและ curve ของ blower', 'ประมาณการ', [
-      { note: 'เทียบ Delta BFB1012VH ด้วยกฎพัดลม ΔP ∝ n²', tex: String.raw`\Delta P_\text{max} = 486.2 \left(\frac{4200}{4500}\right)^{2} = 423.5\ \text{Pa} \qquad (\text{ใช้อยู่ } ${n(p.pMaxPa, 1)}\ \text{Pa})` },
-      { tex: fanTex }]],
-    ['หน้าตัดจาก CAD', 'CAD', [
+    ['ความดันสูงสุดและกราฟของ blower', p.curve === 'catalog' ? 'สเปก + อ่านกราฟ' : 'สมมติฐาน', [
+      { note: 'AVC Catalog หน้า 62 · แถว BA10033_12U, B = ลูกปืนคู่ · ความดันสูงสุดที่ Q = 0', tex: String.raw`\Delta P_\text{max,AVC} = 50.61\ \text{mmH}_2\text{O}\times9.80665 = ${n(BLOWER_SPEC.pMaxPa, 5)}\ \text{Pa}\quad (\text{ใช้อยู่ } ${n(p.pMaxPa, 5)}\ \text{Pa})` },
+      { note: p.curve === 'catalog' ? 'อ่านจุดจากเส้น U แล้วแทรกค่าเชิงเส้นระหว่างจุด · Q ใน CFM, P ใน mmH₂O · จุดกลางเป็นค่าประมาณจากภาพกราฟ' : 'เส้นสมมติเพื่อเปรียบเทียบ ไม่ใช่กราฟ P–Q ที่ผู้ผลิตให้', tex: fanTex },
+      ...(p.curve === 'catalog' ? [
+        { note: usesCatalogEndpoints(p) ? 'ช่วงจุดกราฟที่คร่อมจุดทำงานนี้' : 'ผู้ใช้เปลี่ยนปลายกราฟ: ย่อ/ขยายกราฟอ้างอิง เป็นสมมติฐาน ไม่ใช่สเปกใหม่', tex: String.raw`Q_\text{ref}=\frac{Q}{Q_\text{free,set}}\times38.68=${n(refQ, 4)}\ \text{CFM},\quad P_\text{ref}=${cp.lower[1]}+(${cp.upper[1]}-${cp.lower[1]})\frac{${n(refQ, 4)}-${cp.lower[0]}}{${cp.upper[0]}-${cp.lower[0]}}=${n(cp.pressureMmH2O, 4)}\ \text{mmH}_2\text{O}` },
+        { tex: String.raw`\Delta P_\text{fan}=P_\text{ref}\times9.80665\times\frac{\Delta P_\text{max,set}}{496.3145565}=${n(r.dpFan, 3)}\ \text{Pa}` },
+      ] : []),
+      { note: 'พิกัดไฟฟ้าแยกจากกำลังทางลม · 2.4 A เป็นค่าเผื่อจากข้อมูลร้าน ไม่ใช่กระแสเริ่มหมุนที่วัดแล้ว', tex: String.raw`P_\text{electrical}=VI=12(1.55)=18.60\ \text{W},\quad P_\text{air}=Q\Delta P=${n(q, 6)}(${n(r.dpFan, 3)})=${n(q * r.dpFan, 3)}\ \text{W}` }]],
+    ['หน้าตัดที่ใช้ในแบบจำลอง', 'CAD + ประมาณการ', [
       { tex: String.raw`\begin{aligned}
-A_\text{gap} &= (L_\text{slot}+W_\text{slot})(h_\text{f}+h_\text{r}) = ${edgeLen}\times(${n(p.edgeFrontMm, 1)}+${n(p.edgeRearMm, 1)}) = ${n(g.aGap * 1e6, 0)}\ \text{mm}^2\\
+A_\text{gap} &= (L_\text{slot}+W_\text{slot})(h_\text{f}+h_\text{r}) = ${edgeLen}\times(${n(p.edgeFrontMm, 2)}+${n(p.edgeRearMm, 2)}) = ${n(g.aGap * 1e6, 0)}\ \text{mm}^2\\
 A_\text{ch} &= w\,h = ${n(p.chWidMm, 1)}\times${n(p.chHgtMm, 1)} = ${n(g.aCh * 1e6, 0)}\ \text{mm}^2, \qquad D_h = \frac{2wh}{w+h} = ${n(g.dhCh * 1e3, 1)}\ \text{mm}\\
-A_\text{slot} &= 40\times196 = 7840\ \text{mm}^2, \qquad A_\text{bin} = 84.9\times50 = 4245\ \text{mm}^2\\
-A_\text{hole} &= \frac{\pi}{4}d^{2} = \frac{\pi}{4}(${n(p.holeDiaMm, 1)})^{2} = ${n(g.aHole * 1e6, 0)}\ \text{mm}^2
+A_\text{slot} &= ${n(p.slotWidMm, 1)}\times${n(p.slotLenMm, 1)} = ${n(g.aSlot * 1e6, 0)}\ \text{mm}^2, \qquad A_\text{bin} = ${n(p.bayWidMm, 1)}\times${n(p.bayHgtMm, 1)} = ${n(g.aBay * 1e6, 0)}\ \text{mm}^2\\
+A_\text{hole} &= \frac{\pi}{4}d^{2} = \frac{\pi}{4}(${n(p.holeDiaMm, 2)})^{2} = ${n(g.aHole * 1e6, 0)}\ \text{mm}^2
 \end{aligned}` }]],
     ['ความเร็วที่จุดทำงาน', 'คำนวณ', [
       { tex: String.raw`v_i = \frac{Q}{A_i}, \qquad Q = ${qL}\ \text{L/s} = ${n(q * 1e3, 2)}\times10^{-3}\ \text{m}^3/\text{s}` },
@@ -253,8 +318,8 @@ ${loss('ทิ้งเข้าถัง', p.kDump, t.vCh, t.dump)}\\
 ${loss('รูขึ้น blower', p.kHole, t.vHole, t.hole)}\\
 ${T('ไส้กรอง')} &: & ${n(p.filterPaAt10, 0)}\times\frac{Q}{10\ \text{L/s}} &= ${n(t.filter, 1)}\ \text{Pa}
 \end{aligned}` }]],
-    ['จุดทำงาน: blower = ผลรวมการสูญเสีย', 'คำนวณ', [
-      { note: 'หา Q ด้วย bisection', tex: String.raw`\Delta P_\text{fan}(Q) = \sum_i \Delta P_i \;\Rightarrow\; \Delta P_\text{fan}(${qL}) = ${n(r.dpFan, 1)}\ \text{Pa} \approx ${n(sum, 1)}\ \text{Pa}\ \checkmark` }]],
+    ['จุดทำงาน: blower = ผลรวมการสูญเสีย', 'คำนวณจากแบบจำลอง', [
+      { note: 'หา Q ด้วย bisection จาก 0 ถึง Q_free · เป็นผลคำนวณ ไม่ใช่ผลวัดตัวหุ่น', tex: String.raw`\Delta P_\text{fan}(Q) = \sum_i \Delta P_i \;\Rightarrow\; Q=${n(q * 1e3, 3)}\ \text{L/s},\quad \Delta P_\text{fan}=${n(r.dpFan, 3)}\ \text{Pa}\approx${n(sum, 3)}\ \text{Pa}` }]],
     ...debrisSteps(p, r, F),
   ];
 }
@@ -324,16 +389,26 @@ function render() {
   try { p = readParams(); r = solveOperatingPoint(p); $('air-validation').textContent = ''; }
   catch (e) { $('air-validation').textContent = `ตรวจค่าอินพุต: ${e.message}`; return; }
   result = r;
+  const reference = usesCatalogEndpoints(p);
+  $('air-blower-status').textContent = p.curve === 'catalog'
+    ? reference ? 'ใช้สเปก AVC ที่ 12 V / 4200 rpm และจุดที่อ่านจากกราฟ U · ยังไม่ใช่ผลวัดบนหุ่น' : 'ผู้ใช้ปรับปลายกราฟ: ย่อ/ขยายรูปกราฟ U เพื่อทดลอง · เป็นสมมติฐาน'
+    : 'ใช้เส้นสมมติเปรียบเทียบ · ไม่ใช่กราฟ P–Q ของผู้ผลิต';
+  $('air-chart-note').textContent = `เส้นขาว = ${p.curve === 'catalog' ? 'กราฟ U ที่อ่านจากแค็ตตาล็อก (จุดเล็ก = จุดอ้างอิง)' : 'กราฟ blower แบบสมมติ'} · เส้นฟ้า = ความต้านระบบ · จุดใหญ่ = จุดทำงานคำนวณ`;
+  const geometryKeys = ['edgeFrontMm', 'edgeRearMm', 'chWidMm', 'chHgtMm', 'chLenMm', 'bayWidMm', 'bayHgtMm', 'holeDiaMm'];
+  const matches = profile => profile && geometryKeys.every(key => Math.abs(p[key] - profile[key]) < 1e-6);
+  const dimensionSource = matches(datasets.assam3?.profile) ? 'Assam3' : matches(AIR_DEFAULTS) ? 'Newassembly รุ่นเดิม' : 'ผู้ใช้ปรับเอง';
+  $('air-dimensions-status').textContent = `มิติที่กำลังคำนวณ: ${dimensionSource} · ช่อง ${p.chWidMm} × ${p.chHgtMm} · ถังอ้างอิง ${p.bayWidMm} × ${p.bayHgtMm} mm`;
   let F;
   try { F = debrisFate(r, readDebris()); } catch (e) { $('air-validation').textContent = `ตรวจค่าเศษ: ${e.message}`; return; }
   fateNow = F; const vt = F.debris.vt;
-  $('air-q').textContent = f1(r.q * 1e3, 2); $('air-dp').textContent = f1(r.dpFan, 0);
+  $('air-q').textContent = f1(r.q * 1e3, 2); $('air-dp').textContent = f1(r.dpFan, 2);
   $('air-vch').textContent = f1(r.v.channel, 2); $('air-vslot').textContent = f1(r.v.slot, 2);
   $('air-vbay').textContent = f1(r.v.bay, 2); $('air-vt').textContent = f1(vt, 2);
   $('air-throw').textContent = `${f1(F.hThrowMm)} / ${F.debris.stepMm}`;
   $('air-fate').textContent = !F.entry ? 'ค้างทางเข้า' : !F.channel ? 'ค้างช่องตรง' : F.settlesInBin ? 'ถึงถัง' : 'ลอยเข้า blower';
   $('air-fate').className = !F.entry || !F.channel ? 'bad' : 'ok';
-  if (labels[0]) { labels[0].textContent = `${f1(r.v.slot, 2)} m/s`; labels[2].textContent = `${f1(r.v.channel, 1)} m/s`; labels[3].textContent = `${f1(r.v.bay, 2)} m/s`; labels[4].textContent = `${f1(r.v.hole, 2)} m/s`; }
+  const speeds = {0:r.v.slot, 2:r.v.channel, 3:r.v.bay, 4:r.v.hole};
+  for (const [key, label] of Object.entries(labels)) label.textContent = `${f1(speeds[key], 2)} m/s`;
   const key = JSON.stringify([p, readDebris()]); if (key !== lastKey) { for (const x of piles) x.remove(); piles = []; lastKey = key; }
   drawChart(r.params, r);
   const t = r.terms, parts = [['ลอดใต้ขอบ', t.inlet], ['เข้าช่องตรง', t.chEntry], ['เสียดทานช่องตรง', t.chFriction], ['ทิ้งเข้าถัง', t.dump], ['รูขึ้น blower', t.hole], ['ไส้กรอง', t.filter]];

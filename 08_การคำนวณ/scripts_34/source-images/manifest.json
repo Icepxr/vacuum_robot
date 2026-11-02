@@ -1,0 +1,51 @@
+[
+  {
+    "plate": 10,
+    "sourceUserAttachment": "/var/folders/ff/r1rqr6ns297f29rd62b52hwc0000gn/T/codex-clipboard-cb886c44-3608-49c9-b490-a6d708f8dffa.png",
+    "savedImage": "plate-10.png",
+    "modelFilamentG": 51.08,
+    "sha256": "f41d87e10791497e873cf1461801480f1c6793e98c9bc85c232c22e2feeade9e"
+  },
+  {
+    "plate": 11,
+    "sourceUserAttachment": "/var/folders/ff/r1rqr6ns297f29rd62b52hwc0000gn/T/codex-clipboard-c3c2ee40-b66d-4a46-ae57-1a3794f75191.png",
+    "savedImage": "plate-11.png",
+    "modelFilamentG": 91.12,
+    "sha256": "910222452f2da5ba5117a00c983054c3900c0476db9c31d80dcf710882c58426"
+  },
+  {
+    "plate": 9,
+    "sourceUserAttachment": "/var/folders/ff/r1rqr6ns297f29rd62b52hwc0000gn/T/codex-clipboard-94b6efaa-b7df-4055-9fdd-e10cef13dfd9.png",
+    "savedImage": "plate-09.png",
+    "modelFilamentG": 35.42,
+    "sha256": "69f21cd9c44be249d3478f14b4cc0bb68d672f2ebadf31ba587793cbdbe88289"
+  },
+  {
+    "plate": 8,
+    "sourceUserAttachment": "/var/folders/ff/r1rqr6ns297f29rd62b52hwc0000gn/T/codex-clipboard-b4715501-1724-47d4-ac00-3a008c191a06.png",
+    "savedImage": "plate-08.png",
+    "modelFilamentG": 35.41,
+    "sha256": "ea0b78ae2a1c406b7486ae1979faa6d6deaec4b3508ef3d24654093d47d3e391"
+  },
+  {
+    "plate": 7,
+    "sourceUserAttachment": "/var/folders/ff/r1rqr6ns297f29rd62b52hwc0000gn/T/codex-clipboard-e71dde7a-360f-4381-8499-b07d43d1f1bc.png",
+    "savedImage": "plate-07.png",
+    "modelFilamentG": 49.82,
+    "sha256": "81113a9332966f80af403fae0c91eb75e5efee22904d8fe9ccafb7c22848db7b"
+  },
+  {
+    "plate": 6,
+    "sourceUserAttachment": "/var/folders/ff/r1rqr6ns297f29rd62b52hwc0000gn/T/codex-clipboard-badfaeee-b76c-44a1-8174-9660ba537a7b.png",
+    "savedImage": "plate-06.png",
+    "modelFilamentG": 132.54,
+    "sha256": "a75036f6a290410e8dff50a6a205f4f0150cde251d48c3b3f4ab6744e3bb2c96"
+  },
+  {
+    "plate": 5,
+    "sourceUserAttachment": "/var/folders/ff/r1rqr6ns297f29rd62b52hwc0000gn/T/codex-clipboard-f64e9718-f75b-41c8-a75f-8699cfd9df68.png",
+    "savedImage": "plate-05.png",
+    "modelFilamentG": 127.74,
+    "sha256": "8ac1125bbdb72447963b18ded1e063b77a4b9218b3ea09cd53fec335421040fe"
+  }
+]

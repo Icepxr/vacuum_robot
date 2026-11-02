@@ -1,0 +1,431 @@
+[
+  {
+    "file": "05_CAD/part-scissor/ฐานกล้อง.stl",
+    "coordinate_frame": "own STL origin; assumed mm",
+    "triangles": 4240,
+    "bounds_mm": [
+      [
+        -62.5,
+        -62.0,
+        -55.5
+      ],
+      [
+        62.5,
+        91.484619140625,
+        55.5
+      ]
+    ],
+    "size_mm": [
+      125.0,
+      153.484619140625,
+      111.0
+    ],
+    "signed_volume_mm3": 105775.95795755749,
+    "homogeneous_volume_centroid_mm": [
+      -7.102017223875283,
+      0.2688630820156668,
+      0.05293731912478585
+    ],
+    "centroid_relative_to_bounds_min_mm": [
+      55.39798277612472,
+      62.26886308201567,
+      55.55293731912479
+    ],
+    "topology_check_vertex_quantization_mm": 0.0001,
+    "edges_not_shared_by_two_triangles": 37,
+    "edges_with_unbalanced_orientation": 0,
+    "collapsed_facets_after_quantization": 0,
+    "watertight_oriented_edge_check_passed": false,
+    "limitation": "Not robot CG; requires assembly transforms and actual component masses."
+  },
+  {
+    "file": "05_CAD/part-scissor/ฐานยึดเกียร์.stl",
+    "coordinate_frame": "own STL origin; assumed mm",
+    "triangles": 3848,
+    "bounds_mm": [
+      [
+        -33.100059509277344,
+        -16.000009536743164,
+        -64.70000457763672
+      ],
+      [
+        33.099998474121094,
+        11.000008583068848,
+        26.059694290161133
+      ]
+    ],
+    "size_mm": [
+      66.20005798339844,
+      27.00001811981201,
+      90.75969886779785
+    ],
+    "signed_volume_mm3": 71380.80653677747,
+    "homogeneous_volume_centroid_mm": [
+      -8.98163020225442e-06,
+      -8.710209189893872,
+      -19.23142343213489
+    ],
+    "centroid_relative_to_bounds_min_mm": [
+      33.10005052764714,
+      7.289800346849292,
+      45.46858114550183
+    ],
+    "topology_check_vertex_quantization_mm": 0.0001,
+    "edges_not_shared_by_two_triangles": 145,
+    "edges_with_unbalanced_orientation": 0,
+    "collapsed_facets_after_quantization": 0,
+    "watertight_oriented_edge_check_passed": false,
+    "limitation": "Not robot CG; requires assembly transforms and actual component masses."
+  },
+  {
+    "file": "05_CAD/part-scissor/ฝาหน้ากล้อง.stl",
+    "coordinate_frame": "own STL origin; assumed mm",
+    "triangles": 6270,
+    "bounds_mm": [
+      [
+        -54.250877380371094,
+        -43.981651306152344,
+        -5.996739864349365
+      ],
+      [
+        62.64778137207031,
+        3.007772922515869,
+        37.487064361572266
+      ]
+    ],
+    "size_mm": [
+      116.8986587524414,
+      46.98942422866821,
+      43.48380422592163
+    ],
+    "signed_volume_mm3": 26005.85113658627,
+    "homogeneous_volume_centroid_mm": [
+      19.720778886833436,
+      -20.40048979110304,
+      17.38410949138313
+    ],
+    "centroid_relative_to_bounds_min_mm": [
+      73.97165626720454,
+      23.581161515049303,
+      23.380849355732494
+    ],
+    "topology_check_vertex_quantization_mm": 0.0001,
+    "edges_not_shared_by_two_triangles": 936,
+    "edges_with_unbalanced_orientation": 0,
+    "collapsed_facets_after_quantization": 0,
+    "watertight_oriented_edge_check_passed": false,
+    "limitation": "Not robot CG; requires assembly transforms and actual component masses."
+  },
+  {
+    "file": "05_CAD/part-scissor/ฝาหลังกล้อง.stl",
+    "coordinate_frame": "own STL origin; assumed mm",
+    "triangles": 1274,
+    "bounds_mm": [
+      [
+        -54.23661804199219,
+        0.6383508443832397,
+        -8.000165939331055
+      ],
+      [
+        53.70817184448242,
+        38.38776779174805,
+        25.0
+      ]
+    ],
+    "size_mm": [
+      107.94478988647461,
+      37.74941694736481,
+      33.000165939331055
+    ],
+    "signed_volume_mm3": 15686.952210076513,
+    "homogeneous_volume_centroid_mm": [
+      -1.4267909905999856,
+      19.00884249762847,
+      6.067344852121073
+    ],
+    "centroid_relative_to_bounds_min_mm": [
+      52.809827051392205,
+      18.37049165324523,
+      14.067510791452127
+    ],
+    "topology_check_vertex_quantization_mm": 0.0001,
+    "edges_not_shared_by_two_triangles": 12,
+    "edges_with_unbalanced_orientation": 0,
+    "collapsed_facets_after_quantization": 0,
+    "watertight_oriented_edge_check_passed": false,
+    "limitation": "Not robot CG; requires assembly transforms and actual component masses."
+  },
+  {
+    "file": "05_CAD/part-scissor/เกียร์.stl",
+    "coordinate_frame": "own STL origin; assumed mm",
+    "triangles": 42090,
+    "bounds_mm": [
+      [
+        -68.16133880615234,
+        -36.540863037109375,
+        -23.37209701538086
+      ],
+      [
+        60.87357711791992,
+        6.006476402282715,
+        28.372528076171875
+      ]
+    ],
+    "size_mm": [
+      129.03491592407227,
+      42.54733943939209,
+      51.744625091552734
+    ],
+    "signed_volume_mm3": 70747.18485284087,
+    "homogeneous_volume_centroid_mm": [
+      -3.4823768054002264,
+      -12.887435230929338,
+      -2.627081901533315
+    ],
+    "centroid_relative_to_bounds_min_mm": [
+      64.67896200075212,
+      23.653427806180037,
+      20.745015113847543
+    ],
+    "topology_check_vertex_quantization_mm": 0.0001,
+    "edges_not_shared_by_two_triangles": 4235,
+    "edges_with_unbalanced_orientation": 0,
+    "collapsed_facets_after_quantization": 0,
+    "watertight_oriented_edge_check_passed": false,
+    "limitation": "Not robot CG; requires assembly transforms and actual component masses."
+  },
+  {
+    "file": "05_CAD/part-scissor/แขน (74.2mm).stl",
+    "coordinate_frame": "own STL origin; assumed mm",
+    "triangles": 1384,
+    "bounds_mm": [
+      [
+        -50.5,
+        -5.990570545196533,
+        -81.0
+      ],
+      [
+        50.5,
+        5.990570545196533,
+        4.0
+      ]
+    ],
+    "size_mm": [
+      101.0,
+      11.981141090393066,
+      85.0
+    ],
+    "signed_volume_mm3": 16134.607607424614,
+    "homogeneous_volume_centroid_mm": [
+      5.405523465993422,
+      1.8346709945933408e-17,
+      -38.970048339838634
+    ],
+    "centroid_relative_to_bounds_min_mm": [
+      55.905523465993426,
+      5.990570545196533,
+      42.029951660161366
+    ],
+    "topology_check_vertex_quantization_mm": 0.0001,
+    "edges_not_shared_by_two_triangles": 24,
+    "edges_with_unbalanced_orientation": 0,
+    "collapsed_facets_after_quantization": 0,
+    "watertight_oriented_edge_check_passed": false,
+    "limitation": "Not robot CG; requires assembly transforms and actual component masses."
+  },
+  {
+    "file": "05_CAD/part-scissor/แขน (85mm).stl",
+    "coordinate_frame": "own STL origin; assumed mm",
+    "triangles": 1416,
+    "bounds_mm": [
+      [
+        -50.5,
+        -5.990570545196533,
+        -91.80000305175781
+      ],
+      [
+        50.5,
+        5.990570545196533,
+        4.0
+      ]
+    ],
+    "size_mm": [
+      101.0,
+      11.981141090393066,
+      95.80000305175781
+    ],
+    "signed_volume_mm3": 16774.607607424612,
+    "homogeneous_volume_centroid_mm": [
+      5.199287046090247,
+      -5.91832039928597e-17,
+      -43.44064291768876
+    ],
+    "centroid_relative_to_bounds_min_mm": [
+      55.69928704609025,
+      5.990570545196533,
+      48.35936013406905
+    ],
+    "topology_check_vertex_quantization_mm": 0.0001,
+    "edges_not_shared_by_two_triangles": 31,
+    "edges_with_unbalanced_orientation": 0,
+    "collapsed_facets_after_quantization": 0,
+    "watertight_oriented_edge_check_passed": false,
+    "limitation": "Not robot CG; requires assembly transforms and actual component masses."
+  },
+  {
+    "file": "05_CAD/part-scissor/แขน servo horn.stl",
+    "coordinate_frame": "own STL origin; assumed mm",
+    "triangles": 2316,
+    "bounds_mm": [
+      [
+        -50.5,
+        -11.5,
+        -1.399999976158142
+      ],
+      [
+        50.5,
+        11.5,
+        94.4000015258789
+      ]
+    ],
+    "size_mm": [
+      101.0,
+      23.0,
+      95.80000150203705
+    ],
+    "signed_volume_mm3": 16016.167713858667,
+    "homogeneous_volume_centroid_mm": [
+      -1.8948801615633077,
+      -4.163904522375695e-16,
+      41.271749668949596
+    ],
+    "centroid_relative_to_bounds_min_mm": [
+      48.60511983843669,
+      11.5,
+      42.67174964510774
+    ],
+    "topology_check_vertex_quantization_mm": 0.0001,
+    "edges_not_shared_by_two_triangles": 196,
+    "edges_with_unbalanced_orientation": 0,
+    "collapsed_facets_after_quantization": 0,
+    "watertight_oriented_edge_check_passed": false,
+    "limitation": "Not robot CG; requires assembly transforms and actual component masses."
+  },
+  {
+    "file": "05_CAD/part-scissor/แขน servo.stl",
+    "coordinate_frame": "own STL origin; assumed mm",
+    "triangles": 2552,
+    "bounds_mm": [
+      [
+        -50.49067687988281,
+        -3.8743019104003906e-07,
+        -58.0
+      ],
+      [
+        50.49067687988281,
+        26.0,
+        27.0
+      ]
+    ],
+    "size_mm": [
+      100.98135375976562,
+      26.00000038743019,
+      85.0
+    ],
+    "signed_volume_mm3": 20684.458928618493,
+    "homogeneous_volume_centroid_mm": [
+      -2.619688688654518,
+      12.731585369101976,
+      -12.644086056373151
+    ],
+    "centroid_relative_to_bounds_min_mm": [
+      47.87098819122829,
+      12.731585756532168,
+      45.355913943626845
+    ],
+    "topology_check_vertex_quantization_mm": 0.0001,
+    "edges_not_shared_by_two_triangles": 71,
+    "edges_with_unbalanced_orientation": 0,
+    "collapsed_facets_after_quantization": 0,
+    "watertight_oriented_edge_check_passed": false,
+    "limitation": "Not robot CG; requires assembly transforms and actual component masses."
+  },
+  {
+    "file": "05_CAD/part-scissor/แขนก้านชิด (74.2mm).stl",
+    "coordinate_frame": "own STL origin; assumed mm",
+    "triangles": 1368,
+    "bounds_mm": [
+      [
+        -50.5,
+        -5.990570545196533,
+        -81.0
+      ],
+      [
+        50.5,
+        5.990570545196533,
+        4.0
+      ]
+    ],
+    "size_mm": [
+      101.0,
+      11.981141090393066,
+      85.0
+    ],
+    "signed_volume_mm3": 13606.607607424614,
+    "homogeneous_volume_centroid_mm": [
+      2.684704963689308e-09,
+      2.17553834435076e-17,
+      -38.87158751583744
+    ],
+    "centroid_relative_to_bounds_min_mm": [
+      50.50000000268471,
+      5.990570545196533,
+      42.12841248416256
+    ],
+    "topology_check_vertex_quantization_mm": 0.0001,
+    "edges_not_shared_by_two_triangles": 0,
+    "edges_with_unbalanced_orientation": 0,
+    "collapsed_facets_after_quantization": 0,
+    "watertight_oriented_edge_check_passed": true,
+    "limitation": "Not robot CG; requires assembly transforms and actual component masses."
+  },
+  {
+    "file": "05_CAD/part-scissor/แขนก้านชิด (85mm).stl",
+    "coordinate_frame": "own STL origin; assumed mm",
+    "triangles": 1400,
+    "bounds_mm": [
+      [
+        -50.5,
+        -5.990570545196533,
+        -91.80000305175781
+      ],
+      [
+        50.5,
+        5.990570545196533,
+        4.0
+      ]
+    ],
+    "size_mm": [
+      101.0,
+      11.981141090393066,
+      95.80000305175781
+    ],
+    "signed_volume_mm3": 14246.607607424614,
+    "homogeneous_volume_centroid_mm": [
+      2.5640985911469872e-09,
+      -6.968501212969485e-17,
+      -44.139893263485156
+    ],
+    "centroid_relative_to_bounds_min_mm": [
+      50.5000000025641,
+      5.990570545196533,
+      47.660109788272656
+    ],
+    "topology_check_vertex_quantization_mm": 0.0001,
+    "edges_not_shared_by_two_triangles": 14,
+    "edges_with_unbalanced_orientation": 0,
+    "collapsed_facets_after_quantization": 0,
+    "watertight_oriented_edge_check_passed": false,
+    "limitation": "Not robot CG; requires assembly transforms and actual component masses."
+  }
+]

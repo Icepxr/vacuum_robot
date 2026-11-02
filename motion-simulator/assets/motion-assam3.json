@@ -1,0 +1,34 @@
+{
+  "source": "Assam3.stl",
+  "sha256": "2f2790a554e7ca02ac4ff421e08df20cacafc5ce0a32de2db0ea6a31ea91da60",
+  "triangleCount": 199214,
+  "units": "mm",
+  "forwardAxis": "+x",
+  "topBoundsMm": [
+    [
+      -57.41829,
+      -128.8205
+    ],
+    [
+      277.59808,
+      153.67143
+    ]
+  ],
+  "axleMidpointMm": [
+    37.1,
+    12.425
+  ],
+  "wheelCentresMm": [
+    [
+      37.1,
+      -109.39
+    ],
+    [
+      37.1,
+      134.24
+    ]
+  ],
+  "axleSource": "robot-parts.json tyre centroids; rounded 0.01 mm",
+  "topImage": "motion-assam3-top.png",
+  "referenceImage": "motion-assam3-iso.png"
+}

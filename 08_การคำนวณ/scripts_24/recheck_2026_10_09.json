@@ -1,0 +1,148 @@
+{
+  "date": "2026-10-09",
+  "status": "software/model audit; not physical validation",
+  "checks": {
+    "geometry": 6,
+    "analyticTorque": 54,
+    "equilibrium": 54,
+    "gear": 216,
+    "mass": 6
+  },
+  "rows": [
+    {
+      "th": 6.209340752909536,
+      "phi": 7.13594946758929,
+      "H": 39.24788045918799,
+      "Hprime": 357.7107310305036,
+      "tauAnalyticKgfcm": 7.433384476176502,
+      "tauFiniteKgfcm": 7.433384361922558,
+      "tauStaticsKgfcm": 7.450520075519668,
+      "staticsVsVirtualPercent": 0.23052371252168866,
+      "baseLeft": {
+        "Fx": -19.351618322794984,
+        "Fy": 6.416088261214027,
+        "Fr": 1.119328135844159,
+        "Fxy": 20.38752854778683,
+        "Flegacy": 20.418232434824404,
+        "FsignedCandidates": [
+          19.328284818805617,
+          21.45287480707793
+        ]
+      }
+    },
+    {
+      "th": 20.25,
+      "phi": 22.926530485197826,
+      "H": 125.01163337344552,
+      "Hprime": 337.85882105501554,
+      "tauAnalyticKgfcm": 7.020870300070071,
+      "tauFiniteKgfcm": 7.020870261744385,
+      "tauStaticsKgfcm": 7.037041642614066,
+      "staticsVsVirtualPercent": 0.23033299671974522,
+      "baseLeft": {
+        "Fx": -5.170674648304543,
+        "Fy": 11.77321352813503,
+        "Fr": 2.6682171571556035,
+        "Fxy": 12.858632629392636,
+        "Flegacy": 13.132547958999448,
+        "FsignedCandidates": [
+          12.036230733666962,
+          14.144143011040715
+        ]
+      }
+    },
+    {
+      "th": 30,
+      "phi": 33.99433205949427,
+      "H": 180.32627710284282,
+      "Hprime": 310.5748855143895,
+      "tauAnalyticKgfcm": 6.453816822967881,
+      "tauFiniteKgfcm": 6.453816787865924,
+      "tauStaticsKgfcm": 6.468744261455286,
+      "staticsVsVirtualPercent": 0.23129682914809668,
+      "baseLeft": {
+        "Fx": -2.947960257189099,
+        "Fy": 15.228367217217126,
+        "Fr": 3.6004270615719665,
+        "Fxy": 15.511081128676352,
+        "Flegacy": 15.923464221270427,
+        "FsignedCandidates": [
+          15.24233843717016,
+          16.576626453501447
+        ]
+      }
+    },
+    {
+      "th": 45,
+      "phi": 51.19363622061348,
+      "H": 254.18496788495946,
+      "Hprime": 250.16796440012953,
+      "tauAnalyticKgfcm": 5.198335364234869,
+      "tauFiniteKgfcm": 5.198335335058363,
+      "tauStaticsKgfcm": 5.2105235667218475,
+      "staticsVsVirtualPercent": 0.23446412895461236,
+      "baseLeft": {
+        "Fx": -1.2364796140925776,
+        "Fy": 19.841824907699383,
+        "Fr": 4.612742685124725,
+        "Fxy": 19.880314321053028,
+        "Flegacy": 20.40843679910438,
+        "FsignedCandidates": [
+          20.12702581089951,
+          20.68601984852235
+        ]
+      }
+    },
+    {
+      "th": 60,
+      "phi": 68.72072043636622,
+      "H": 309.66276899898804,
+      "Hprime": 170.86782580170998,
+      "tauAnalyticKgfcm": 3.550148542287512,
+      "tauFiniteKgfcm": 3.5501485201808283,
+      "tauStaticsKgfcm": 3.5587669029165236,
+      "staticsVsVirtualPercent": 0.2427611883475839,
+      "baseLeft": {
+        "Fx": -0.19059685125573012,
+        "Fy": 23.307101134467562,
+        "Fr": 4.708277095416356,
+        "Fxy": 23.307880436710835,
+        "Flegacy": 23.77867035095171,
+        "FsignedCandidates": [
+          23.740901374648317,
+          23.816379431762535
+        ]
+      }
+    },
+    {
+      "th": 67.11545323006513,
+      "phi": 77.20969699027683,
+      "H": 328.2481427781374,
+      "Hprime": 127.94702947574214,
+      "tauAnalyticKgfcm": 2.6580542125224844,
+      "tauFiniteKgfcm": 2.658054193871244,
+      "tauStaticsKgfcm": 2.6647571508323757,
+      "staticsVsVirtualPercent": 0.2521753309841006,
+      "baseLeft": {
+        "Fx": 0.2190715539763216,
+        "Fy": 24.467957603378046,
+        "Fr": 4.112240641695515,
+        "Fxy": 24.46893830198742,
+        "Flegacy": 24.812083038747062,
+        "FsignedCandidates": [
+          24.84836442539189,
+          24.775748522018013
+        ]
+      }
+    }
+  ],
+  "work": {
+    "integratedWorkNmm": 1177.8433112808837,
+    "potentialChangeNmm": 1177.8433183751608
+  },
+  "unresolved": [
+    "Legacy base/platform F adds Fr by RSS after solving Fx/Fy; spur-gear radial force is in the same plane. This is not a verified bearing reaction.",
+    "Statics spreads stack mass uniformly; virtual work uses individual CAD centroid fractions.",
+    "Equal two-plane sharing, material proxies, nominal clearances, efficiency and pulse calibration remain unmeasured."
+  ]
+}

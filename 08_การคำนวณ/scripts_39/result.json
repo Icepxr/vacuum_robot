@@ -1,0 +1,2855 @@
+{
+ "summary": {
+  "E1 cells": {
+   "digits_ok": 8,
+   "n_num": 48,
+   "type_ok": 0,
+   "type_n": 0,
+   "confident_wrong": 2,
+   "neg_read": 0,
+   "ms_median": 92.0
+  },
+  "E2 yolo13": {
+   "digits_ok": 19,
+   "n_num": 48,
+   "type_ok": 0,
+   "type_n": 23,
+   "confident_wrong": 1,
+   "neg_read": 0,
+   "ms_median": 124.0
+  },
+  "E3 TR เต็ม": {
+   "digits_ok": 46,
+   "n_num": 48,
+   "type_ok": 48,
+   "type_n": 49,
+   "confident_wrong": 0,
+   "neg_read": 0,
+   "ms_median": 126.0
+  },
+  "E4 TR yolo": {
+   "digits_ok": 46,
+   "n_num": 48,
+   "type_ok": 48,
+   "type_n": 49,
+   "confident_wrong": 0,
+   "neg_read": 0,
+   "ms_median": 35.0
+  },
+  "E5 TR+cells": {
+   "digits_ok": 43,
+   "n_num": 48,
+   "type_ok": 48,
+   "type_n": 49,
+   "confident_wrong": 0,
+   "neg_read": 0,
+   "ms_median": 16.0
+  }
+ },
+ "rows": [
+  {
+   "f": "Meter_picture/water/image copy 10.png",
+   "gt": {
+    "type": "water",
+    "digits": "2045"
+   },
+   "E1 cells": {
+    "type": null,
+    "text": "",
+    "conf": 0.0,
+    "ms": 64
+   },
+   "E2 yolo13": {
+    "type": null,
+    "text": "",
+    "conf": 0.0,
+    "ms": 237
+   },
+   "E3 TR เต็ม": {
+    "type": "water",
+    "text": "2045",
+    "conf": 1.0,
+    "src": "easyocr+yolo",
+    "ms": 294
+   },
+   "E4 TR yolo": {
+    "type": "water",
+    "text": "2045",
+    "conf": 0.525,
+    "src": "yolo_digit",
+    "ms": 52
+   },
+   "E5 TR+cells": {
+    "type": "water",
+    "text": "2045",
+    "conf": 0.943,
+    "ms": 12
+   }
+  },
+  {
+   "f": "Meter_picture/water/image copy 2.png",
+   "gt": {
+    "type": "water",
+    "digits": "2045"
+   },
+   "E1 cells": {
+    "type": null,
+    "text": "",
+    "conf": 0.0,
+    "ms": 42
+   },
+   "E2 yolo13": {
+    "type": null,
+    "text": "",
+    "conf": 0.0,
+    "ms": 117
+   },
+   "E3 TR เต็ม": {
+    "type": "water",
+    "text": "2045",
+    "conf": 1.0,
+    "src": "easyocr+yolo",
+    "ms": 158
+   },
+   "E4 TR yolo": {
+    "type": "water",
+    "text": "2045",
+    "conf": 0.609,
+    "src": "yolo_digit",
+    "ms": 25
+   },
+   "E5 TR+cells": {
+    "type": "water",
+    "text": "2045",
+    "conf": 0.944,
+    "ms": 12
+   }
+  },
+  {
+   "f": "Meter_picture/water/image copy 3.png",
+   "gt": {
+    "type": "water",
+    "digits": "2045"
+   },
+   "E1 cells": {
+    "type": null,
+    "text": "",
+    "conf": 0.0,
+    "ms": 42
+   },
+   "E2 yolo13": {
+    "type": null,
+    "text": "",
+    "conf": 0.0,
+    "ms": 125
+   },
+   "E3 TR เต็ม": {
+    "type": "water",
+    "text": "2045",
+    "conf": 1.0,
+    "src": "easyocr+yolo",
+    "ms": 155
+   },
+   "E4 TR yolo": {
+    "type": "water",
+    "text": "2045",
+    "conf": 0.611,
+    "src": "yolo_digit",
+    "ms": 25
+   },
+   "E5 TR+cells": {
+    "type": "water",
+    "text": "2045",
+    "conf": 0.471,
+    "ms": 12
+   }
+  },
+  {
+   "f": "Meter_picture/water/image copy 4.png",
+   "gt": {
+    "type": "water",
+    "digits": "2045"
+   },
+   "E1 cells": {
+    "type": null,
+    "text": "",
+    "conf": 0.0,
+    "ms": 41
+   },
+   "E2 yolo13": {
+    "type": null,
+    "text": "",
+    "conf": 0.0,
+    "ms": 116
+   },
+   "E3 TR เต็ม": {
+    "type": "water",
+    "text": "2045",
+    "conf": 1.0,
+    "src": "easyocr+yolo",
+    "ms": 154
+   },
+   "E4 TR yolo": {
+    "type": "water",
+    "text": "2045",
+    "conf": 0.613,
+    "src": "yolo_digit",
+    "ms": 24
+   },
+   "E5 TR+cells": {
+    "type": "water",
+    "text": "2045",
+    "conf": 0.663,
+    "ms": 12
+   }
+  },
+  {
+   "f": "Meter_picture/water/image copy 5.png",
+   "gt": {
+    "type": "water",
+    "digits": "2045"
+   },
+   "E1 cells": {
+    "type": null,
+    "text": "",
+    "conf": 0.0,
+    "ms": 70
+   },
+   "E2 yolo13": {
+    "type": null,
+    "text": "",
+    "conf": 0.0,
+    "ms": 126
+   },
+   "E3 TR เต็ม": {
+    "type": "water",
+    "text": "2045",
+    "conf": 1.0,
+    "src": "easyocr+yolo",
+    "ms": 185
+   },
+   "E4 TR yolo": {
+    "type": "water",
+    "text": "2045",
+    "conf": 0.618,
+    "src": "yolo_digit",
+    "ms": 25
+   },
+   "E5 TR+cells": {
+    "type": "water",
+    "text": "2045",
+    "conf": 0.945,
+    "ms": 12
+   }
+  },
+  {
+   "f": "Meter_picture/water/image copy 6.png",
+   "gt": {
+    "type": "water",
+    "digits": "2045"
+   },
+   "E1 cells": {
+    "type": null,
+    "text": "",
+    "conf": 0.0,
+    "ms": 45
+   },
+   "E2 yolo13": {
+    "type": null,
+    "text": "",
+    "conf": 0.0,
+    "ms": 118
+   },
+   "E3 TR เต็ม": {
+    "type": "water",
+    "text": "2045",
+    "conf": 1.0,
+    "src": "easyocr+yolo",
+    "ms": 155
+   },
+   "E4 TR yolo": {
+    "type": "water",
+    "text": "2045",
+    "conf": 0.525,
+    "src": "yolo_digit",
+    "ms": 26
+   },
+   "E5 TR+cells": {
+    "type": "water",
+    "text": "2045",
+    "conf": 0.943,
+    "ms": 13
+   }
+  },
+  {
+   "f": "Meter_picture/water/image copy.png",
+   "gt": {
+    "type": "water",
+    "digits": "2045"
+   },
+   "E1 cells": {
+    "type": null,
+    "text": "",
+    "conf": 0.0,
+    "ms": 43
+   },
+   "E2 yolo13": {
+    "type": null,
+    "text": "",
+    "conf": 0.0,
+    "ms": 117
+   },
+   "E3 TR เต็ม": {
+    "type": "water",
+    "text": "2045",
+    "conf": 1.0,
+    "src": "easyocr+yolo",
+    "ms": 209
+   },
+   "E4 TR yolo": {
+    "type": "water",
+    "text": "2045",
+    "conf": 0.538,
+    "src": "yolo_digit",
+    "ms": 24
+   },
+   "E5 TR+cells": {
+    "type": "water",
+    "text": "2045",
+    "conf": 0.936,
+    "ms": 12
+   }
+  },
+  {
+   "f": "Meter_picture/water/image.png",
+   "gt": {
+    "type": "water",
+    "digits": "2045"
+   },
+   "E1 cells": {
+    "type": null,
+    "text": "",
+    "conf": 0.0,
+    "ms": 44
+   },
+   "E2 yolo13": {
+    "type": null,
+    "text": "",
+    "conf": 0.0,
+    "ms": 118
+   },
+   "E3 TR เต็ม": {
+    "type": "water",
+    "text": "2045",
+    "conf": 1.0,
+    "src": "easyocr+yolo",
+    "ms": 157
+   },
+   "E4 TR yolo": {
+    "type": "water",
+    "text": "2045",
+    "conf": 0.549,
+    "src": "yolo_digit",
+    "ms": 24
+   },
+   "E5 TR+cells": {
+    "type": "water",
+    "text": "2045",
+    "conf": 0.914,
+    "ms": 12
+   }
+  },
+  {
+   "f": "Meter_picture/water/image copy 7.png",
+   "gt": {
+    "type": "water",
+    "digits": "8785"
+   },
+   "E1 cells": {
+    "type": null,
+    "text": "",
+    "conf": 0.0,
+    "ms": 42
+   },
+   "E2 yolo13": {
+    "type": null,
+    "text": "",
+    "conf": 0.0,
+    "ms": 116
+   },
+   "E3 TR เต็ม": {
+    "type": "water",
+    "text": "8785",
+    "conf": 1.0,
+    "src": "easyocr+yolo",
+    "ms": 132
+   },
+   "E4 TR yolo": {
+    "type": "water",
+    "text": "8785",
+    "conf": 0.61,
+    "src": "yolo_digit",
+    "ms": 36
+   },
+   "E5 TR+cells": {
+    "type": "water",
+    "text": "8785",
+    "conf": 0.256,
+    "ms": 12
+   }
+  },
+  {
+   "f": "Meter_picture/water/image copy 8.png",
+   "gt": {
+    "type": "water",
+    "digits": "8785"
+   },
+   "E1 cells": {
+    "type": null,
+    "text": "",
+    "conf": 0.0,
+    "ms": 43
+   },
+   "E2 yolo13": {
+    "type": null,
+    "text": "",
+    "conf": 0.0,
+    "ms": 120
+   },
+   "E3 TR เต็ม": {
+    "type": "water",
+    "text": "8785",
+    "conf": 1.0,
+    "src": "easyocr+yolo",
+    "ms": 131
+   },
+   "E4 TR yolo": {
+    "type": "water",
+    "text": "8785",
+    "conf": 0.612,
+    "src": "yolo_digit",
+    "ms": 33
+   },
+   "E5 TR+cells": {
+    "type": "water",
+    "text": "8085",
+    "conf": 0.191,
+    "ms": 12
+   }
+  },
+  {
+   "f": "Meter_picture/water/image copy 9.png",
+   "gt": {
+    "type": "water",
+    "digits": "8785"
+   },
+   "E1 cells": {
+    "type": null,
+    "text": "",
+    "conf": 0.0,
+    "ms": 43
+   },
+   "E2 yolo13": {
+    "type": null,
+    "text": "",
+    "conf": 0.0,
+    "ms": 123
+   },
+   "E3 TR เต็ม": {
+    "type": "water",
+    "text": "8785",
+    "conf": 1.0,
+    "src": "easyocr+yolo",
+    "ms": 148
+   },
+   "E4 TR yolo": {
+    "type": "water",
+    "text": "8785",
+    "conf": 0.583,
+    "src": "yolo_digit",
+    "ms": 29
+   },
+   "E5 TR+cells": {
+    "type": "water",
+    "text": "6162",
+    "conf": 0.344,
+    "ms": 12
+   }
+  },
+  {
+   "f": "Meter_picture/elec/image copy 2.png",
+   "gt": {
+    "type": "elec",
+    "digits": "6201"
+   },
+   "E1 cells": {
+    "type": null,
+    "text": "",
+    "conf": 0.0,
+    "ms": 47
+   },
+   "E2 yolo13": {
+    "type": "water",
+    "text": "6201",
+    "conf": 0.707254946231842,
+    "ms": 160
+   },
+   "E3 TR เต็ม": {
+    "type": "elec",
+    "text": "6201",
+    "conf": 1.0,
+    "src": "easyocr+yolo",
+    "ms": 120
+   },
+   "E4 TR yolo": {
+    "type": "elec",
+    "text": "6201",
+    "conf": 0.642,
+    "src": "yolo_digit",
+    "ms": 33
+   },
+   "E5 TR+cells": {
+    "type": "elec",
+    "text": "6201",
+    "conf": 0.937,
+    "ms": 12
+   }
+  },
+  {
+   "f": "Meter_picture/elec/image copy 3.png",
+   "gt": {
+    "type": "elec",
+    "digits": "6201"
+   },
+   "E1 cells": {
+    "type": null,
+    "text": "",
+    "conf": 0.0,
+    "ms": 42
+   },
+   "E2 yolo13": {
+    "type": "water",
+    "text": "6201",
+    "conf": 0.352029025554657,
+    "ms": 135
+   },
+   "E3 TR เต็ม": {
+    "type": "elec",
+    "text": "6201",
+    "conf": 1.0,
+    "src": "easyocr+yolo",
+    "ms": 120
+   },
+   "E4 TR yolo": {
+    "type": "elec",
+    "text": "6201",
+    "conf": 0.64,
+    "src": "yolo_digit",
+    "ms": 36
+   },
+   "E5 TR+cells": {
+    "type": "elec",
+    "text": "6201",
+    "conf": 0.946,
+    "ms": 12
+   }
+  },
+  {
+   "f": "Meter_picture/elec/image copy 5.png",
+   "gt": {
+    "type": "elec",
+    "digits": "6201"
+   },
+   "E1 cells": {
+    "type": null,
+    "text": "",
+    "conf": 0.0,
+    "ms": 45
+   },
+   "E2 yolo13": {
+    "type": "water",
+    "text": "6201",
+    "conf": 0.5234635472297668,
+    "ms": 139
+   },
+   "E3 TR เต็ม": {
+    "type": "elec",
+    "text": "6201",
+    "conf": 1.0,
+    "src": "easyocr+yolo",
+    "ms": 122
+   },
+   "E4 TR yolo": {
+    "type": "elec",
+    "text": "6201",
+    "conf": 0.644,
+    "src": "yolo_digit",
+    "ms": 33
+   },
+   "E5 TR+cells": {
+    "type": "elec",
+    "text": "6201",
+    "conf": 0.934,
+    "ms": 12
+   }
+  },
+  {
+   "f": "Meter_picture/elec/image copy 7.png",
+   "gt": {
+    "type": "elec",
+    "digits": "6201"
+   },
+   "E1 cells": {
+    "type": null,
+    "text": "",
+    "conf": 0.0,
+    "ms": 54
+   },
+   "E2 yolo13": {
+    "type": "water",
+    "text": "6201",
+    "conf": 0.7754328846931458,
+    "ms": 134
+   },
+   "E3 TR เต็ม": {
+    "type": "elec",
+    "text": "6201",
+    "conf": 1.0,
+    "src": "easyocr+yolo",
+    "ms": 120
+   },
+   "E4 TR yolo": {
+    "type": "elec",
+    "text": "6201",
+    "conf": 0.645,
+    "src": "yolo_digit",
+    "ms": 32
+   },
+   "E5 TR+cells": {
+    "type": "elec",
+    "text": "6201",
+    "conf": 0.945,
+    "ms": 12
+   }
+  },
+  {
+   "f": "Meter_picture/elec/image.png",
+   "gt": {
+    "type": "elec",
+    "digits": "6201"
+   },
+   "E1 cells": {
+    "type": null,
+    "text": "",
+    "conf": 0.0,
+    "ms": 48
+   },
+   "E2 yolo13": {
+    "type": null,
+    "text": "",
+    "conf": 0.0,
+    "ms": 118
+   },
+   "E3 TR เต็ม": {
+    "type": "elec",
+    "text": "6201",
+    "conf": 1.0,
+    "src": "easyocr+yolo",
+    "ms": 125
+   },
+   "E4 TR yolo": {
+    "type": "elec",
+    "text": "6201",
+    "conf": 0.642,
+    "src": "yolo_digit",
+    "ms": 35
+   },
+   "E5 TR+cells": {
+    "type": "elec",
+    "text": "6201",
+    "conf": 0.951,
+    "ms": 12
+   }
+  },
+  {
+   "f": "Meter_picture/elec/image copy 4.png",
+   "gt": {
+    "type": "elec",
+    "digits": "5977"
+   },
+   "E1 cells": {
+    "type": null,
+    "text": "",
+    "conf": 0.0,
+    "ms": 57
+   },
+   "E2 yolo13": {
+    "type": "water",
+    "text": "5977",
+    "conf": 0.8677265048027039,
+    "ms": 139
+   },
+   "E3 TR เต็ม": {
+    "type": "elec",
+    "text": "5977",
+    "conf": 1.0,
+    "src": "easyocr+yolo",
+    "ms": 126
+   },
+   "E4 TR yolo": {
+    "type": "elec",
+    "text": "5977",
+    "conf": 0.652,
+    "src": "yolo_digit",
+    "ms": 37
+   },
+   "E5 TR+cells": {
+    "type": "elec",
+    "text": "5977",
+    "conf": 0.923,
+    "ms": 12
+   }
+  },
+  {
+   "f": "Meter_picture/elec/image copy 6.png",
+   "gt": {
+    "type": "elec",
+    "digits": "5977"
+   },
+   "E1 cells": {
+    "type": null,
+    "text": "",
+    "conf": 0.0,
+    "ms": 52
+   },
+   "E2 yolo13": {
+    "type": "water",
+    "text": "5977",
+    "conf": 0.8571956753730774,
+    "ms": 136
+   },
+   "E3 TR เต็ม": {
+    "type": "elec",
+    "text": "5977",
+    "conf": 1.0,
+    "src": "easyocr+yolo",
+    "ms": 126
+   },
+   "E4 TR yolo": {
+    "type": "elec",
+    "text": "5977",
+    "conf": 0.646,
+    "src": "yolo_digit",
+    "ms": 36
+   },
+   "E5 TR+cells": {
+    "type": "elec",
+    "text": "5977",
+    "conf": 0.939,
+    "ms": 12
+   }
+  },
+  {
+   "f": "Meter_picture/elec/image copy 8.png",
+   "gt": {
+    "type": "elec",
+    "digits": "5977"
+   },
+   "E1 cells": {
+    "type": null,
+    "text": "",
+    "conf": 0.0,
+    "ms": 47
+   },
+   "E2 yolo13": {
+    "type": "water",
+    "text": "5977",
+    "conf": 0.8665396571159363,
+    "ms": 152
+   },
+   "E3 TR เต็ม": {
+    "type": "elec",
+    "text": "5977",
+    "conf": 1.0,
+    "src": "easyocr+yolo",
+    "ms": 125
+   },
+   "E4 TR yolo": {
+    "type": "elec",
+    "text": "5977",
+    "conf": 0.651,
+    "src": "yolo_digit",
+    "ms": 36
+   },
+   "E5 TR+cells": {
+    "type": "elec",
+    "text": "5977",
+    "conf": 0.939,
+    "ms": 12
+   }
+  },
+  {
+   "f": "Meter_picture/elec/image copy.png",
+   "gt": {
+    "type": "elec",
+    "digits": "2664"
+   },
+   "E1 cells": {
+    "type": null,
+    "text": "2664",
+    "conf": 0.532,
+    "ms": 60
+   },
+   "E2 yolo13": {
+    "type": "water",
+    "text": "2661",
+    "conf": 0.6566526889801025,
+    "ms": 147
+   },
+   "E3 TR เต็ม": {
+    "type": "elec",
+    "text": "2664",
+    "conf": 1.0,
+    "src": "easyocr+yolo",
+    "ms": 116
+   },
+   "E4 TR yolo": {
+    "type": "elec",
+    "text": "2664",
+    "conf": 0.648,
+    "src": "yolo_digit",
+    "ms": 36
+   },
+   "E5 TR+cells": {
+    "type": "elec",
+    "text": "2664",
+    "conf": 0.843,
+    "ms": 12
+   }
+  },
+  {
+   "f": "20260929_083336_0cad6d718fc8.jpg",
+   "gt": null,
+   "E1 cells": {
+    "type": null,
+    "text": "",
+    "conf": 0.0,
+    "ms": 134
+   },
+   "E2 yolo13": {
+    "type": null,
+    "text": "",
+    "conf": 0.0,
+    "ms": 119
+   },
+   "E3 TR เต็ม": {
+    "type": "elec",
+    "text": "",
+    "conf": 0.0,
+    "why": "no_meter",
+    "ms": 17
+   },
+   "E4 TR yolo": {
+    "type": "elec",
+    "text": "",
+    "conf": 0.0,
+    "why": "no_meter",
+    "ms": 16
+   },
+   "E5 TR+cells": {
+    "type": "elec",
+    "text": "",
+    "conf": 0.0,
+    "ms": 16
+   }
+  },
+  {
+   "f": "20260929_085704_7701fbfe0c34.jpg",
+   "gt": null,
+   "E1 cells": {
+    "type": null,
+    "text": "",
+    "conf": 0.0,
+    "ms": 120
+   },
+   "E2 yolo13": {
+    "type": null,
+    "text": "",
+    "conf": 0.0,
+    "ms": 126
+   },
+   "E3 TR เต็ม": {
+    "type": "water",
+    "text": "",
+    "conf": 0.0,
+    "why": "no_meter",
+    "ms": 17
+   },
+   "E4 TR yolo": {
+    "type": "water",
+    "text": "",
+    "conf": 0.0,
+    "why": "no_meter",
+    "ms": 16
+   },
+   "E5 TR+cells": {
+    "type": "water",
+    "text": "",
+    "conf": 0.0,
+    "ms": 17
+   }
+  },
+  {
+   "f": "20260929_100712_6ca125a485c7.jpg",
+   "gt": null,
+   "E1 cells": {
+    "type": null,
+    "text": "",
+    "conf": 0.0,
+    "ms": 125
+   },
+   "E2 yolo13": {
+    "type": null,
+    "text": "",
+    "conf": 0.0,
+    "ms": 117
+   },
+   "E3 TR เต็ม": {
+    "type": "water",
+    "text": "",
+    "conf": 0.0,
+    "why": "no_digits",
+    "ms": 116
+   },
+   "E4 TR yolo": {
+    "type": "water",
+    "text": "",
+    "conf": 0.0,
+    "why": "no_digits",
+    "ms": 41
+   },
+   "E5 TR+cells": {
+    "type": "water",
+    "text": "",
+    "conf": 0.0,
+    "ms": 20
+   }
+  },
+  {
+   "f": "20260930_065650_80753a2f01f8.jpg",
+   "gt": null,
+   "E1 cells": {
+    "type": null,
+    "text": "",
+    "conf": 0.0,
+    "ms": 215
+   },
+   "E2 yolo13": {
+    "type": null,
+    "text": "",
+    "conf": 0.0,
+    "ms": 131
+   },
+   "E3 TR เต็ม": {
+    "type": null,
+    "text": "",
+    "conf": 0.0,
+    "why": "no_meter",
+    "ms": 29
+   },
+   "E4 TR yolo": {
+    "type": null,
+    "text": "",
+    "conf": 0.0,
+    "why": "no_meter",
+    "ms": 29
+   },
+   "E5 TR+cells": {
+    "type": null,
+    "text": "",
+    "conf": 0.0,
+    "ms": 29
+   }
+  },
+  {
+   "f": "20261001_081303_4acdb30a1108.jpg",
+   "gt": null,
+   "E1 cells": {
+    "type": null,
+    "text": "",
+    "conf": 0.0,
+    "ms": 137
+   },
+   "E2 yolo13": {
+    "type": null,
+    "text": "",
+    "conf": 0.0,
+    "ms": 118
+   },
+   "E3 TR เต็ม": {
+    "type": "elec",
+    "text": "",
+    "conf": 0.0,
+    "why": "no_meter",
+    "ms": 68
+   },
+   "E4 TR yolo": {
+    "type": "elec",
+    "text": "",
+    "conf": 0.0,
+    "why": "no_meter",
+    "ms": 67
+   },
+   "E5 TR+cells": {
+    "type": "elec",
+    "text": "",
+    "conf": 0.0,
+    "ms": 67
+   }
+  },
+  {
+   "f": "20261001_081650_d8fa0c27c141.jpg",
+   "gt": null,
+   "E1 cells": {
+    "type": null,
+    "text": "",
+    "conf": 0.0,
+    "ms": 148
+   },
+   "E2 yolo13": {
+    "type": null,
+    "text": "",
+    "conf": 0.0,
+    "ms": 134
+   },
+   "E3 TR เต็ม": {
+    "type": "elec",
+    "text": "",
+    "conf": 0.0,
+    "why": "no_meter",
+    "ms": 68
+   },
+   "E4 TR yolo": {
+    "type": "elec",
+    "text": "",
+    "conf": 0.0,
+    "why": "no_meter",
+    "ms": 74
+   },
+   "E5 TR+cells": {
+    "type": "elec",
+    "text": "",
+    "conf": 0.0,
+    "ms": 68
+   }
+  },
+  {
+   "f": "20261006_121028_ef83cedd41c2.jpg",
+   "gt": null,
+   "E1 cells": {
+    "type": null,
+    "text": "",
+    "conf": 0.0,
+    "ms": 142
+   },
+   "E2 yolo13": {
+    "type": null,
+    "text": "",
+    "conf": 0.0,
+    "ms": 126
+   },
+   "E3 TR เต็ม": {
+    "type": null,
+    "text": "",
+    "conf": 0.0,
+    "why": "no_meter",
+    "ms": 29
+   },
+   "E4 TR yolo": {
+    "type": null,
+    "text": "",
+    "conf": 0.0,
+    "why": "no_meter",
+    "ms": 29
+   },
+   "E5 TR+cells": {
+    "type": null,
+    "text": "",
+    "conf": 0.0,
+    "ms": 29
+   }
+  },
+  {
+   "f": "20261006_123500_64aa2472ff34.jpg",
+   "gt": null,
+   "E1 cells": {
+    "type": null,
+    "text": "",
+    "conf": 0.0,
+    "ms": 105
+   },
+   "E2 yolo13": {
+    "type": null,
+    "text": "",
+    "conf": 0.0,
+    "ms": 119
+   },
+   "E3 TR เต็ม": {
+    "type": null,
+    "text": "",
+    "conf": 0.0,
+    "why": "no_meter",
+    "ms": 8
+   },
+   "E4 TR yolo": {
+    "type": null,
+    "text": "",
+    "conf": 0.0,
+    "why": "no_meter",
+    "ms": 7
+   },
+   "E5 TR+cells": {
+    "type": null,
+    "text": "",
+    "conf": 0.0,
+    "ms": 7
+   }
+  },
+  {
+   "f": "20261006_123523_13c9eb33fedc.jpg",
+   "gt": null,
+   "E1 cells": {
+    "type": null,
+    "text": "",
+    "conf": 0.0,
+    "ms": 129
+   },
+   "E2 yolo13": {
+    "type": null,
+    "text": "",
+    "conf": 0.0,
+    "ms": 119
+   },
+   "E3 TR เต็ม": {
+    "type": null,
+    "text": "",
+    "conf": 0.0,
+    "why": "no_meter",
+    "ms": 7
+   },
+   "E4 TR yolo": {
+    "type": null,
+    "text": "",
+    "conf": 0.0,
+    "why": "no_meter",
+    "ms": 9
+   },
+   "E5 TR+cells": {
+    "type": null,
+    "text": "",
+    "conf": 0.0,
+    "ms": 7
+   }
+  },
+  {
+   "f": "20261006_123532_c11e2b1fa816.jpg",
+   "gt": null,
+   "E1 cells": {
+    "type": null,
+    "text": "",
+    "conf": 0.0,
+    "ms": 139
+   },
+   "E2 yolo13": {
+    "type": null,
+    "text": "",
+    "conf": 0.0,
+    "ms": 118
+   },
+   "E3 TR เต็ม": {
+    "type": null,
+    "text": "",
+    "conf": 0.0,
+    "why": "no_meter",
+    "ms": 7
+   },
+   "E4 TR yolo": {
+    "type": null,
+    "text": "",
+    "conf": 0.0,
+    "why": "no_meter",
+    "ms": 7
+   },
+   "E5 TR+cells": {
+    "type": null,
+    "text": "",
+    "conf": 0.0,
+    "ms": 7
+   }
+  },
+  {
+   "f": "20261006_123549_5e75236fb3a7.jpg",
+   "gt": null,
+   "E1 cells": {
+    "type": null,
+    "text": "",
+    "conf": 0.0,
+    "ms": 97
+   },
+   "E2 yolo13": {
+    "type": null,
+    "text": "",
+    "conf": 0.0,
+    "ms": 117
+   },
+   "E3 TR เต็ม": {
+    "type": "elec",
+    "text": "",
+    "conf": 0.0,
+    "why": "no_digits",
+    "ms": 110
+   },
+   "E4 TR yolo": {
+    "type": "elec",
+    "text": "",
+    "conf": 0.0,
+    "why": "no_digits",
+    "ms": 46
+   },
+   "E5 TR+cells": {
+    "type": "elec",
+    "text": "",
+    "conf": 0.0,
+    "ms": 20
+   }
+  },
+  {
+   "f": "20261006_123636_f6b37ac1a257.jpg",
+   "gt": null,
+   "E1 cells": {
+    "type": null,
+    "text": "",
+    "conf": 0.0,
+    "ms": 118
+   },
+   "E2 yolo13": {
+    "type": null,
+    "text": "",
+    "conf": 0.0,
+    "ms": 118
+   },
+   "E3 TR เต็ม": {
+    "type": null,
+    "text": "",
+    "conf": 0.0,
+    "why": "no_meter",
+    "ms": 7
+   },
+   "E4 TR yolo": {
+    "type": null,
+    "text": "",
+    "conf": 0.0,
+    "why": "no_meter",
+    "ms": 7
+   },
+   "E5 TR+cells": {
+    "type": null,
+    "text": "",
+    "conf": 0.0,
+    "ms": 7
+   }
+  },
+  {
+   "f": "20261006_131347_e1c5178e305f.jpg",
+   "gt": null,
+   "E1 cells": {
+    "type": null,
+    "text": "",
+    "conf": 0.0,
+    "ms": 8
+   },
+   "E2 yolo13": {
+    "type": null,
+    "text": "",
+    "conf": 0.0,
+    "ms": 130
+   },
+   "E3 TR เต็ม": {
+    "type": "water",
+    "text": "",
+    "conf": 0.0,
+    "why": "no_meter",
+    "ms": 16
+   },
+   "E4 TR yolo": {
+    "type": "water",
+    "text": "",
+    "conf": 0.0,
+    "why": "no_meter",
+    "ms": 16
+   },
+   "E5 TR+cells": {
+    "type": "water",
+    "text": "",
+    "conf": 0.0,
+    "ms": 16
+   }
+  },
+  {
+   "f": "20261006_131643_b34984496561.jpg",
+   "gt": null,
+   "E1 cells": {
+    "type": null,
+    "text": "",
+    "conf": 0.0,
+    "ms": 9
+   },
+   "E2 yolo13": {
+    "type": null,
+    "text": "",
+    "conf": 0.0,
+    "ms": 119
+   },
+   "E3 TR เต็ม": {
+    "type": "elec",
+    "text": "",
+    "conf": 0.0,
+    "why": "no_meter",
+    "ms": 16
+   },
+   "E4 TR yolo": {
+    "type": "elec",
+    "text": "",
+    "conf": 0.0,
+    "why": "no_meter",
+    "ms": 16
+   },
+   "E5 TR+cells": {
+    "type": "elec",
+    "text": "",
+    "conf": 0.0,
+    "ms": 16
+   }
+  },
+  {
+   "f": "20261006_131811_827d1cb4dfeb.jpg",
+   "gt": null,
+   "E1 cells": {
+    "type": null,
+    "text": "",
+    "conf": 0.0,
+    "ms": 9
+   },
+   "E2 yolo13": {
+    "type": null,
+    "text": "",
+    "conf": 0.0,
+    "ms": 118
+   },
+   "E3 TR เต็ม": {
+    "type": "elec",
+    "text": "",
+    "conf": 0.0,
+    "why": "no_meter",
+    "ms": 16
+   },
+   "E4 TR yolo": {
+    "type": "elec",
+    "text": "",
+    "conf": 0.0,
+    "why": "no_meter",
+    "ms": 16
+   },
+   "E5 TR+cells": {
+    "type": "elec",
+    "text": "",
+    "conf": 0.0,
+    "ms": 16
+   }
+  },
+  {
+   "f": "20261006_131824_2f29b0fd6bb6.jpg",
+   "gt": null,
+   "E1 cells": {
+    "type": null,
+    "text": "",
+    "conf": 0.0,
+    "ms": 9
+   },
+   "E2 yolo13": {
+    "type": null,
+    "text": "",
+    "conf": 0.0,
+    "ms": 118
+   },
+   "E3 TR เต็ม": {
+    "type": "elec",
+    "text": "",
+    "conf": 0.0,
+    "why": "no_meter",
+    "ms": 16
+   },
+   "E4 TR yolo": {
+    "type": "elec",
+    "text": "",
+    "conf": 0.0,
+    "why": "no_meter",
+    "ms": 16
+   },
+   "E5 TR+cells": {
+    "type": "elec",
+    "text": "",
+    "conf": 0.0,
+    "ms": 16
+   }
+  },
+  {
+   "f": "20261006_131835_b89b128f8ed8.jpg",
+   "gt": null,
+   "E1 cells": {
+    "type": null,
+    "text": "",
+    "conf": 0.0,
+    "ms": 9
+   },
+   "E2 yolo13": {
+    "type": null,
+    "text": "",
+    "conf": 0.0,
+    "ms": 124
+   },
+   "E3 TR เต็ม": {
+    "type": "elec",
+    "text": "",
+    "conf": 0.0,
+    "why": "no_meter",
+    "ms": 16
+   },
+   "E4 TR yolo": {
+    "type": "elec",
+    "text": "",
+    "conf": 0.0,
+    "why": "no_meter",
+    "ms": 16
+   },
+   "E5 TR+cells": {
+    "type": "elec",
+    "text": "",
+    "conf": 0.0,
+    "ms": 16
+   }
+  },
+  {
+   "f": "20261006_133431_d4b022993f1c.jpg",
+   "gt": null,
+   "E1 cells": {
+    "type": null,
+    "text": "",
+    "conf": 0.0,
+    "ms": 100
+   },
+   "E2 yolo13": {
+    "type": null,
+    "text": "",
+    "conf": 0.0,
+    "ms": 130
+   },
+   "E3 TR เต็ม": {
+    "type": null,
+    "text": "",
+    "conf": 0.0,
+    "why": "no_meter",
+    "ms": 7
+   },
+   "E4 TR yolo": {
+    "type": null,
+    "text": "",
+    "conf": 0.0,
+    "why": "no_meter",
+    "ms": 7
+   },
+   "E5 TR+cells": {
+    "type": null,
+    "text": "",
+    "conf": 0.0,
+    "ms": 7
+   }
+  },
+  {
+   "f": "20261006_134404_0433b74e258b.jpg",
+   "gt": null,
+   "E1 cells": {
+    "type": null,
+    "text": "",
+    "conf": 0.0,
+    "ms": 9
+   },
+   "E2 yolo13": {
+    "type": null,
+    "text": "",
+    "conf": 0.0,
+    "ms": 116
+   },
+   "E3 TR เต็ม": {
+    "type": "elec",
+    "text": "",
+    "conf": 0.0,
+    "why": "no_meter",
+    "ms": 16
+   },
+   "E4 TR yolo": {
+    "type": "elec",
+    "text": "",
+    "conf": 0.0,
+    "why": "no_meter",
+    "ms": 16
+   },
+   "E5 TR+cells": {
+    "type": "elec",
+    "text": "",
+    "conf": 0.0,
+    "ms": 16
+   }
+  },
+  {
+   "f": "20261006_134415_2fb780151126.jpg",
+   "gt": null,
+   "E1 cells": {
+    "type": null,
+    "text": "",
+    "conf": 0.0,
+    "ms": 9
+   },
+   "E2 yolo13": {
+    "type": null,
+    "text": "",
+    "conf": 0.0,
+    "ms": 116
+   },
+   "E3 TR เต็ม": {
+    "type": "elec",
+    "text": "",
+    "conf": 0.0,
+    "why": "no_meter",
+    "ms": 16
+   },
+   "E4 TR yolo": {
+    "type": "elec",
+    "text": "",
+    "conf": 0.0,
+    "why": "no_meter",
+    "ms": 16
+   },
+   "E5 TR+cells": {
+    "type": "elec",
+    "text": "",
+    "conf": 0.0,
+    "ms": 16
+   }
+  },
+  {
+   "f": "20261006_134427_2a3aee1e4a37.jpg",
+   "gt": null,
+   "E1 cells": {
+    "type": null,
+    "text": "",
+    "conf": 0.0,
+    "ms": 9
+   },
+   "E2 yolo13": {
+    "type": null,
+    "text": "",
+    "conf": 0.0,
+    "ms": 118
+   },
+   "E3 TR เต็ม": {
+    "type": "elec",
+    "text": "",
+    "conf": 0.0,
+    "why": "no_meter",
+    "ms": 16
+   },
+   "E4 TR yolo": {
+    "type": "elec",
+    "text": "",
+    "conf": 0.0,
+    "why": "no_meter",
+    "ms": 16
+   },
+   "E5 TR+cells": {
+    "type": "elec",
+    "text": "",
+    "conf": 0.0,
+    "ms": 16
+   }
+  },
+  {
+   "f": "20261006_134534_661f570de758.jpg",
+   "gt": null,
+   "E1 cells": {
+    "type": null,
+    "text": "",
+    "conf": 0.0,
+    "ms": 8
+   },
+   "E2 yolo13": {
+    "type": null,
+    "text": "",
+    "conf": 0.0,
+    "ms": 180
+   },
+   "E3 TR เต็ม": {
+    "type": "water",
+    "text": "",
+    "conf": 0.0,
+    "why": "no_meter",
+    "ms": 17
+   },
+   "E4 TR yolo": {
+    "type": "water",
+    "text": "",
+    "conf": 0.0,
+    "why": "no_meter",
+    "ms": 18
+   },
+   "E5 TR+cells": {
+    "type": "water",
+    "text": "",
+    "conf": 0.0,
+    "ms": 17
+   }
+  },
+  {
+   "f": "20261006_134603_e1cd470cf3f3.jpg",
+   "gt": null,
+   "E1 cells": {
+    "type": null,
+    "text": "",
+    "conf": 0.0,
+    "ms": 9
+   },
+   "E2 yolo13": {
+    "type": null,
+    "text": "",
+    "conf": 0.0,
+    "ms": 138
+   },
+   "E3 TR เต็ม": {
+    "type": "water",
+    "text": "",
+    "conf": 0.0,
+    "why": "no_meter",
+    "ms": 16
+   },
+   "E4 TR yolo": {
+    "type": "water",
+    "text": "",
+    "conf": 0.0,
+    "why": "no_meter",
+    "ms": 16
+   },
+   "E5 TR+cells": {
+    "type": "water",
+    "text": "",
+    "conf": 0.0,
+    "ms": 16
+   }
+  },
+  {
+   "f": "20261006_134649_e4d405ddfd8b.jpg",
+   "gt": null,
+   "E1 cells": {
+    "type": null,
+    "text": "",
+    "conf": 0.0,
+    "ms": 9
+   },
+   "E2 yolo13": {
+    "type": null,
+    "text": "",
+    "conf": 0.0,
+    "ms": 121
+   },
+   "E3 TR เต็ม": {
+    "type": "elec",
+    "text": "",
+    "conf": 0.0,
+    "why": "no_meter",
+    "ms": 17
+   },
+   "E4 TR yolo": {
+    "type": "elec",
+    "text": "",
+    "conf": 0.0,
+    "why": "no_meter",
+    "ms": 16
+   },
+   "E5 TR+cells": {
+    "type": "elec",
+    "text": "",
+    "conf": 0.0,
+    "ms": 16
+   }
+  },
+  {
+   "f": "20261007_105509_f2fac5f5b006.jpg",
+   "gt": {
+    "type": "water",
+    "digits": "1234",
+    "what": "การ์ดกลมถือด้วยมือ ไม่มีกรอบ REAI"
+   },
+   "E1 cells": {
+    "type": null,
+    "text": "1234",
+    "conf": 0.945,
+    "ms": 129
+   },
+   "E2 yolo13": {
+    "type": null,
+    "text": "",
+    "conf": 0.0,
+    "ms": 117
+   },
+   "E3 TR เต็ม": {
+    "type": "elec",
+    "text": "0014",
+    "conf": 0.268,
+    "src": "yolo_digit",
+    "ms": 109
+   },
+   "E4 TR yolo": {
+    "type": "elec",
+    "text": "0014",
+    "conf": 0.268,
+    "src": "yolo_digit",
+    "ms": 60
+   },
+   "E5 TR+cells": {
+    "type": "elec",
+    "text": "6011",
+    "conf": 0.379,
+    "ms": 22
+   }
+  },
+  {
+   "f": "20261007_131522_54d5eb9b0561.jpg",
+   "gt": {
+    "type": "water",
+    "digits": "",
+    "what": "REAI ทรงกลม ช่องว่าง"
+   },
+   "E1 cells": {
+    "type": null,
+    "text": "29",
+    "conf": 0.218,
+    "ms": 8
+   },
+   "E2 yolo13": {
+    "type": null,
+    "text": "",
+    "conf": 0.0,
+    "ms": 118
+   },
+   "E3 TR เต็ม": {
+    "type": "water",
+    "text": "",
+    "conf": 0.0,
+    "why": "no_meter",
+    "ms": 16
+   },
+   "E4 TR yolo": {
+    "type": "water",
+    "text": "",
+    "conf": 0.0,
+    "why": "no_meter",
+    "ms": 16
+   },
+   "E5 TR+cells": {
+    "type": "water",
+    "text": "",
+    "conf": 0.0,
+    "ms": 16
+   }
+  },
+  {
+   "f": "20261012_120422_9bd97858ef3b.jpg",
+   "gt": {
+    "type": "elec",
+    "digits": "6201",
+    "what": "REAI สี่เหลี่ยม"
+   },
+   "E1 cells": {
+    "type": null,
+    "text": "6201",
+    "conf": 0.902,
+    "ms": 111
+   },
+   "E2 yolo13": {
+    "type": "water",
+    "text": "6201",
+    "conf": 0.38881221413612366,
+    "ms": 135
+   },
+   "E3 TR เต็ม": {
+    "type": "elec",
+    "text": "6201",
+    "conf": 1.0,
+    "src": "easyocr+yolo",
+    "ms": 130
+   },
+   "E4 TR yolo": {
+    "type": "elec",
+    "text": "6201",
+    "conf": 0.643,
+    "src": "yolo_digit",
+    "ms": 42
+   },
+   "E5 TR+cells": {
+    "type": "elec",
+    "text": "6201",
+    "conf": 0.882,
+    "ms": 21
+   }
+  },
+  {
+   "f": "20261012_120807_0dabeb1c277a.jpg",
+   "gt": {
+    "type": "water",
+    "digits": "8785",
+    "what": "REAI ทรงกลม ใกล้"
+   },
+   "E1 cells": {
+    "type": null,
+    "text": "",
+    "conf": 0.0,
+    "ms": 115
+   },
+   "E2 yolo13": {
+    "type": null,
+    "text": "",
+    "conf": 0.0,
+    "ms": 118
+   },
+   "E3 TR เต็ม": {
+    "type": "water",
+    "text": "",
+    "conf": 0.0,
+    "why": "no_digits",
+    "ms": 180
+   },
+   "E4 TR yolo": {
+    "type": "water",
+    "text": "",
+    "conf": 0.0,
+    "why": "no_digits",
+    "ms": 40
+   },
+   "E5 TR+cells": {
+    "type": "water",
+    "text": "8782",
+    "conf": 0.503,
+    "ms": 22
+   }
+  },
+  {
+   "f": "20261012_120837_1e4dbca8f02c.jpg",
+   "gt": {
+    "type": "water",
+    "digits": "7527",
+    "what": "REAI ทรงกลม เอียง"
+   },
+   "E1 cells": {
+    "type": null,
+    "text": "",
+    "conf": 0.0,
+    "ms": 100
+   },
+   "E2 yolo13": {
+    "type": null,
+    "text": "",
+    "conf": 0.0,
+    "ms": 120
+   },
+   "E3 TR เต็ม": {
+    "type": "water",
+    "text": "7527",
+    "conf": 1.0,
+    "src": "easyocr+yolo",
+    "ms": 157
+   },
+   "E4 TR yolo": {
+    "type": "water",
+    "text": "7527",
+    "conf": 0.642,
+    "src": "yolo_digit",
+    "ms": 38
+   },
+   "E5 TR+cells": {
+    "type": "water",
+    "text": "7527",
+    "conf": 0.942,
+    "ms": 22
+   }
+  },
+  {
+   "f": "20261012_120901_4daff1cffdbf.jpg",
+   "gt": {
+    "type": "water",
+    "digits": "7527",
+    "what": "REAI ทรงกลม ใกล้มาก"
+   },
+   "E1 cells": {
+    "type": null,
+    "text": "",
+    "conf": 0.0,
+    "ms": 119
+   },
+   "E2 yolo13": {
+    "type": null,
+    "text": "",
+    "conf": 0.0,
+    "ms": 118
+   },
+   "E3 TR เต็ม": {
+    "type": "water",
+    "text": "7527",
+    "conf": 1.0,
+    "src": "easyocr+yolo",
+    "ms": 155
+   },
+   "E4 TR yolo": {
+    "type": "water",
+    "text": "7527",
+    "conf": 0.642,
+    "src": "yolo_digit",
+    "ms": 40
+   },
+   "E5 TR+cells": {
+    "type": "water",
+    "text": "7527",
+    "conf": 0.864,
+    "ms": 22
+   }
+  },
+  {
+   "f": "20261014_123732_d20fd19d6c7a.jpg",
+   "gt": {
+    "type": "elec",
+    "digits": "2664",
+    "what": "REAI สี่เหลี่ยม"
+   },
+   "E1 cells": {
+    "type": null,
+    "text": "2664",
+    "conf": 0.626,
+    "ms": 112
+   },
+   "E2 yolo13": {
+    "type": "water",
+    "text": "2664",
+    "conf": 0.29549360275268555,
+    "ms": 142
+   },
+   "E3 TR เต็ม": {
+    "type": "elec",
+    "text": "2664",
+    "conf": 1.0,
+    "src": "easyocr+yolo",
+    "ms": 137
+   },
+   "E4 TR yolo": {
+    "type": "elec",
+    "text": "2664",
+    "conf": 0.652,
+    "src": "yolo_digit",
+    "ms": 47
+   },
+   "E5 TR+cells": {
+    "type": "elec",
+    "text": "2664",
+    "conf": 0.829,
+    "ms": 21
+   }
+  },
+  {
+   "f": "20261014_123743_ee35aa618aaa.jpg",
+   "gt": {
+    "type": "elec",
+    "digits": "6201",
+    "what": "REAI สี่เหลี่ยม"
+   },
+   "E1 cells": {
+    "type": null,
+    "text": "",
+    "conf": 0.0,
+    "ms": 101
+   },
+   "E2 yolo13": {
+    "type": null,
+    "text": "",
+    "conf": 0.0,
+    "ms": 117
+   },
+   "E3 TR เต็ม": {
+    "type": "elec",
+    "text": "6201",
+    "conf": 1.0,
+    "src": "easyocr+yolo",
+    "ms": 128
+   },
+   "E4 TR yolo": {
+    "type": "elec",
+    "text": "6201",
+    "conf": 0.647,
+    "src": "yolo_digit",
+    "ms": 42
+   },
+   "E5 TR+cells": {
+    "type": "elec",
+    "text": "6201",
+    "conf": 0.914,
+    "ms": 21
+   }
+  },
+  {
+   "f": "20261014_123821_79f670d86ce3.jpg",
+   "gt": {
+    "type": "elec",
+    "digits": "5977",
+    "what": "REAI สี่เหลี่ยม"
+   },
+   "E1 cells": {
+    "type": null,
+    "text": "",
+    "conf": 0.0,
+    "ms": 101
+   },
+   "E2 yolo13": {
+    "type": "water",
+    "text": "5977",
+    "conf": 0.3473317623138428,
+    "ms": 141
+   },
+   "E3 TR เต็ม": {
+    "type": "elec",
+    "text": "5977",
+    "conf": 1.0,
+    "src": "easyocr+yolo",
+    "ms": 125
+   },
+   "E4 TR yolo": {
+    "type": "elec",
+    "text": "5977",
+    "conf": 0.654,
+    "src": "yolo_digit",
+    "ms": 52
+   },
+   "E5 TR+cells": {
+    "type": "elec",
+    "text": "5977",
+    "conf": 0.928,
+    "ms": 21
+   }
+  },
+  {
+   "f": "20261015_023839_326fc1245aaf.jpg",
+   "gt": {
+    "type": "elec",
+    "digits": "5977",
+    "what": "ถ่ายบนหุ่น 15 ต.ค. เช้า (engine yolo)"
+   },
+   "E1 cells": {
+    "type": null,
+    "text": "597",
+    "conf": 0.951,
+    "ms": 108
+   },
+   "E2 yolo13": {
+    "type": "water",
+    "text": "5977",
+    "conf": 0.8714428544044495,
+    "ms": 139
+   },
+   "E3 TR เต็ม": {
+    "type": "elec",
+    "text": "5977",
+    "conf": 1.0,
+    "src": "easyocr+yolo",
+    "ms": 134
+   },
+   "E4 TR yolo": {
+    "type": "elec",
+    "text": "5977",
+    "conf": 0.649,
+    "src": "yolo_digit",
+    "ms": 46
+   },
+   "E5 TR+cells": {
+    "type": "elec",
+    "text": "5977",
+    "conf": 0.929,
+    "ms": 21
+   }
+  },
+  {
+   "f": "20261015_024047_cbc30d22f15b.jpg",
+   "gt": {
+    "type": "elec",
+    "digits": "2664",
+    "what": "ถ่ายบนหุ่น 15 ต.ค. เช้า (engine yolo)"
+   },
+   "E1 cells": {
+    "type": null,
+    "text": "",
+    "conf": 0.0,
+    "ms": 111
+   },
+   "E2 yolo13": {
+    "type": "water",
+    "text": "266",
+    "conf": 0.8106825351715088,
+    "ms": 149
+   },
+   "E3 TR เต็ม": {
+    "type": "elec",
+    "text": "2664",
+    "conf": 1.0,
+    "src": "easyocr+yolo",
+    "ms": 125
+   },
+   "E4 TR yolo": {
+    "type": "elec",
+    "text": "2664",
+    "conf": 0.65,
+    "src": "yolo_digit",
+    "ms": 47
+   },
+   "E5 TR+cells": {
+    "type": "elec",
+    "text": "2664",
+    "conf": 0.931,
+    "ms": 21
+   }
+  },
+  {
+   "f": "20261015_024119_709d53f33fba.jpg",
+   "gt": {
+    "type": "elec",
+    "digits": "6201",
+    "what": "ถ่ายบนหุ่น 15 ต.ค. เช้า (engine yolo)"
+   },
+   "E1 cells": {
+    "type": null,
+    "text": "",
+    "conf": 0.0,
+    "ms": 104
+   },
+   "E2 yolo13": {
+    "type": "water",
+    "text": "6201",
+    "conf": 0.5464187860488892,
+    "ms": 144
+   },
+   "E3 TR เต็ม": {
+    "type": "elec",
+    "text": "6201",
+    "conf": 1.0,
+    "src": "easyocr+yolo",
+    "ms": 130
+   },
+   "E4 TR yolo": {
+    "type": "elec",
+    "text": "6201",
+    "conf": 0.642,
+    "src": "yolo_digit",
+    "ms": 41
+   },
+   "E5 TR+cells": {
+    "type": "elec",
+    "text": "6201",
+    "conf": 0.936,
+    "ms": 21
+   }
+  },
+  {
+   "f": "20261015_024150_beed17c38565.jpg",
+   "gt": {
+    "type": "elec",
+    "digits": "6201",
+    "what": "ถ่ายบนหุ่น 15 ต.ค. เช้า (engine yolo)"
+   },
+   "E1 cells": {
+    "type": null,
+    "text": "620",
+    "conf": 0.947,
+    "ms": 108
+   },
+   "E2 yolo13": {
+    "type": "water",
+    "text": "6201",
+    "conf": 0.33206865191459656,
+    "ms": 137
+   },
+   "E3 TR เต็ม": {
+    "type": "elec",
+    "text": "6201",
+    "conf": 1.0,
+    "src": "easyocr+yolo",
+    "ms": 131
+   },
+   "E4 TR yolo": {
+    "type": "elec",
+    "text": "6201",
+    "conf": 0.638,
+    "src": "yolo_digit",
+    "ms": 42
+   },
+   "E5 TR+cells": {
+    "type": "elec",
+    "text": "6201",
+    "conf": 0.945,
+    "ms": 21
+   }
+  },
+  {
+   "f": "20261015_024328_225b7a3276f5.jpg",
+   "gt": {
+    "type": "elec",
+    "digits": "5977",
+    "what": "ถ่ายบนหุ่น 15 ต.ค. เช้า (engine yolo)"
+   },
+   "E1 cells": {
+    "type": null,
+    "text": "",
+    "conf": 0.0,
+    "ms": 97
+   },
+   "E2 yolo13": {
+    "type": "water",
+    "text": "5977",
+    "conf": 0.8599964380264282,
+    "ms": 144
+   },
+   "E3 TR เต็ม": {
+    "type": "elec",
+    "text": "5977",
+    "conf": 1.0,
+    "src": "easyocr+yolo",
+    "ms": 137
+   },
+   "E4 TR yolo": {
+    "type": "elec",
+    "text": "5977",
+    "conf": 0.649,
+    "src": "yolo_digit",
+    "ms": 47
+   },
+   "E5 TR+cells": {
+    "type": "elec",
+    "text": "5977",
+    "conf": 0.926,
+    "ms": 21
+   }
+  },
+  {
+   "f": "20261015_024352_1bb48c28bb5c.jpg",
+   "gt": {
+    "type": "elec",
+    "digits": "5977",
+    "what": "ถ่ายบนหุ่น 15 ต.ค. เช้า (engine yolo)"
+   },
+   "E1 cells": {
+    "type": null,
+    "text": "",
+    "conf": 0.0,
+    "ms": 106
+   },
+   "E2 yolo13": {
+    "type": "water",
+    "text": "5977",
+    "conf": 0.875519335269928,
+    "ms": 134
+   },
+   "E3 TR เต็ม": {
+    "type": "elec",
+    "text": "5977",
+    "conf": 1.0,
+    "src": "easyocr+yolo",
+    "ms": 134
+   },
+   "E4 TR yolo": {
+    "type": "elec",
+    "text": "5977",
+    "conf": 0.65,
+    "src": "yolo_digit",
+    "ms": 46
+   },
+   "E5 TR+cells": {
+    "type": "elec",
+    "text": "5977",
+    "conf": 0.937,
+    "ms": 21
+   }
+  },
+  {
+   "f": "20261015_024412_6c1c9639c81b.jpg",
+   "gt": {
+    "type": "elec",
+    "digits": "5977",
+    "what": "ถ่ายบนหุ่น 15 ต.ค. เช้า (engine yolo)"
+   },
+   "E1 cells": {
+    "type": null,
+    "text": "",
+    "conf": 0.0,
+    "ms": 99
+   },
+   "E2 yolo13": {
+    "type": "water",
+    "text": "5977",
+    "conf": 0.8742933869361877,
+    "ms": 135
+   },
+   "E3 TR เต็ม": {
+    "type": "elec",
+    "text": "5977",
+    "conf": 1.0,
+    "src": "easyocr+yolo",
+    "ms": 136
+   },
+   "E4 TR yolo": {
+    "type": "elec",
+    "text": "5977",
+    "conf": 0.649,
+    "src": "yolo_digit",
+    "ms": 46
+   },
+   "E5 TR+cells": {
+    "type": "elec",
+    "text": "5977",
+    "conf": 0.938,
+    "ms": 21
+   }
+  },
+  {
+   "f": "20261015_024436_8c619d073b80.jpg",
+   "gt": {
+    "type": "elec",
+    "digits": "5977",
+    "what": "ถ่ายบนหุ่น 15 ต.ค. เช้า (engine yolo)"
+   },
+   "E1 cells": {
+    "type": null,
+    "text": "",
+    "conf": 0.0,
+    "ms": 100
+   },
+   "E2 yolo13": {
+    "type": "water",
+    "text": "5977",
+    "conf": 0.8496021628379822,
+    "ms": 133
+   },
+   "E3 TR เต็ม": {
+    "type": "elec",
+    "text": "5977",
+    "conf": 1.0,
+    "src": "easyocr+yolo",
+    "ms": 133
+   },
+   "E4 TR yolo": {
+    "type": "elec",
+    "text": "5977",
+    "conf": 0.649,
+    "src": "yolo_digit",
+    "ms": 47
+   },
+   "E5 TR+cells": {
+    "type": "elec",
+    "text": "5977",
+    "conf": 0.937,
+    "ms": 21
+   }
+  },
+  {
+   "f": "20261015_024458_584f7a75d627.jpg",
+   "gt": {
+    "type": "elec",
+    "digits": "6201",
+    "what": "ถ่ายบนหุ่น 15 ต.ค. เช้า (engine yolo)"
+   },
+   "E1 cells": {
+    "type": null,
+    "text": "",
+    "conf": 0.0,
+    "ms": 105
+   },
+   "E2 yolo13": {
+    "type": "water",
+    "text": "6201",
+    "conf": 0.7636629343032837,
+    "ms": 139
+   },
+   "E3 TR เต็ม": {
+    "type": "elec",
+    "text": "6201",
+    "conf": 1.0,
+    "src": "easyocr+yolo",
+    "ms": 131
+   },
+   "E4 TR yolo": {
+    "type": "elec",
+    "text": "6201",
+    "conf": 0.643,
+    "src": "yolo_digit",
+    "ms": 47
+   },
+   "E5 TR+cells": {
+    "type": "elec",
+    "text": "6201",
+    "conf": 0.929,
+    "ms": 21
+   }
+  },
+  {
+   "f": "20261015_024720_003b8d6cf3a3.jpg",
+   "gt": {
+    "type": "water",
+    "digits": "2045",
+    "what": "ถ่ายบนหุ่น 15 ต.ค. เช้า (engine yolo)"
+   },
+   "E1 cells": {
+    "type": null,
+    "text": "",
+    "conf": 0.0,
+    "ms": 93
+   },
+   "E2 yolo13": {
+    "type": null,
+    "text": "",
+    "conf": 0.0,
+    "ms": 127
+   },
+   "E3 TR เต็ม": {
+    "type": "water",
+    "text": "2045",
+    "conf": 1.0,
+    "src": "easyocr+yolo",
+    "ms": 241
+   },
+   "E4 TR yolo": {
+    "type": "water",
+    "text": "2045",
+    "conf": 0.556,
+    "src": "yolo_digit",
+    "ms": 38
+   },
+   "E5 TR+cells": {
+    "type": "water",
+    "text": "2045",
+    "conf": 0.936,
+    "ms": 21
+   }
+  },
+  {
+   "f": "20261015_024753_8122dec124d8.jpg",
+   "gt": {
+    "type": "water",
+    "digits": "2045",
+    "what": "ถ่ายบนหุ่น 15 ต.ค. เช้า (engine yolo)"
+   },
+   "E1 cells": {
+    "type": null,
+    "text": "",
+    "conf": 0.0,
+    "ms": 101
+   },
+   "E2 yolo13": {
+    "type": null,
+    "text": "",
+    "conf": 0.0,
+    "ms": 119
+   },
+   "E3 TR เต็ม": {
+    "type": "water",
+    "text": "2045",
+    "conf": 1.0,
+    "src": "easyocr+yolo",
+    "ms": 163
+   },
+   "E4 TR yolo": {
+    "type": "water",
+    "text": "2045",
+    "conf": 0.625,
+    "src": "yolo_digit",
+    "ms": 41
+   },
+   "E5 TR+cells": {
+    "type": "water",
+    "text": "2045",
+    "conf": 0.943,
+    "ms": 21
+   }
+  },
+  {
+   "f": "20261015_024845_e53c6b384efe.jpg",
+   "gt": {
+    "type": "water",
+    "digits": "2045",
+    "what": "ถ่ายบนหุ่น 15 ต.ค. เช้า (engine yolo)"
+   },
+   "E1 cells": {
+    "type": null,
+    "text": "",
+    "conf": 0.0,
+    "ms": 92
+   },
+   "E2 yolo13": {
+    "type": null,
+    "text": "",
+    "conf": 0.0,
+    "ms": 119
+   },
+   "E3 TR เต็ม": {
+    "type": "water",
+    "text": "2045",
+    "conf": 1.0,
+    "src": "easyocr+yolo",
+    "ms": 193
+   },
+   "E4 TR yolo": {
+    "type": "water",
+    "text": "2045",
+    "conf": 0.605,
+    "src": "yolo_digit",
+    "ms": 34
+   },
+   "E5 TR+cells": {
+    "type": "water",
+    "text": "2045",
+    "conf": 0.822,
+    "ms": 21
+   }
+  },
+  {
+   "f": "20261015_025536_2771ea8f741f.jpg",
+   "gt": {
+    "type": "water",
+    "digits": "7527",
+    "what": "ถ่ายบนหุ่น 15 ต.ค. เช้า (engine yolo)"
+   },
+   "E1 cells": {
+    "type": null,
+    "text": "",
+    "conf": 0.0,
+    "ms": 92
+   },
+   "E2 yolo13": {
+    "type": null,
+    "text": "",
+    "conf": 0.0,
+    "ms": 119
+   },
+   "E3 TR เต็ม": {
+    "type": "water",
+    "text": "7527",
+    "conf": 1.0,
+    "src": "easyocr+yolo",
+    "ms": 189
+   },
+   "E4 TR yolo": {
+    "type": "water",
+    "text": "7527",
+    "conf": 0.636,
+    "src": "yolo_digit",
+    "ms": 45
+   },
+   "E5 TR+cells": {
+    "type": "water",
+    "text": "7517",
+    "conf": 0.406,
+    "ms": 22
+   }
+  },
+  {
+   "f": "20261015_025627_ab9bc43514ff.jpg",
+   "gt": {
+    "type": "water",
+    "digits": "7527",
+    "what": "ถ่ายบนหุ่น 15 ต.ค. เช้า (engine yolo)"
+   },
+   "E1 cells": {
+    "type": null,
+    "text": "",
+    "conf": 0.0,
+    "ms": 100
+   },
+   "E2 yolo13": {
+    "type": null,
+    "text": "",
+    "conf": 0.0,
+    "ms": 136
+   },
+   "E3 TR เต็ม": {
+    "type": "water",
+    "text": "7527",
+    "conf": 0.624,
+    "src": "yolo_digit",
+    "ms": 175
+   },
+   "E4 TR yolo": {
+    "type": "water",
+    "text": "7527",
+    "conf": 0.624,
+    "src": "yolo_digit",
+    "ms": 35
+   },
+   "E5 TR+cells": {
+    "type": "water",
+    "text": "7527",
+    "conf": 0.395,
+    "ms": 21
+   }
+  },
+  {
+   "f": "20261015_081612_04d6094da9fc.jpg",
+   "gt": {
+    "type": "elec",
+    "digits": "9642",
+    "what": "ชุดมุม 15 ต.ค. 15:16–15:18 (engine tr) · ไฟ เอียงด้านข้างเล็กน้อย"
+   },
+   "E1 cells": {
+    "type": null,
+    "text": "9642",
+    "conf": 0.884,
+    "ms": 9
+   },
+   "E2 yolo13": {
+    "type": "water",
+    "text": "9642",
+    "conf": 0.8089680671691895,
+    "ms": 135
+   },
+   "E3 TR เต็ม": {
+    "type": "elec",
+    "text": "9642",
+    "conf": 1.0,
+    "src": "easyocr+yolo",
+    "ms": 128
+   },
+   "E4 TR yolo": {
+    "type": "elec",
+    "text": "9642",
+    "conf": 0.634,
+    "src": "yolo_digit",
+    "ms": 45
+   },
+   "E5 TR+cells": {
+    "type": "elec",
+    "text": "9642",
+    "conf": 0.886,
+    "ms": 21
+   }
+  },
+  {
+   "f": "20261015_081621_46ebd0cf9b5f.jpg",
+   "gt": {
+    "type": "elec",
+    "digits": "2184",
+    "what": "ชุดมุม 15 ต.ค. 15:16–15:18 (engine tr) · ไฟ เฉียง+แถบเอียง"
+   },
+   "E1 cells": {
+    "type": null,
+    "text": "2184",
+    "conf": 0.927,
+    "ms": 9
+   },
+   "E2 yolo13": {
+    "type": "water",
+    "text": "2185",
+    "conf": 0.5983791351318359,
+    "ms": 145
+   },
+   "E3 TR เต็ม": {
+    "type": "elec",
+    "text": "2184",
+    "conf": 0.623,
+    "src": "yolo_digit",
+    "ms": 130
+   },
+   "E4 TR yolo": {
+    "type": "elec",
+    "text": "2184",
+    "conf": 0.623,
+    "src": "yolo_digit",
+    "ms": 47
+   },
+   "E5 TR+cells": {
+    "type": "elec",
+    "text": "2184",
+    "conf": 0.892,
+    "ms": 22
+   }
+  },
+  {
+   "f": "20261015_081635_0e38ab99d8b6.jpg",
+   "gt": {
+    "type": "elec",
+    "digits": "6527",
+    "what": "ชุดมุม 15 ต.ค. 15:16–15:18 (engine tr) · ไฟ มองจากด้านข้างมาก"
+   },
+   "E1 cells": {
+    "type": null,
+    "text": "",
+    "conf": 0.0,
+    "ms": 107
+   },
+   "E2 yolo13": {
+    "type": "water",
+    "text": "66227",
+    "conf": 0.4799562394618988,
+    "ms": 147
+   },
+   "E3 TR เต็ม": {
+    "type": "elec",
+    "text": "6527",
+    "conf": 1.0,
+    "src": "easyocr+yolo",
+    "ms": 123
+   },
+   "E4 TR yolo": {
+    "type": "elec",
+    "text": "6527",
+    "conf": 0.618,
+    "src": "yolo_digit",
+    "ms": 46
+   },
+   "E5 TR+cells": {
+    "type": "elec",
+    "text": "6527",
+    "conf": 0.928,
+    "ms": 21
+   }
+  },
+  {
+   "f": "20261015_081721_0e6e7a13b3de.jpg",
+   "gt": {
+    "type": "water",
+    "digits": "5050",
+    "what": "ชุดมุม 15 ต.ค. 15:16–15:18 (engine tr) · น้ำ มองต่ำ ไกล"
+   },
+   "E1 cells": {
+    "type": null,
+    "text": "5050",
+    "conf": 0.551,
+    "ms": 8
+   },
+   "E2 yolo13": {
+    "type": null,
+    "text": "",
+    "conf": 0.0,
+    "ms": 119
+   },
+   "E3 TR เต็ม": {
+    "type": "water",
+    "text": "5050",
+    "conf": 0.553,
+    "src": "yolo_digit",
+    "ms": 162
+   },
+   "E4 TR yolo": {
+    "type": "water",
+    "text": "5050",
+    "conf": 0.553,
+    "src": "yolo_digit",
+    "ms": 34
+   },
+   "E5 TR+cells": {
+    "type": "water",
+    "text": "5050",
+    "conf": 0.793,
+    "ms": 21
+   }
+  },
+  {
+   "f": "20261015_081748_f434063b621a.jpg",
+   "gt": {
+    "type": "water",
+    "digits": "7133",
+    "what": "ชุดมุม 15 ต.ค. 15:16–15:18 (engine tr) · น้ำ มองต่ำ ไกล เฉียง"
+   },
+   "E1 cells": {
+    "type": null,
+    "text": "",
+    "conf": 0.0,
+    "ms": 96
+   },
+   "E2 yolo13": {
+    "type": null,
+    "text": "",
+    "conf": 0.0,
+    "ms": 119
+   },
+   "E3 TR เต็ม": {
+    "type": "water",
+    "text": "7133",
+    "conf": 0.491,
+    "src": "yolo_digit",
+    "ms": 180
+   },
+   "E4 TR yolo": {
+    "type": "water",
+    "text": "7133",
+    "conf": 0.491,
+    "src": "yolo_digit",
+    "ms": 33
+   },
+   "E5 TR+cells": {
+    "type": "water",
+    "text": "7133",
+    "conf": 0.888,
+    "ms": 20
+   }
+  },
+  {
+   "f": "20261015_081809_cfceb8bb18a4.jpg",
+   "gt": {
+    "type": "water",
+    "digits": "6834",
+    "what": "ชุดมุม 15 ต.ค. 15:16–15:18 (engine tr) · น้ำ มองต่ำ เฉียง"
+   },
+   "E1 cells": {
+    "type": null,
+    "text": "6834",
+    "conf": 0.927,
+    "ms": 9
+   },
+   "E2 yolo13": {
+    "type": null,
+    "text": "",
+    "conf": 0.0,
+    "ms": 117
+   },
+   "E3 TR เต็ม": {
+    "type": "water",
+    "text": "6834",
+    "conf": 1.0,
+    "src": "easyocr+yolo",
+    "ms": 169
+   },
+   "E4 TR yolo": {
+    "type": "water",
+    "text": "6834",
+    "conf": 0.613,
+    "src": "yolo_digit",
+    "ms": 38
+   },
+   "E5 TR+cells": {
+    "type": "water",
+    "text": "6834",
+    "conf": 0.892,
+    "ms": 21
+   }
+  }
+ ]
+}

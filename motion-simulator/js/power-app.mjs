@@ -1,4 +1,4 @@
-import { BATTERY_DEFAULTS, RAILS, LOADS, MODES, SCENARIOS, modePower, cycleEnergy, simulateDischarge, peakCheck, packVoltage } from './power.mjs?v=20261003b';
+import { BATTERY_DEFAULTS, RAILS, LOADS, MODES, SCENARIOS, modePower, cycleEnergy, simulateDischarge, peakCheck, packVoltage } from './power.mjs?v=20261005avc';
 
 const $ = (id) => document.getElementById(id);
 const NS = 'http://www.w3.org/2000/svg';
@@ -19,7 +19,7 @@ function buildInputs() {
       <input type="number" min="0.1" step="0.5" value="${r.ratingA}" data-rail="${r.id}" data-k="ratingA" aria-label="พิกัด ${r.name}">
       <input type="number" min="50" max="100" step="1" value="${Math.round(r.eff * 100)}" data-rail="${r.id}" data-k="eff" aria-label="ประสิทธิภาพ ${r.name}"></div>`).join('');
   $('pw-loads').innerHTML = LOADS.map(l => `<div class="pw-load"><div class="pw-load-name">${l.name}<small>${RAILS.find(r => r.id === l.rail).name} · ${l.src}</small></div>
-      <div class="pw-levels">${Object.entries(l.levels).map(([k, v]) => `<label>${LEVEL_NAME[k] || k}<input type="number" min="0" step="0.05" value="${v}" data-load="${l.id}" data-k="${k}"></label>`).join('')}</div></div>`).join('');
+      <div class="pw-levels">${Object.entries(l.levels).map(([k, v]) => `<label>${l.id === 'blower' ? (k === 'run' ? 'พิกัด AVC' : 'ค่าเผื่อจากร้าน') : LEVEL_NAME[k] || k}<input type="number" min="0" step="0.05" value="${v}" data-load="${l.id}" data-k="${k}"></label>`).join('')}</div></div>`).join('');
 }
 function readOpts() {
   const battery = {}; for (const [k, e] of Object.entries(batIn)) battery[k] = Number(e.value);

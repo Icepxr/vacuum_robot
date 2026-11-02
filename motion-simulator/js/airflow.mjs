@@ -1,13 +1,14 @@
 // แบบจำลองทางลม 1 มิติ v2 — พอร์ตจาก 08_การคำนวณ/scripts_22/airflow_1d_v2.py (ไฟล์ 22 §22.10)
 // ทาง: ช่องใต้พื้น+แปรง → กล่องท้าย → ช่องตรง → ถังขยะ (ซ้ายสุด) → รู Ø80 → blower ชั้นบน
 
-export const CFM_TO_M3S = 0.000471947;
+import { BLOWER_SPEC, CFM_TO_M3S, catalogPressure } from './blower.mjs?v=20261005avc';
+export { CFM_TO_M3S };
 
 export const AIR_DEFAULTS = Object.freeze({
   rho: 1.2, mu: 1.81e-5,                    // [สเปก] อากาศ ~25–30 °C
-  qFreeCfm: 38.68,                          // [สเปก-ร้าน]
-  pMaxPa: 486.2 * (4200 / 4500) ** 2,       // [ประมาณการ] BFB1012VH 486.2 Pa @4500 → 4200 rpm = 423.5 Pa
-  curve: 'lin',                             // 'lin' มองโลกร้าย · 'quad' มองโลกดี
+  qFreeCfm: BLOWER_SPEC.qFreeCfm,           // [สเปก AVC] 12 V · 4200 rpm
+  pMaxPa: BLOWER_SPEC.pMaxPa,              // [สเปก AVC] 50.61 mmH2O × 9.80665 = 496.32 Pa
+  curve: 'catalog',                        // อ่านเส้น U แล้ว interpolate; lin/quad เป็นสมมติฐานเปรียบเทียบ
   slotLenMm: 196, slotWidMm: 40,            // [วัดจาก CAD]
   edgeFrontMm: 8.2, edgeRearMm: 27.2,       // [ประมาณการ] พื้นอ้างจากล้อใน Asembly2
   chWidMm: 25, chHgtMm: 50, chLenMm: 165,   // [วัดจาก CAD]
@@ -20,7 +21,11 @@ export const AIR_DEFAULTS = Object.freeze({
 export const PLA_DENSITY = 1240;
 
 export function fanDp(qM3s, p) {
-  const r = qM3s / (p.qFreeCfm * CFM_TO_M3S);
+  const r = Math.max(0, Math.min(1, qM3s / (p.qFreeCfm * CFM_TO_M3S)));
+  if (p.curve === 'catalog') {
+    // Manual endpoint changes scale the reference shape; they are a hypothetical curve.
+    return p.pMaxPa * catalogPressure(r * BLOWER_SPEC.qFreeCfm).pressureMmH2O / BLOWER_SPEC.pMaxMmH2O;
+  }
   return p.curve === 'quad' ? p.pMaxPa * (1 - r * r) : p.pMaxPa * (1 - r);
 }
 
@@ -68,7 +73,8 @@ export function systemDp(q, p, g = geometry(p)) {
 
 export function solveOperatingPoint(params = {}) {
   const p = { ...AIR_DEFAULTS, ...params };
-  for (const k of ['pMaxPa', 'qFreeCfm', 'chWidMm', 'chHgtMm', 'holeDiaMm', 'slotLenMm', 'slotWidMm'])
+  if (!['catalog', 'lin', 'quad'].includes(p.curve)) throw new Error('curve blower ต้องเป็น catalog, lin หรือ quad');
+  for (const k of ['pMaxPa', 'qFreeCfm', 'chWidMm', 'chHgtMm', 'bayWidMm', 'bayHgtMm', 'holeDiaMm', 'slotLenMm', 'slotWidMm'])
     if (!(p[k] > 0)) throw new Error(`${k} ต้องมากกว่า 0`);
   if (p.edgeFrontMm + p.edgeRearMm <= 0) throw new Error('ช่องใต้ขอบรวมต้องมากกว่า 0');
   const g = geometry(p);

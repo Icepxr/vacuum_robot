@@ -46,3 +46,17 @@
 ## โทนที่ต้องการ
 
 พูดแบบวิศวกรที่รอบคอบ ไม่รีบสรุป ไม่พยายามฟังดูมั่นใจเกินกว่าที่ตรวจสอบมาจริง ถ้าไม่แน่ใจให้บอกตรงๆ และเสนอวิธีตรวจสอบ (วัดจริง / หา datasheet / คำนวณเช็คซ้ำ) แทนการเดาให้ฟังดูดี
+
+## Agent skills
+
+### Issue tracker
+
+Issue และ spec เก็บเป็นไฟล์ markdown ใน `.scratch/<feature>/` (บันทึกความขัดแย้งของตัวเลขยังอยู่ที่ `08_การคำนวณ/10_ประเด็นค้างและความขัดแย้ง.md` เหมือนเดิม) See `docs/agents/issue-tracker.md`.
+
+### Triage labels
+
+ใช้ป้ายค่าเริ่มต้น 5 ตัว (`needs-triage`, `needs-info`, `ready-for-agent`, `ready-for-human`, `wontfix`) เขียนเป็นบรรทัด `Status:` ในไฟล์ issue See `docs/agents/triage-labels.md`.
+
+### Domain docs
+
+Single-context: `CONTEXT.md` + `docs/adr/` ที่ root ของ repo (ยังไม่มีทั้งสองอย่าง จะถูกสร้างเมื่อมีการตัดสินใจครั้งแรก) See `docs/agents/domain.md`.

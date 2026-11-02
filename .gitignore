@@ -76,3 +76,7 @@ media/
 
 # ── โมเดลที่ผู้ใช้เทรนมาทดสอบ (136 MB · ไฟล์ 38) — ไม่เข้า git ─
 weights/
+
+# ── ไฟล์ชั่วคราวของเครื่องมือใน .scratch (สร้างใหม่ได้ · symlink ชี้ path ในเครื่อง) ──
+.scratch/**/node_modules
+.scratch/**/font-cache/

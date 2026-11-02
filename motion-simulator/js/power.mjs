@@ -1,5 +1,6 @@
 // แบบจำลองงบพลังงาน ผัง 4 buck (ผู้ใช้ 3 ต.ค. 2026) — คำนวณบันทึกที่ 08_การคำนวณ/23_งบพลังงาน_ผัง4buck.md
 // แบต → ฟิวส์ → buck 5 V-A (Pi 5 + กล้อง + ENS160) · buck 5 V-B (ESP32) · buck 6 V (เซอร์โว ×2 + แปรง) · buck 12 V (ขับ + ดูด)
+import { BLOWER_SPEC } from './blower.mjs?v=20261005avc';
 
 export const BATTERY_DEFAULTS = Object.freeze({
   capacityWh: 32.56,   // [สเปก] GNB22004S100A 4S1P 2200 mAh (ไฟล์ 02 §2.7)
@@ -27,7 +28,7 @@ export const LOADS = Object.freeze([
   { id: 'servoX', name: 'MG996R กล้องแกน X', rail: 'r6', levels: { hold: 0.1, run: 0.7, peak: 2.5 }, src: 'datasheet เหมือนตัวแรก' },
   { id: 'brush', name: 'แปรง JGB37-520 6 V', rail: 'r6', levels: { run: 0.5, peak: 3.0 }, src: 'ประมาณการ · ยังไม่วัด (C30)' },
   { id: 'drive', name: 'มอเตอร์ขับ JGB37-520 ×2', rail: 'r12', levels: { run: 1.0, peak: 5.0 }, src: 'ไฟล์ 02: ปกติ 12 W · พีค = ลิมิต DRV8871 2.5 A × 2' },
-  { id: 'blower', name: 'Blower BA10033B12U', rail: 'r12', levels: { run: 2.4, peak: 2.4 }, src: 'สเปกร้าน 2.4 A (CWC: ปกติ 1.55 A)' },
+  { id: 'blower', name: 'Blower BA10033B12U', rail: 'r12', levels: { run: BLOWER_SPEC.currentA, peak: BLOWER_SPEC.supplierCurrentA }, src: 'AVC 12 V: พิกัด 1.55 A / 18.60 W · ค่าเผื่อจากร้าน 2.4 A / 28.8 W ยังไม่ใช่พีคที่วัดจริง' },
 ]);
 
 const base = { pi: 'run', cam: 'run', ens: 'run', esp: 'run', servoY: 'hold', servoX: 'hold' };
@@ -37,7 +38,7 @@ export const MODES = Object.freeze({
   collect: { name: 'เก็บขยะ', color: '#30d5e8', loads: { ...base, drive: 'run', blower: 'run', brush: 'run' } },
   lift: { name: 'ยก/ลดเสา', color: '#ffb454', loads: { ...base, pi: 'high', servoY: 'run' } },
   read: { name: 'อ่านมิเตอร์ (OCR)', color: '#78e0aa', loads: { ...base, pi: 'high' } },
-  push: { name: 'ดันสิ่งกีดขวาง (พีค)', color: '#ff6e6e', loads: { ...base, pi: 'peak', esp: 'peak', drive: 'peak', blower: 'run', brush: 'peak' } },
+  push: { name: 'ดันสิ่งกีดขวาง (พีค)', color: '#ff6e6e', loads: { ...base, pi: 'peak', esp: 'peak', drive: 'peak', blower: 'peak', brush: 'peak' } },
 });
 
 export const SCENARIOS = Object.freeze({

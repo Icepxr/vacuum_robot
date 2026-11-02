@@ -3,23 +3,30 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="color-scheme" content="dark">
-  <title>MRC Motion Lab — Drive, Airflow &amp; Power</title>
+  <meta name="color-scheme" content="light">
+  <title>MRC Motion Lab — Drive, Airflow, Power, Lift &amp; Robot</title>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous">
   <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
-  <link rel="stylesheet" href="./styles.css?v=20261003b">
+  <link rel="stylesheet" href="./styles.css?v=20261003k">
+  <link rel="stylesheet" href="./notebook.css?v=20261004a">
+  <link rel="stylesheet" href="./lift-annotations.css?v=20261009a">
+  <link rel="stylesheet" href="./flow.css?v=20261008a">
 </head>
 <body>
+  <a class="skip-link" id="skip-workspace" href="#tab-motion">ข้ามไปพื้นที่จำลอง</a>
   <header class="topbar">
-    <div>
-      <p class="eyebrow">MRC engineering tool · model-based</p>
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true"><svg viewBox="0 0 40 40"><path d="M8 11h24v18H8zM15 6v5m10-5v5M8 17H4m32 0h-4M8 25H4m32 0h-4"/><circle cx="15" cy="20" r="2"/><circle cx="25" cy="20" r="2"/><path d="M15 25h10"/></svg></div>
+      <div>
+      <p class="eyebrow">MRC / Engineering workspace</p>
       <h1>Motion Lab</h1>
       <p class="subtitle" id="page-subtitle">จำลองการเคลื่อนที่แบบ differential drive จากมิติจริงและ encoder</p>
+      </div>
     </div>
     <div class="status-stack">
-      <span class="pill measured">ค่าที่ผู้ใช้วัด</span>
-      <span class="pill calculated">ผลคำนวณ</span>
-      <span class="pill model">แบบจำลองไม่รวมการลื่น</span>
+      <span class="lab-label">SIMULATION NOTEBOOK</span>
+      <span class="pill calculated"><i class="live-dot" aria-hidden="true"></i>คำนวณตามค่าที่ป้อน</span>
+      <span class="header-note">สูตร · การแทนค่า · หน่วย · สมมติฐาน</span>
     </div>
   </header>
 
@@ -27,7 +34,21 @@
     <button role="tab" id="tab-btn-motion" aria-controls="tab-motion" aria-selected="true" data-tab="motion">การเคลื่อนที่</button>
     <button role="tab" id="tab-btn-air" aria-controls="tab-air" aria-selected="false" data-tab="air">ทางลม · แรงดูด</button>
     <button role="tab" id="tab-btn-power" aria-controls="tab-power" aria-selected="false" data-tab="power">พลังงาน</button>
+    <button role="tab" id="tab-btn-lift" aria-controls="tab-lift" aria-selected="false" data-tab="lift">เสายก</button>
+    <button role="tab" id="tab-btn-robot" aria-controls="tab-robot" aria-selected="false" data-tab="robot">หุ่นทั้งคัน</button>
+    <button role="tab" id="tab-btn-flow" aria-controls="tab-flow" aria-selected="false" data-tab="flow">ลำดับการทำงาน</button>
   </nav>
+
+  <div class="workflow-bar">
+    <nav class="workflow-links" aria-label="ขั้นตอนใช้งาน">
+      <a id="jump-inputs" href="#tab-motion"><span>01</span> ตั้งค่า</a>
+      <span class="workflow-arrow" aria-hidden="true">→</span>
+      <a id="jump-simulation" href="#tab-motion"><span>02</span> ดูภาพและผล</a>
+      <span class="workflow-arrow" aria-hidden="true">→</span>
+      <a id="jump-calculations" href="#tab-motion"><span>03</span> ตรวจสูตร</a>
+    </nav>
+    <p>แต่ละแท็บใช้ค่าตั้งของตนเอง · ตรวจที่มาและสมมติฐานก่อนเทียบผล</p>
+  </div>
 
   <main class="layout" id="tab-motion" role="tabpanel" aria-labelledby="tab-btn-motion">
     <aside class="panel controls-panel">
@@ -95,19 +116,21 @@
         <div class="geometry-values"><span id="geo-mode">—</span><span id="geo-radii">—</span><span id="geo-icc">—</span></div>
         <p class="geometry-note"><code>v = (vᵣ + vₗ)/2 · ω = (vᵣ − vₗ)/B · R = v/ω · ICC = (x − R sin θ, y + R cos θ)</code></p>
         <p class="geometry-note">เส้นน้ำเงิน = ระยะและแนวแกน · ลูกศรชมพู = ความเร็วล้อ · R มีเครื่องหมาย (+ ทางซ้ายหุ่น) · ความยาวลูกศรความเร็วใช้สเกลแยกจากระยะ</p>
+        <p class="geometry-note">ภาพพื้นหลังจาก Assam3 รุ่นล่าสุด · ยึดภาพที่กึ่งกลางเพลาขับ C · ล้อ L/R และระยะ B ใช้มิติที่ป้อนในการคำนวณ โดยไม่ยืดหรือบิดรูปทรง CAD</p>
       </article>
       <article class="panel simulation-panel">
         <div class="panel-heading">
           <div><span class="section-no">03</span><h2>สนามจำลอง</h2></div>
-          <div class="sim-meta"><span id="sim-state">พร้อม</span><strong id="sim-time">0.00 s</strong></div>
+          <div class="sim-meta"><label>มุมมอง <select id="motion-zoom" class="select-field"><option value="1">สนามทั้งหมด</option><option value="2">ติดตามหุ่น 2×</option><option value="4">ติดตามหุ่น 4×</option></select></label><span id="sim-state">พร้อม</span><strong id="sim-time">0.00 s</strong></div>
         </div>
         <svg id="simulation" viewBox="0 0 1200 720" role="img" aria-label="เส้นทางเคลื่อนที่ของหุ่น">
           <rect class="field-background" width="1200" height="720"></rect>
           <g id="grid-lines"></g>
-          <g class="field-axes"><line x1="0" y1="360" x2="1200" y2="360"></line><line x1="600" y1="0" x2="600" y2="720"></line></g>
+          <g class="field-axes"><line id="field-x-axis" x1="0" y1="360" x2="1200" y2="360"></line><line id="field-y-axis" x1="600" y1="0" x2="600" y2="720"></line></g>
           <polyline id="path-line" points="600,360"></polyline>
           <g id="robot-g">
             <rect id="robot-body" rx="22"></rect>
+            <image id="robot-cad-image" preserveAspectRatio="none" hidden aria-label="Assam3 มุมบน"></image>
             <rect id="wheel-left" class="robot-wheel"></rect>
             <rect id="wheel-right" class="robot-wheel"></rect>
             <path id="robot-arrow" d="M 54 0 L 20 -18 L 20 18 Z"></path>
@@ -116,9 +139,10 @@
         </svg>
         <div class="canvas-legend">
           <span><i class="dot cyan"></i> เส้นทางจุดกึ่งกลาง</span>
-          <span><i class="line amber"></i> แนวล้อ</span>
+          <span><i class="line amber"></i> มิติล้อที่ป้อน</span>
           <span>1 ช่องใหญ่ = <b id="grid-scale">0.5 m</b></span>
         </div>
+        <p id="motion-cad-note" class="geometry-note" role="status">กำลังโหลดโมเดล Assam3…</p>
       </article>
 
       <section class="result-grid" aria-label="ผลการคำนวณ">
@@ -147,17 +171,22 @@
         <article class="panel cad-panel">
           <div class="panel-heading compact">
             <div><span class="section-no">05</span><h2>CAD reference</h2></div>
-            <span id="cad-status" class="cad-status">Assembly จาก Fusion</span>
+            <span id="cad-status" class="cad-status">Assam3 · รุ่นล่าสุด</span>
           </div>
           <div class="cad-modes" aria-label="เลือกภาพอ้างอิง">
-            <button type="button" data-cad-mode="assembly" aria-pressed="true">CAD ประกอบ</button>
+            <button type="button" data-cad-mode="assembly" aria-pressed="true">Assam3 · 3D</button>
+            <button type="button" data-cad-mode="top" aria-pressed="false">Assam3 · มุมบน</button>
             <button type="button" data-cad-mode="photos" aria-pressed="false">หุ่นจริง</button>
-            <button type="button" data-cad-mode="lower" aria-pressed="false">STL ฐานล่าง</button>
-            <button type="button" data-cad-mode="upper" aria-pressed="false">STL ชั้นบน</button>
+            <button type="button" data-cad-mode="lower" aria-pressed="false">ฐานล่างรุ่นเดิม</button>
+            <button type="button" data-cad-mode="upper" aria-pressed="false">ชั้นบนรุ่นเดิม</button>
           </div>
           <div id="cad-assembly">
-            <svg class="assembly-image" viewBox="350 105 450 350" role="img" aria-label="ภาพการประกอบจาก Asembly2.f3z ที่บันทึกโดย Fusion"><image href="./assets/fusion-assembly.png" width="1024" height="1024"/></svg>
-            <p>ภาพประกอบที่ Fusion บันทึกใน <code>Asembly2.f3z</code> · แสดงตำแหน่งตัวถังและล้อจาก assembly · เป็นภาพนิ่ง</p>
+            <img class="motion-cad-reference" src="./assets/motion-assam3-iso.png" alt="ภาพสามมิติแบบ orthographic จาก Assam3.stl รุ่นล่าสุด">
+            <p>เรนเดอร์จาก <code>Assam3.stl</code> รุ่นล่าสุด · 199,214 triangles · คงตำแหน่งประกอบเดิม · ภาพนิ่งจาก mesh จริง ไม่ใช่ภาพ Fusion รุ่นเก่า</p>
+          </div>
+          <div id="cad-top" hidden>
+            <img class="motion-cad-reference" src="./assets/motion-assam3-top.png" alt="ภาพฉายมุมบนของ Assam3 รุ่นล่าสุด ด้านรูจอและแผ่นกล้องอยู่ทางขวา">
+            <p>ภาพฉายมุมบนจาก STL เดียวกับหุ่นบนสนาม · เดินหน้าไปทาง +x (ฝั่งแผ่นที่มีรู/กล้อง) · จุด C อ้างอิงกึ่งกลางเพลาล้อขับ</p>
           </div>
           <div id="cad-photos" hidden>
             <div class="assembly-photos"><a href="./assets/robot-assembled.jpg" target="_blank" rel="noopener"><img src="./assets/robot-assembled.jpg" alt="หุ่นที่ประกอบพร้อมกล้องและชุดเสายก"></a><a href="./assets/robot-layout.jpg" target="_blank" rel="noopener"><img src="./assets/robot-layout.jpg" alt="ตำแหน่งอุปกรณ์และล้อของหุ่นจริง"></a></div>
@@ -173,30 +202,37 @@
   <main class="layout" id="tab-air" role="tabpanel" aria-labelledby="tab-btn-air" hidden>
     <aside class="panel controls-panel">
       <div class="panel-heading">
-        <div><span class="section-no">01</span><h2>Blower</h2></div>
+        <div><span class="section-no">01</span><h2>AVC BA10033B12U</h2></div>
         <button class="text-button" id="air-reset" type="button">คืนค่าเริ่มต้น</button>
       </div>
       <div class="field-grid">
-        <label>ΔP สูงสุด (ปิดปาก) <span class="source-tag calc">ประมาณการ</span>
-          <div class="input-unit"><input id="air-pmax" type="number" min="50" max="1500" step="1" value="423.5"><span>Pa</span></div>
+        <label>ΔP สูงสุด (Q = 0) <span class="source-tag">สเปก AVC / ปรับเองได้</span>
+          <div class="input-unit"><input id="air-pmax" type="number" min="50" max="1500" step="0.00001" value="496.31456"><span>Pa</span></div>
         </label>
-        <label>ลมไม่มีตัวต้าน <span class="source-tag">สเปกร้าน</span>
+        <label>ลมอิสระ (ΔP = 0) <span class="source-tag">สเปก AVC / ปรับเองได้</span>
           <div class="input-unit"><input id="air-qfree" type="number" min="1" step="0.01" value="38.68"><span>CFM</span></div>
         </label>
-        <label class="span-2">รูปร่าง curve blower <span class="source-tag calc">ประมาณการ</span>
-          <select id="air-curve" class="select-field"><option value="lin">เส้นตรง (มองโลกร้าย)</option><option value="quad">โค้ง (มองโลกดี)</option></select>
+        <label class="span-2">กราฟความดัน–อัตราการไหล
+          <select id="air-curve" class="select-field"><option value="catalog">AVC เส้น U · อ่านจุดจากกราฟผู้ผลิต</option><option value="lin">เส้นตรง · สมมติฐานเปรียบเทียบ</option><option value="quad">พาราโบลา · สมมติฐานเปรียบเทียบ</option></select>
         </label>
       </div>
-      <p class="hint">ΔP สูงสุด 423 Pa มาจาก Delta BFB1012VH (97×94×33 mm · 486 Pa @4500 rpm) ปรับเป็น 4200 rpm ด้วย ΔP ∝ n² · <b>ยังไม่ได้วัด BA10033B12U จริง</b></p>
+      <p class="hint">สเปก AVC ที่ 12 V: 4200 rpm · 38.68 CFM · 50.61 mmH₂O × 9.80665 = <b>496.31456 Pa</b> · 1.55 A / 18.60 W · 97×97×33 mm · 180 g · ค่าอัตราการไหลสูงสุดและความดันสูงสุดเกิดคนละจุดทำงาน</p>
+      <p class="hint">กราฟ U ใช้จุดที่อ่านจากภาพแค็ตตาล็อกแล้วแทรกค่าระหว่างจุด จึงมีความคลาดเคลื่อนจากการอ่านกราฟ · ค่า K และระยะพื้นยังเป็นประมาณการ · 2.4 A / 28.8 W จากร้านเก็บแยกเป็นค่าเผื่อในแท็บพลังงาน</p>
+      <p id="air-blower-status" class="geometry-note" role="status"></p>
+      <details><summary>สเปกและจุดกราฟสำหรับคำนวณมือ</summary>
+        <p class="hint"><a href="./assets/avc-ba10033-catalog-page62.pdf" target="_blank" rel="noopener">เปิดสำเนาภาพหน้าแค็ตตาล็อก AVC ที่ใช้</a> · <a href="https://www.meditronik.com.pl/doc/plusik/avc-fan-catalog-10-2017.pdf#page=64" target="_blank" rel="noopener">ต้นฉบับ หน้าเอกสาร 62 / หน้า PDF 64</a></p>
+        <div id="air-catalog-points" class="table-wrap"></div>
+        <p class="hint">ปลายกราฟ 0 CFM / 50.61 mmH₂O และ 38.68 CFM / 0 mmH₂O ใช้ค่าตารางสเปก จุดกลางอ่านจากภาพกราฟและปัดเป็น 0.1 mmH₂O ตัวเลขทศนิยมของผลคำนวณไม่ใช่ความแม่นยำของผลวัด</p>
+      </details>
 
       <div class="divider"></div>
       <div class="panel-heading compact"><div><span class="section-no">02</span><h2>ทางลม</h2></div></div>
       <div class="field-grid">
         <label>ขอบหน้า–พื้น <span class="source-tag calc">ประมาณการ</span>
-          <div class="input-unit"><input id="air-edge-front" type="number" min="0" step="0.1" value="8.2"><span>mm</span></div>
+          <div class="input-unit"><input id="air-edge-front" type="number" min="0" step="0.01" value="8.16"><span>mm</span></div>
         </label>
         <label>ขอบหลัง–พื้น <span class="source-tag calc">ประมาณการ</span>
-          <div class="input-unit"><input id="air-edge-rear" type="number" min="0" step="0.1" value="27.2"><span>mm</span></div>
+          <div class="input-unit"><input id="air-edge-rear" type="number" min="0" step="0.01" value="27.16"><span>mm</span></div>
         </label>
         <label>ช่องตรง กว้าง <span class="source-tag">CAD</span>
           <div class="input-unit"><input id="air-ch-w" type="number" min="5" step="0.5" value="25"><span>mm</span></div>
@@ -204,18 +240,24 @@
         <label>ช่องตรง สูง <span class="source-tag">CAD</span>
           <div class="input-unit"><input id="air-ch-h" type="number" min="5" step="0.5" value="50"><span>mm</span></div>
         </label>
-        <label>ช่องตรง ยาว <span class="source-tag">CAD</span>
+        <label>ช่องตรง ยาว <span class="source-tag calc">แบบจำลองเดิม</span>
           <div class="input-unit"><input id="air-ch-l" type="number" min="10" step="1" value="165"><span>mm</span></div>
         </label>
         <label>รูขึ้น blower <span class="source-tag">CAD</span>
-          <div class="input-unit"><input id="air-hole" type="number" min="10" step="0.1" value="79.9"><span>Ø mm</span></div>
+          <div class="input-unit"><input id="air-hole" type="number" min="10" step="0.01" value="79.95"><span>Ø mm</span></div>
+        </label>
+        <label>ถัง กว้างอ้างอิง <span class="source-tag">Assam3 CAD</span>
+          <div class="input-unit"><input id="air-bin-w" type="number" min="1" step="0.1" value="80"><span>mm</span></div>
+        </label>
+        <label>ถัง สูงถึงระนาบหลังคา <span class="source-tag calc">หน้าตัดอ้างอิง</span>
+          <div class="input-unit"><input id="air-bin-h" type="number" min="1" step="0.1" value="45"><span>mm</span></div>
         </label>
         <label class="span-2">ไส้กรองในถัง (ΔP ที่ 10 L/s) <span class="source-tag calc">ยังไม่ตัดสินใจ</span>
           <div class="input-unit"><input id="air-filter" type="number" min="0" step="5" value="0"><span>Pa</span></div>
         </label>
       </div>
       <div class="preset-row" aria-label="กรณีตัวอย่าง">
-        <button type="button" data-air-preset="r1">R1 ตาม CAD</button>
+        <button type="button" data-air-preset="r1">R1 มิติรุ่นเดิม</button>
         <button type="button" data-air-preset="r2">R2 ซีลขอบ 3 mm</button>
         <button type="button" data-air-preset="filter">+ ไส้กรอง 100 Pa</button>
       </div>
@@ -241,13 +283,13 @@
         <label>รอบแปรงลูกกลิ้ง <span class="source-tag">สเปก ไร้โหลด</span>
           <div class="input-unit"><input id="air-brush-rpm" type="number" min="0" max="3000" step="1" value="200"><span>rpm</span></div>
         </label>
-        <label>Ø แปรง <span class="source-tag">CAD</span>
+        <label>Ø แปรง <span class="source-tag calc">แบบเดิม</span>
           <div class="input-unit"><input id="air-brush-d" type="number" min="5" step="0.5" value="41"><span>mm</span></div>
         </label>
         <label>ขั้นเข้าช่องตรง <span class="source-tag">CAD</span>
-          <div class="input-unit"><input id="air-step" type="number" min="0" step="0.5" value="15"><span>mm</span></div>
+          <div class="input-unit"><input id="air-step" type="number" min="0" step="0.01" value="14.91"><span>mm</span></div>
         </label>
-        <label>มุมทางลาด <span class="source-tag">CAD</span>
+        <label>มุมทางลาด <span class="source-tag calc">ประมาณการเดิม</span>
           <div class="input-unit"><input id="air-ramp" type="number" min="0" max="80" step="1" value="20"><span>°</span></div>
         </label>
       </div>
@@ -260,11 +302,23 @@
         <div class="panel-heading">
           <div><span class="section-no">04</span><h2>จำลองทางเดินฝุ่น</h2></div>
           <div class="cad-modes" aria-label="มุมมอง">
-            <button type="button" data-air-view="side" aria-pressed="true">มุมข้าง (y = −62)</button>
-            <button type="button" data-air-view="top" aria-pressed="false">มุมบน (z = 20)</button>
+            <button type="button" data-air-view="side" aria-pressed="true">ตัดตามยาว</button>
+            <button type="button" data-air-view="top" aria-pressed="false">มุมบน</button>
+            <button type="button" data-air-view="cross" aria-pressed="false">หน้าตัดช่อง</button>
             <button type="button" id="air-play" aria-pressed="true">⏸ หยุด</button>
           </div>
         </div>
+        <div class="air-cad-toolbar">
+          <label>ชุด CAD
+            <select id="air-cad-source" class="select-field"><option value="assam3">Assam3 · รุ่นล่าสุด</option><option value="legacy">Newassembly · รุ่นเดิม</option></select>
+          </label>
+          <button type="button" id="air-use-cad" class="text-button">ใช้มิติของ CAD ชุดนี้</button>
+          <label id="air-cross-control" hidden>ตำแหน่งตัด
+            <select id="air-cross-section" class="select-field"><option value="channel">ช่องตรง · x = 110 mm</option><option value="inlet">ช่องแปรง · x = 245 mm</option><option value="bin">ถังขยะ · x = −30 mm</option><option value="hole">รูขึ้น blower · z = 95.5 mm</option></select>
+          </label>
+        </div>
+        <p id="air-dimensions-status" class="geometry-note" role="status"></p>
+        <p id="air-section-caption" class="geometry-note" role="status">กำลังโหลดหน้าตัด Assam3…</p>
         <svg id="air-view" viewBox="0 0 1100 520" role="img" aria-label="หน้าตัด CAD และอนุภาคเศษที่เคลื่อนตามความเร็วลมจากแบบจำลอง"></svg>
         <div class="canvas-legend">
           <span><i class="dot green"></i> ลมพาไปถึงถัง</span>
@@ -273,7 +327,7 @@
           <span><i class="dot grey"></i> ฝุ่นละเอียด → ผ่านเข้า blower</span>
           <span>ภาพช้าลง <b>40 เท่า</b></span>
         </div>
-        <p class="geometry-note">หน้าตัดจาก <code>05_CAD/export_Newassembly/_all.stl</code> · อนุภาคเคลื่อนด้วย<b>ความเร็วเฉลี่ยของแต่ละช่วงจากแบบจำลอง 1 มิติ</b> ไม่ใช่ CFD (ไม่มีวังวน ไม่มีการกระจายความเร็วในหน้าตัด) · แปรงและพื้นวางตาม Asembly2 โดยประมาณ</p>
+        <p class="geometry-note">เส้นขอบตัดจาก STL จริง · เส้นทางฝุ่นเป็นภาพอธิบายจากความเร็วเฉลี่ยของแบบจำลอง 1 มิติ ไม่ใช่ CFD · สัญลักษณ์แปรงและ blower ไม่ใช่ชิ้นส่วน CAD และไม่แสดงขนาดติดตั้งจริง · พื้นอ้างอิงจากล้อ CAD ยังต้องวัดตัวจริง · เปลี่ยนชุด CAD เปลี่ยนเฉพาะภาพ กด “ใช้มิติของ CAD ชุดนี้” เพื่อเปลี่ยนตัวเลข · การแก้อินพุตไม่เปลี่ยนรูปทรง STL</p>
       </article>
 
       <section class="result-grid air-metrics" aria-label="ผลการคำนวณ">
@@ -291,7 +345,7 @@
         <article class="panel chart-panel">
           <div class="panel-heading compact"><div><span class="section-no">05</span><h2>จุดทำงาน P–Q</h2></div><span class="pill calculated">คำนวณ</span></div>
           <svg id="air-chart" viewBox="0 0 640 400" role="img" aria-label="กราฟ curve blower ตัดกับ curve ความต้านของระบบ"></svg>
-          <p class="geometry-note">เส้นดำ = blower · เส้นฟ้า = ความต้านระบบ · แถบเทา = ΔP สูงสุด 300–486 Pa · จุด = จุดทำงาน</p>
+          <p id="air-chart-note" class="geometry-note">เส้นขาว = กราฟ U จาก AVC · เส้นฟ้า = ความต้านระบบ · จุดใหญ่ = จุดทำงานคำนวณ</p>
           <div class="panel-heading compact" style="margin-top:16px"><div><h2>ΔP ไปเสียที่ไหน</h2></div></div>
           <div id="air-breakdown" class="breakdown"></div>
         </article>
@@ -302,10 +356,15 @@
         </article>
       </div>
 
+      <article class="panel formula-panel">
+        <div class="panel-heading compact"><div><h2>ตรวจมิติ Assam3 เทียบรุ่นเดิม</h2></div></div>
+        <div id="air-cad-comparison" class="table-wrap"></div>
+        <p class="assumption">ถัง 80 × 45 mm เป็นสี่เหลี่ยมหน้าตัดอ้างอิง: กว้างที่ x = −30 mm และสูงจากพื้นถังถึงระนาบหลังคาช่องตรง ไม่ใช่พื้นที่จริงคงที่ทั้งถัง · ช่องใต้พื้น 40 × 196 mm, ความยาวเชิงแบบจำลอง 165 mm, แปรง Ø41 mm และมุมลาด 20° ยังใช้ประมาณการเดิม · กราฟ blower ใช้เส้น U จาก AVC โดยอ่านจุดจากภาพ ส่วน K และผลบนหุ่นยังไม่มีค่าวัดยืนยัน</p>
+      </article>
       <article class="panel conclusion-panel">
         <div class="panel-heading compact"><div><span class="section-no">07</span><h2>ข้อสรุป (อัปเดตตามค่าที่ตั้ง)</h2></div><span class="pill model">ยังไม่มีค่าวัดจริง</span></div>
         <ul id="air-conclusions" class="conclusions"></ul>
-        <p class="assumption"><b>ที่มา:</b> <code>08_การคำนวณ/22_ทางเดินลมและแรงดูด_1มิติ.md</code> §22.10 · สคริปต์ <code>scripts_22/airflow_1d_v2.py</code> (เว็บนี้พอร์ตมาและเทสให้ตรงกัน) · ต้องวัด A1 ΔP สูงสุด · A3 ระยะขอบ–พื้น · A4 anemometer ที่ปากช่องตรง</p>
+        <p class="assumption"><b>ที่มา:</b> <code>08_การคำนวณ/22_ทางเดินลมและแรงดูด_1มิติ.md</code> §22.14 · สเปกและกราฟ AVC BA10033B12U แทนค่าพัดลมเทียบเคียงตั้งแต่ 5 ต.ค. 2026 · ทางเดินลมยังใช้โมเดล 1 มิติเดิม · ต้องวัดความดัน อัตราการไหล และระยะขอบ–พื้นบนหุ่นเพื่อยืนยันผลคำนวณ</p>
       </article>
     </section>
   </main>
@@ -406,8 +465,385 @@
     </section>
   </main>
 
-  <script type="module" src="./js/app.mjs?v=20261003b"></script>
-  <script type="module" src="./js/airflow-app.mjs?v=20261003b"></script>
-  <script type="module" src="./js/power-app.mjs?v=20261003b"></script>
+  <main class="layout" id="tab-lift" role="tabpanel" aria-labelledby="tab-btn-lift" hidden>
+    <aside class="panel controls-panel">
+      <div class="panel-heading">
+        <div><span class="section-no">01</span><h2>เรขาคณิต</h2></div>
+        <button class="text-button" id="lf-reset" type="button">คืนค่าเริ่มต้น</button>
+      </div>
+      <div class="field-grid">
+        <label>ก้าน หมุด–หมุด L <span class="source-tag">CAD</span>
+          <div class="input-unit"><input id="lf-L" type="number" min="0" step="0.1" value="93"><span>mm</span></div>
+        </label>
+        <label>จำนวนชั้น X <span class="source-tag">CAD</span>
+          <div class="input-unit"><input id="lf-n" type="number" min="1" step="1" value="3"><span>ชั้น</span></div>
+        </label>
+        <label>แขนเฟือง A <span class="source-tag">CAD</span>
+          <div class="input-unit"><input id="lf-A" type="number" min="0" step="0.01" value="36.51"><span>mm</span></div>
+        </label>
+        <label>ครึ่งระยะศูนย์เฟือง <span class="source-tag">CAD</span>
+          <div class="input-unit"><input id="lf-x0" type="number" min="0" step="0.1" value="10"><span>mm</span></div>
+        </label>
+        <label>ก้านกว้าง <span class="source-tag">CAD</span>
+          <div class="input-unit"><input id="lf-w" type="number" min="0" step="0.1" value="8"><span>mm</span></div>
+        </label>
+        <label>ก้านหนา <span class="source-tag">CAD</span>
+          <div class="input-unit"><input id="lf-t" type="number" min="0" step="0.1" value="5.4"><span>mm</span></div>
+        </label>
+        <label>boss กลาง Ø <span class="source-tag">CAD</span>
+          <div class="input-unit"><input id="lf-boss" type="number" min="0" step="0.1" value="12"><span>mm</span></div>
+        </label>
+        <label>รูหมุด Ø <span class="source-tag">CAD</span>
+          <div class="input-unit"><input id="lf-hole" type="number" min="0" step="0.01" value="3.38"><span>mm</span></div>
+        </label>
+        <label>สกรู Ø <span class="source-tag calc">ประมาณการ</span>
+          <div class="input-unit"><input id="lf-screw" type="number" min="0" step="0.01" value="3.0"><span>mm</span></div>
+        </label>
+        <label>ระยะระนาบหน้า–หลัง <span class="source-tag">CAD</span>
+          <div class="input-unit"><input id="lf-track" type="number" min="0" step="0.1" value="85"><span>mm</span></div>
+        </label>
+        <label>มุมยืดสุด θ<sub>max</sub> <span class="source-tag">CAD</span>
+          <div class="input-unit"><input id="lf-thmax" type="number" min="0" step="0.01" value="67.12"><span>°</span></div>
+        </label>
+      </div>
+      <p class="hint">วัดจาก <code>arm assembly.stl</code> (3 ต.ค.) · ข้อกำหนดใหม่ตามชุดนี้ (C58) · θ<sub>max</sub> = ท่าใน STL · θ<sub>min</sub> คิดจากก้านชน boss เท่านั้น</p>
+
+      <div class="divider"></div>
+      <div class="panel-heading compact"><div><span class="section-no">02</span><h2>มวล</h2></div></div>
+      <div class="field-grid">
+        <label>ชุดบน (พิมพ์+BRIO+เซอร์โวกล้อง) <span class="source-tag calc">คำนวณ</span>
+          <div class="input-unit"><input id="lf-mtop" type="number" min="0" step="1" value="305.8"><span>g</span></div>
+        </label>
+        <label>MG996R <span class="source-tag">datasheet</span>
+          <div class="input-unit"><input id="lf-mservo" type="number" min="0" step="1" value="55"><span>g</span></div>
+        </label>
+        <label>ความหนาแน่น PETG <span class="source-tag">TDS eSUN</span>
+          <div class="input-unit"><input id="lf-rho" type="number" min="0" step="0.01" value="1.27"><span>g/cm³</span></div>
+        </label>
+        <label>สัดส่วนเนื้อ (infill) <span class="source-tag calc">slicer</span>
+          <div class="input-unit"><input id="lf-infill" type="number" min="0" step="0.005" value="0.935"><span>–</span></div>
+        </label>
+      </div>
+      <p class="hint" id="lf-mass-note">—</p>
+
+      <div class="divider"></div>
+      <div class="panel-heading compact"><div><span class="section-no">03</span><h2>วัสดุ PETG · ข้อต่อ</h2></div></div>
+      <div class="field-grid">
+        <label>σ ยอมให้ <span class="source-tag calc">48 × 0.5</span>
+          <div class="input-unit"><input id="lf-sig" type="number" min="1" step="0.1" value="24"><span>MPa</span></div>
+        </label>
+        <label>โมดูลัสดัด E <span class="source-tag">TDS eSUN</span>
+          <div class="input-unit"><input id="lf-E" type="number" min="100" step="10" value="1688"><span>MPa</span></div>
+        </label>
+        <label>backlash เฟือง <span class="source-tag calc">สมมติ</span>
+          <div class="input-unit"><input id="lf-bl" type="number" min="0" step="0.05" value="0.2"><span>mm</span></div>
+        </label>
+        <label>มวลหุ่นทั้งคัน <span class="source-tag calc">งบมวล v2</span>
+          <div class="input-unit"><input id="lf-mrobot" type="number" min="100" step="10" value="3270"><span>g</span></div>
+        </label>
+      </div>
+      <p class="hint">แขนพิมพ์ <b>PETG standard</b> (ผู้ใช้ยืนยัน 3 ต.ค.) · ใช้ eSUN PETG TDS (แรงดึงแนวชั้น 48 ± 10 · ข้ามชั้น 26 ± 5 MPa · E ดัด 1,994 / 1,688 MPa · HDT 70 °C) · ยี่ห้อจริง "Generic PETG" · ก้านพิมพ์นอนราบ 100 % ✓ · แขนเฟือง 4 ตัว infill 30 % ตั้งใจลดน้ำหนัก</p>
+
+      <div class="divider"></div>
+      <div class="panel-heading compact"><div><span class="section-no">04</span><h2>เซอร์โว</h2></div></div>
+      <div class="field-grid">
+        <label class="span-2">ความฝืดข้อต่อ <span class="source-tag calc">ประมาณการ</span>
+          <select id="lf-eta" class="select-field"><option value="1">ไม่คิด (η = 1.00)</option><option value="0.65">แบบไฟล์ 12 (η = 0.65)</option><option value="0.8">ปานกลาง (η = 0.80)</option></select>
+        </label>
+        <label>stall @6 V <span class="source-tag">datasheet</span>
+          <div class="input-unit"><input id="lf-stall6" type="number" min="0" step="0.1" value="11"><span>kgf·cm</span></div>
+        </label>
+        <label>stall @4.8 V <span class="source-tag">datasheet</span>
+          <div class="input-unit"><input id="lf-stall48" type="number" min="0" step="0.1" value="9.4"><span>kgf·cm</span></div>
+        </label>
+        <label>µs ที่ 0° (ท่าพับ) <span class="source-tag calc">ตั้งบนหน้าขับ</span>
+          <div class="input-unit"><input id="lf-us0" type="number" min="300" max="2500" step="1" value="2500"><span>µs</span></div>
+        </label>
+        <label>สเกล <span class="source-tag calc">สมมติ</span>
+          <div class="input-unit"><input id="lf-uspd" type="number" min="5" max="20" step="0.01" value="11.11"><span>µs/°</span></div>
+        </label>
+        <label>ทิศ <span class="source-tag">C42</span>
+          <select id="lf-inv" class="select-field"><option value="1">พัลส์สั้น = ขึ้น</option><option value="0">พัลส์ยาว = ขึ้น</option></select>
+        </label>
+        <label>θ ที่ 0° <span class="source-tag calc">ว่าง = θ<sub>min</sub></span>
+          <div class="input-unit"><input id="lf-th0" type="number" min="0" max="80" step="0.1" placeholder="6.21"><span>°</span></div>
+        </label>
+      </div>
+      <p class="hint">หน้าขับแปลง <code>องศา = (µs − µs₀)/11.11 × (−1)</code> (C48/C49) · เพลาเซอร์โวคร่อมก้านคู่ → <b>θ = θ<sub>0°</sub> + องศา/2</b> · กด "ตั้งตำแหน่งนี้เป็น 0°" บนหน้าขับตอนเสาพับสุด แล้วใส่ µs นั้นที่นี่ · สเกล 11.11 µs/° ยังไม่ได้วัดกับตัวจริง (C8)</p>
+
+      <div class="divider"></div>
+      <div class="panel-heading compact"><div><span class="section-no">05</span><h2>เฟืองซิงก์ · โหลดภายนอก</h2></div></div>
+      <div class="field-grid">
+        <label>โมดูล m <span class="source-tag">CAD</span>
+          <div class="input-unit"><input id="lf-gm" type="number" min="0.3" step="0.05" value="1.25"><span>mm</span></div>
+        </label>
+        <label>จำนวนฟัน z <span class="source-tag">CAD</span>
+          <div class="input-unit"><input id="lf-gz" type="number" min="8" step="1" value="16"><span>ฟัน</span></div>
+        </label>
+        <label>หน้ากว้างฟัน b <span class="source-tag">CAD</span>
+          <div class="input-unit"><input id="lf-gb" type="number" min="1" step="0.5" value="25"><span>mm</span></div>
+        </label>
+        <label>คู่เฟืองต่อปลาย <span class="source-tag">CAD</span>
+          <div class="input-unit"><input id="lf-gpairs" type="number" min="1" step="1" value="2"><span>คู่</span></div>
+        </label>
+        <label>มุมกด α <span class="source-tag calc">สมมติ</span>
+          <div class="input-unit"><input id="lf-alpha" type="number" min="14.5" max="25" step="0.5" value="20"><span>°</span></div>
+        </label>
+        <label>แบ่งแรงระหว่างคู่ <span class="source-tag calc">ประมาณการ</span>
+          <select id="lf-share" class="select-field"><option value="1">เท่ากันทุกคู่</option><option value="2">คู่เดียวรับหมด</option></select>
+        </label>
+        <label>ความเร่งฐาน (แนวยาวหุ่น) <span class="source-tag calc">≈ ขีดยึดเกาะ</span>
+          <div class="input-unit"><input id="lf-ax" type="number" min="-20" max="20" step="0.1" value="3.0"><span>m/s²</span></div>
+        </label>
+        <label>ชุดบนเยื้อง e <span class="source-tag calc">สมมติ</span>
+          <div class="input-unit"><input id="lf-ex" type="number" min="-60" max="60" step="0.5" value="0"><span>mm</span></div>
+        </label>
+      </div>
+      <p class="hint">วัดเฟืองจากหน้าตัด <code>arm assembly.stl</code>: ระยะพิตช์เชิงมุม 22.5° → <b>16 ฟัน</b> · ศูนย์ห่าง 20 mm → <b>m = 20/16 = 1.25</b> · ปลายฟัน 11.24 (= r + m ✓) · โคน 8.52 · หนา 25 mm · ปลายละ 2 คู่ · มีฟันจริง 10 ซี่ต่อเฟือง · ระนาบ scissor ขนานแนวยาวหุ่น → เร่ง/เบรกของหุ่นคือแรงด้านข้างของเสา · แรงนี้ใช้กับตารางแรงที่ข้อต่อด้วย</p>
+      <p class="validation" id="lf-validation" role="status"></p>
+    </aside>
+
+    <section class="workspace">
+      <article class="panel lf-sim-panel">
+        <div class="panel-heading">
+          <div><span class="section-no">04</span><h2>จำลองการยก (มองด้านหน้า)</h2></div>
+          <div class="cad-modes">
+            <button type="button" id="lf-play" aria-pressed="false">▶ ยก–พับ</button>
+            <button type="button" id="lf-tilt" aria-pressed="false">แสดงการเอียง ×5</button>
+            <button type="button" id="lf-forces" aria-pressed="true">แรงที่หมุด</button>
+          </div>
+        </div>
+        <div class="lf-sim-grid">
+          <svg id="lf-view" viewBox="0 0 520 620" role="img" aria-label="ภาพกลไก scissor เฟืองซิงก์ที่มุมปัจจุบัน"></svg>
+          <div class="lf-side">
+            <label class="slider-field">องศาเซอร์โว (เหมือนหน้าขับ) <output id="lf-deg-out">—</output>
+              <input id="lf-deg" type="range" min="0" max="121.8" step="0.5" value="121.8">
+            </label>
+            <div class="lf-pulse" id="lf-pulse">—</div>
+            <label class="slider-field">มุมก้าน θ <output id="lf-th-out">—</output>
+              <input id="lf-th" type="range" min="6.21" max="67.12" step="0.05" value="67.12">
+            </label>
+            <div class="lf-readouts" id="lf-readouts"></div>
+            <div class="lf-gauge"><span>แรงบิดที่ต้องใช้ / stall 6 V</span><div class="bar"><i id="lf-gauge-bar"></i><b id="lf-gauge-mark"></b></div><small id="lf-gauge-txt">—</small></div>
+          </div>
+        </div>
+        <p class="geometry-note">หมุดลงสีตามแรง (เขียว → เหลือง → แดง เทียบแรงสูงสุดตลอดช่วง) · ⊕ ส้ม = CoG ชุดแขน · ⊕ เขียว = CoG ชุดบน · จลนศาสตร์จริงของชุดนี้: เฟืองคู่บังคับแขนซ้าย–ขวาให้สมมาตร · เซอร์โวคร่อมก้านคู่ที่หมุดกลางชั้นกลาง → หมุน Δψ = 2Δθ · แรงบิดคิดจากงานเสมือนของทุกชิ้นใน CAD · "แสดงการเอียง" ขยายระยะหลวมของหมุด 5 เท่าให้มองเห็น</p>
+      </article>
+
+      <article class="panel lift-annotation-panel" id="lift-annotation-panel" aria-labelledby="lift-annotation-title">
+        <div class="panel-heading">
+          <div><h2 id="lift-annotation-title">สมการอยู่ตรงไหนบนเสา?</h2></div>
+          <span class="lift-sync" id="lift-annotation-angle">รอข้อมูลเสา</span>
+        </div>
+        <p class="hint">ภาพประกอบด้านข้าง · ป้ายตามตำแหน่งจริงในแบบจำลอง · ใช้สไลเดอร์และปุ่มยก–พับของภาพเดิม</p>
+        <div class="lift-topics" role="group" aria-label="เลือกเรื่องที่จะติดสมการบนเสา">
+          <button type="button" data-lift-topic="geometry" aria-pressed="true">มิติและมุม</button>
+          <button type="button" data-lift-topic="torque" aria-pressed="false">น้ำหนักและแรงบิด</button>
+          <button type="button" data-lift-topic="joints" aria-pressed="false">หมุดและก้าน</button>
+          <button type="button" data-lift-topic="gears" aria-pressed="false">เฟือง</button>
+          <button type="button" data-lift-topic="cg" aria-pressed="false">CG และความคลอน</button>
+        </div>
+        <div class="lift-point-picker" id="lift-point-picker" hidden>
+          <label for="lift-point-select">เลือกหมุด หรือคลิกหมุดบนภาพ</label>
+          <select id="lift-point-select"></select>
+        </div>
+        <div class="lift-point-picker" id="lift-gear-picker" hidden>
+          <label for="lift-gear-select">คู่เฟืองที่ตรวจ</label>
+          <select id="lift-gear-select"><option value="bottom">คู่ล่าง</option><option value="top">คู่บน</option></select>
+        </div>
+        <svg id="lift-annotation-view" viewBox="0 0 720 650" role="img" aria-labelledby="lift-diagram-title lift-diagram-desc">
+          <title id="lift-diagram-title">ตำแหน่งตัวแปรและสมการบนเสา scissor</title>
+          <desc id="lift-diagram-desc">เลือกหัวข้อเพื่อดูเส้นชี้จากสมการไปยังก้าน หมุด เฟือง และชุดกล้อง</desc>
+        </svg>
+        <div class="lift-equation-detail" id="lift-equation-detail" aria-label="สมการและการแทนค่าที่มุมปัจจุบัน"></div>
+        <p class="lift-annotation-note" id="lift-annotation-note"></p>
+        <p class="hint">ผลจากแบบจำลอง ยังไม่ใช่ผลวัด · θ ต่ำสุดคิดจากก้านกับ boss · ท่า STL ไม่ใช่ขีดสูงจริงที่ยืนยันแล้ว · ภาพนี้ไม่ขยายการเอียง ×5</p>
+      </article>
+
+      <article class="panel formula-panel lf-joint-panel">
+        <div class="panel-heading compact"><div><span class="section-no">05</span><h2>แรงที่ข้อต่อทุกจุด (ที่มุมปัจจุบัน)</h2></div><span class="pill calculated" id="lf-load-pill">สถิตยศาสตร์ 33 ตัวไม่รู้</span></div>
+        <div class="lf-joint-grid"><div id="lf-joints"></div><div id="lf-links"></div></div>
+        <p class="geometry-note">F รวม = ระนาบหน้า+หลัง · ต่อระนาบ = F/2 · เฉือนคิดที่แกนเกลียว M3 (4.47 mm²) · กดรู = F/(d·t) บนก้าน PETG · โมเมนต์ก้านคิดทั้งสองฝั่งหมุดกลาง · ตรวจทาน: τ สถิตยศาสตร์ = τ งานเสมือน</p>
+      </article>
+
+      <article class="panel formula-panel lf-joint-panel">
+        <div class="panel-heading compact"><div><span class="section-no">06</span><h2>รายละเอียดข้อต่อทุกจุด (ตลอดช่วงยก)</h2></div><span class="pill calculated">จลนศาสตร์ + สถิตยศาสตร์</span></div>
+        <div id="lf-jcat" class="lf-scroll"></div>
+        <p class="geometry-note">มุมสัมพัทธ์ = มุมของชิ้นบน − ชิ้นล่างที่หมุดนั้น · "หมุน/เที่ยว" = มุมที่ข้อต่อหมุนจากพับสุดถึงยืดสุด (ยก–พับ 1 รอบ = 2 เท่า) · ระยะเสียดสี = รัศมีสกรู × มุมหมุน (ใช้ประเมินการสึกของรู PETG) · F สูงสุด = แรงมากสุดตลอดช่วงยกที่โหลดปัจจุบัน และ θ ที่เกิด · SF รู = σ ยอมให้ / แรงกดรูที่ F สูงสุด</p>
+      </article>
+
+      <article class="panel formula-panel lf-gear-panel">
+        <div class="panel-heading compact"><div><span class="section-no">07</span><h2>เฟืองซิงก์ขบกัน</h2></div>
+          <div class="cad-modes"><button type="button" id="lf-gear-bot" aria-pressed="true">คู่ล่าง (ฐาน)</button><button type="button" id="lf-gear-top" aria-pressed="false">คู่บน (แท่น)</button></div>
+        </div>
+        <div class="lf-gear-grid">
+          <div>
+            <svg id="lf-gear-view" viewBox="0 0 520 380" role="img" aria-label="ภาพขยายเฟืองซิงก์คู่ที่ขบกันที่มุมปัจจุบัน"></svg>
+            <svg id="lf-gear-chart" viewBox="0 0 520 200" role="img" aria-label="กราฟแรงสัมผัสเฟืองตลอดช่วงยก"></svg>
+          </div>
+          <div>
+            <div id="lf-gear-spec"></div>
+            <div id="lf-gear-load"></div>
+          </div>
+        </div>
+        <p class="geometry-note">ภาพขยายจริงตามสเกล (ฟันวาดจากเฟส CAD: ฟันแรกของเฟืองล่างขวาอยู่ที่ φ + 90°) · เส้นประส้ม = วงพิตช์ · เส้นประจาง = วงฐาน · เส้นม่วง = แนวแรงกด α · ลูกศร = แรงสัมผัส F<sub>t</sub> ที่แต่ละเฟืองได้รับ · <b>โหลดอยู่กลางและไม่มีความเร่ง → F<sub>t</sub> = 0</b> (สมมาตร) · เฟืองรับแรงเมื่อมีแรงด้านข้างหรือชุดบนเยื้อง</p>
+      </article>
+
+      <div class="lower-grid">
+      <article class="panel chart-panel">
+          <div class="panel-heading compact"><div><span class="section-no">08</span><h2>แรงบิดและความสูงตลอดช่วง</h2></div><span class="pill calculated">คำนวณ</span></div>
+          <svg id="lf-chart" viewBox="0 0 640 380" role="img" aria-label="กราฟแรงบิดเซอร์โวและความสูงเทียบมุมก้าน"></svg>
+          <p class="geometry-note">เส้นฟ้า = แรงบิดที่ต้องใช้ · เส้นประแดง/ส้ม = stall 6 V / 4.8 V · เส้นเขียว = ความสูงรวม (แกนขวา) · เส้นขาว = มุมปัจจุบัน</p>
+        </article>
+        <article class="panel formula-panel">
+          <div class="panel-heading compact"><div><span class="section-no">09</span><h2>ข้อสรุป</h2></div><span class="pill model">ยังไม่มีค่าวัดจริง</span></div>
+          <ul id="lf-conclusions" class="conclusions"></ul>
+        </article>
+      </div>
+
+      <article class="panel formula-panel">
+        <div class="panel-heading compact"><div><span class="section-no">10</span><h2>การคำนวณทีละขั้น (ที่มุมปัจจุบัน)</h2></div></div>
+        <ol id="lf-steps" class="calc-steps"></ol>
+        <p class="assumption"><b>ที่มา:</b> <code>08_การคำนวณ/24_scissor_เฟืองซิงก์_arm_assembly.md</code> · <code>scripts_24/arm_scissor.py</code> (เว็บพอร์ตมาและเทสให้ตรงกัน) · มวลกลไกจากปริมาตร CAD 279 ชิ้น × ρ × infill · ต้องวัด S1–S5 ในไฟล์ 24 §24.8</p>
+      </article>
+    </section>
+  </main>
+
+  <main class="layout" id="tab-robot" role="tabpanel" aria-labelledby="tab-btn-robot" hidden>
+    <aside class="panel controls-panel">
+      <div class="panel-heading">
+        <div><span class="section-no">01</span><h2>มวล</h2></div>
+        <button class="text-button" id="rb-reset" type="button">คืนค่าเริ่มต้น</button>
+      </div>
+      <p class="hint">งบมวล v2 (ไฟล์ 25 §25.8): ชิ้นพิมพ์ใช้มวลจาก slicer รายชิ้น (ตำแหน่ง = centroid CAD Assam3) · ฮาร์ดแวร์จากสเปก/ร้านค้า · แขน PETG จากแถบ "เสายก" · <b>ยังไม่ได้ชั่ง</b> — ชั่งทั้งคันแล้วแก้รายการที่ไม่แน่นอนที่สุด (ล้อ แบต ฝาบน)</p>
+      <div class="pw-table" id="rb-extra"></div>
+      <div class="divider"></div>
+      <div class="panel-heading compact"><div><span class="section-no">02</span><h2>ฐานรองรับ</h2></div></div>
+      <div class="field-grid">
+        <label class="span-2">ล้อหมุนอิสระ (caster) <span class="source-tag calc">ยังไม่ยืนยัน (C59)</span>
+          <select id="rb-cmode" class="select-field"><option value="two">2 ตัว สมมาตร [สมมติ]</option><option value="one">1 ตัว ตาม Asembly2</option></select>
+        </label>
+        <label>caster x <span class="source-tag">Asembly2</span>
+          <div class="input-unit"><input id="rb-cx" type="number" min="-60" step="0.5" value="167.5"><span>mm</span></div>
+        </label>
+        <label>caster y <span class="source-tag">Asembly2</span>
+          <div class="input-unit"><input id="rb-cy" type="number" min="-130" step="0.5" value="102.5"><span>mm</span></div>
+        </label>
+        <label>แรงเสียดทานยาง μ <span class="source-tag calc">ประมาณการ</span>
+          <div class="input-unit"><input id="rb-mu" type="number" min="0.05" step="0.05" value="0.7"><span>–</span></div>
+        </label>
+        <label>SF ของ guard <span class="source-tag calc">ประมาณการ</span>
+          <div class="input-unit"><input id="rb-sf" type="number" min="1" step="0.1" value="2.5"><span>–</span></div>
+        </label>
+      </div>
+      <p class="hint">Assam3 มีแค่ล้อขับ 2 ล้อ (ระยะกึ่งกลาง 243.6 mm [CAD] · ผู้ใช้วัด 260) · ไม่มี caster ในไฟล์ → ใส่ตำแหน่งจริงที่นี่</p>
+      <p class="validation" id="rb-validation" role="status"></p>
+    </aside>
+
+    <section class="workspace">
+      <article class="panel lf-sim-panel">
+        <div class="panel-heading">
+          <div><span class="section-no">03</span><h2>จำลองหุ่นทั้งคัน</h2></div>
+          <div class="cad-modes"><button type="button" id="rb-play" aria-pressed="false">▶ ยก–พับ</button><span id="rb-status" class="rb-status">—</span></div>
+        </div>
+        <svg id="rb-view" viewBox="0 0 1100 560" role="img" aria-label="หุ่นมองด้านข้าง ด้านหน้า และด้านบน พร้อม CoG และฐานรองรับ"></svg>
+        <div class="rb-ctrl">
+          <label class="slider-field">องศาเซอร์โวเสา (หน้าขับ) <output id="rb-deg-out">—</output><input id="rb-deg" type="range" min="0" max="121.8" step="0.5" value="121.8"></label>
+          <label class="slider-field">พื้นเอียง <output id="rb-slope-out">0°</output><input id="rb-slope" type="range" min="0" max="45" step="0.5" value="0"></label>
+          <label class="slider-field">ความเร่ง/เบรก <output id="rb-acc-out">0 m/s²</output><input id="rb-acc" type="range" min="0" max="8" step="0.1" value="0"></label>
+          <label>ทิศ (ที่ CoG ถูกเหวี่ยงไป) <select id="rb-dir" class="select-field"><option value="1,0">+x (ฝั่งจอ/caster)</option><option value="-1,0">−x (ฝั่งถังขยะ/เพลาล้อ)</option><option value="0,1">+y (ซ้ายมือ)</option><option value="0,-1">−y (ขวามือ)</option></select></label>
+        </div>
+        <p class="geometry-note">⊕ ส้ม = CoG ทั้งคัน · เส้นประฟ้า = รูปหลายเหลี่ยมฐานรองรับ (ล้อขับ + caster) · ลูกศรแดง = CoG ที่ถูกเลื่อนเทียบเท่าจากพื้นเอียง + ความเร่ง <code>δ = h(tan θ + a/g)</code> · พลิกเมื่อออกนอกฐาน · ความเร่งในทิศ +x เกิดตอน<b>เบรกขณะวิ่งไป +x</b> หรือชนของ</p>
+      </article>
+
+      <section class="result-grid" id="rb-metrics" aria-label="ผลการคำนวณ"></section>
+
+      <div class="lower-grid">
+        <article class="panel chart-panel">
+          <div class="panel-heading compact"><div><span class="section-no">04</span><h2>ความสูง CoG และความเร่งก่อนพลิก ตามมุมเสา</h2></div><span class="pill calculated">คำนวณ</span></div>
+          <svg id="rb-chart" viewBox="0 0 640 360" role="img" aria-label="กราฟ h และ a พลิกเทียบองศาเซอร์โว"></svg>
+          <p class="geometry-note">ฟ้า = a พลิกต่ำสุด · ส้ม = guard (÷SF) · เทา = a ยึดเกาะ μ · เขียว = h (แกนขวา)</p>
+          <div class="panel-heading compact" style="margin-top:14px"><div><h2>แรงกดที่จุดรองรับ</h2></div></div>
+          <div id="rb-loads" class="breakdown"></div>
+        </article>
+        <article class="panel formula-panel">
+          <div class="panel-heading compact"><div><span class="section-no">05</span><h2>ขอบพลิกแต่ละด้าน</h2></div></div>
+          <div id="rb-edges"></div>
+          <div class="panel-heading compact" style="margin-top:14px"><div><h2>ตารางมวลและโมเมนต์</h2></div></div>
+          <div id="rb-table" class="pw-matrix-wrap"></div>
+        </article>
+      </div>
+
+      <article class="panel formula-panel">
+        <div class="panel-heading compact"><div><span class="section-no">06</span><h2>การคำนวณทีละขั้น</h2></div></div>
+        <ol id="rb-steps" class="calc-steps"></ol>
+      </article>
+      <article class="panel formula-panel">
+        <div class="panel-heading compact"><div><h2>ตรวจมิติ Assam3 เทียบรุ่นเดิม</h2></div></div>
+        <div id="air-cad-comparison" class="table-wrap"></div>
+        <p class="assumption">ถัง 80 × 45 mm เป็นสี่เหลี่ยมหน้าตัดอ้างอิง: กว้างที่ x = −30 mm และสูงจากพื้นถังถึงระนาบหลังคาช่องตรง ไม่ใช่พื้นที่จริงคงที่ทั้งถัง · ช่องใต้พื้น 40 × 196 mm, ความยาวเชิงแบบจำลอง 165 mm, แปรง Ø41 mm และมุมลาด 20° ยังใช้ประมาณการเดิม · กราฟ blower ใช้เส้น U จาก AVC โดยอ่านจุดจากภาพ ส่วน K และผลบนหุ่นยังไม่มีค่าวัดยืนยัน</p>
+      </article>
+      <article class="panel conclusion-panel">
+        <div class="panel-heading compact"><div><span class="section-no">07</span><h2>ข้อสรุป</h2></div><span class="pill model">ยังไม่มีค่าวัดจริง</span></div>
+        <ul id="rb-conclusions" class="conclusions"></ul>
+        <p class="assumption"><b>ที่มา:</b> <code>08_การคำนวณ/25_CoG_ทั้งคัน_และการพลิก.md</code> · <code>scripts_25/robot_cog.py</code> (เว็บพอร์ตมาและเทสให้ตรงกัน) · CAD <code>Assam3.stl</code> + แขนในช่อง (ไฟล์ 24 §24.15) · วัด R1–R4 ในไฟล์ 25 เพื่อปิดค่า</p>
+      </article>
+    </section>
+  </main>
+
+  <main class="layout" id="tab-flow" role="tabpanel" aria-labelledby="tab-btn-flow" hidden>
+    <aside class="panel controls-panel">
+      <div class="panel-heading">
+        <div><span class="section-no">01</span><h2>เลือกผัง</h2></div>
+      </div>
+      <div class="fl-picker" id="fl-picker" role="group" aria-label="เลือกผังลำดับการทำงาน"></div>
+      <p class="hint">ผัง 1 = ทั้งเส้นทางข้อมูลจนถึงบิล · ผัง 2 = เฉพาะตัวหุ่นในสนาม แยกเป็น ขับมือ (ใช้จริงตอนนี้) · ภารกิจ script (ขั้น D) · เส้นทางหยุด</p>
+      <div class="divider"></div>
+      <div class="panel-heading compact"><div><span class="section-no">02</span><h2>สถานะแต่ละขั้น</h2></div></div>
+      <div class="fl-legend" id="fl-legend"></div>
+      <p class="hint">ติ๊กออกเพื่อทำให้ขั้นสถานะนั้นจาง · สถานะอ้างจากโค้ดและบันทึก C ล่าสุด ตรวจเมื่อ <b id="fl-checked">—</b> — ไม่ใช่ผลทดสอบใหม่</p>
+    </aside>
+
+    <section class="workspace">
+      <article class="panel fl-panel">
+        <div class="panel-heading">
+          <div><span class="section-no">03</span><h2>ผังลำดับการทำงาน</h2></div>
+          <div class="fl-toolbar">
+            <button type="button" id="fl-play" aria-pressed="false">▶ ไล่ทีละขั้น</button>
+            <label>ความเร็ว <select id="fl-speed" class="select-field"><option value="2600">ช้า</option><option value="1600" selected>ปกติ</option><option value="900">เร็ว</option></select></label>
+          </div>
+        </div>
+        <div class="fl-head"><h3 id="fl-title">—</h3><p id="fl-desc"></p></div>
+        <div class="fl-scroll" id="fl-scroll"><div class="fl-canvas" id="fl-canvas"></div></div>
+        <div class="fl-detail" id="fl-detail" aria-live="polite"></div>
+      </article>
+
+      <section class="result-grid" id="fl-metrics" aria-label="สรุปสถานะของผังนี้"></section>
+
+      <article class="panel formula-panel">
+        <div class="panel-heading compact"><div><span class="section-no">04</span><h2>ตัวเลขเวลาในผัง</h2></div></div>
+        <dl class="formula-list" id="fl-timings"></dl>
+        <p class="assumption"><b>หมายเหตุ:</b> ค่าทั้งหมดอ่านจากโค้ด/บันทึกปัจจุบัน ไม่ได้คำนวณใหม่ · ป้ายในวงเล็บบอกระดับความมั่นใจตามที่ไฟล์ต้นทางเขียนไว้ · ถ้าแก้ค่าในโค้ดต้องแก้ <code>js/flow-data.mjs</code> ตาม</p>
+      </article>
+      <article class="panel formula-panel">
+        <div class="panel-heading compact"><div><span class="section-no">05</span><h2>เอกสารที่เขียนไม่ตรงกับของจริงตอนนี้</h2></div></div>
+        <div id="fl-stale" class="pw-matrix-wrap"></div>
+        <p class="assumption">ผังนี้ยึดโค้ดใน <code>src/robot/</code> · <code>11_pi5_vision/src/</code> · <code>aria/</code> และบันทึก C ล่าสุดในไฟล์ 10 เป็นหลัก — ยังไม่ได้แก้เอกสารเดิม</p>
+      </article>
+      <article class="panel conclusion-panel">
+        <div class="panel-heading compact"><div><span class="section-no">06</span><h2>เรื่องที่ต้องตัดสิน (ผังไม่ได้ตัดสินแทน)</h2></div><span class="pill model">รอผู้ใช้</span></div>
+        <ul id="fl-open" class="fl-open"></ul>
+      </article>
+    </section>
+  </main>
+
+  <script type="module" src="./js/app.mjs?v=20261004c"></script>
+  <script type="module" src="./js/airflow-app.mjs?v=20261008a"></script>
+  <script type="module" src="./js/power-app.mjs?v=20261005avc"></script>
+<script type="module" src="./js/lift-annotations.mjs?v=20261009audit"></script>
+  <script type="module" src="./js/lift-app.mjs?v=20261009annotations"></script>
+  <script type="module" src="./js/robot-app.mjs?v=20261005avc"></script>
+  <script type="module" src="./js/flow-app.mjs?v=20261008a"></script>
+  <script type="module" src="./js/notebook-ui.mjs?v=20261009annotations"></script>
 </body>
 </html>
