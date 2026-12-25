@@ -5,11 +5,12 @@ const root=document.documentElement;
 let host=null;try{host=window.frameElement&&window.frameElement.aria||null}catch(_){}
 const svg=p=>`<svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
 const SUN=svg('<circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.4 1.4m11.2 11.2L19 19M5 19l1.4-1.4M17.6 6.4 19 5"/>'),MOON=svg('<path d="M20 14.500A8.200 8.200 0 0 1 9.500 4 8.200 8.200 0 1 0 20 14.500Z"/>');
-let night=false;try{night=localStorage.getItem('aria.drive.theme')==='night'}catch(_){}
+let night=root.dataset.theme!=='day';   // drive-intro.js ตั้งไว้ก่อนวาดหน้า
 if(host)night=host.night();
 const right=document.querySelector('.hud-r'),b=document.createElement('button');
 b.type='button';b.id='theme-btn';b.className='icon';
-function paint(){root.dataset.theme=night?'night':'day';b.innerHTML=night?SUN:MOON;b.title=night?'ใช้แสงกลางวัน':'ใช้แสงกลางคืน';b.setAttribute('aria-label',b.title)}
+const tint=document.querySelector('meta[name=theme-color]');
+function paint(){root.dataset.theme=night?'night':'day';if(tint)tint.content=night?'#1b1236':'#ebe4fb';b.innerHTML=night?SUN:MOON;b.title=night?'ใช้แสงกลางวัน':'ใช้แสงกลางคืน';b.setAttribute('aria-label',b.title)}
 b.onclick=()=>{night=host?host.theme():!night;try{localStorage.setItem('aria.drive.theme',night?'night':'day')}catch(_){}paint()};
 right.prepend(b);paint();
 
@@ -19,7 +20,7 @@ const $=id=>document.getElementById(id),make=(tag,id,html='')=>{const e=document
 let first=true;try{first=!localStorage.getItem('aria.drive.wheel');localStorage.setItem('aria.drive.wheel','1')}catch(_){}
 if(first)document.addEventListener('DOMContentLoaded',()=>document.querySelector('[data-choice="driveUi:joy"]').click());
 const cockpit=$('cockpit'),tools=document.querySelector('.task-panel'),safe=make('div','safe');safe.className='safe';
-safe.append($('estop'));cockpit.append(safe);
+safe.append($('estop'));document.body.append(safe);   // นอก .cockpit เพื่อให้หยุดฉุกเฉินอยู่เหนือการ์ดเก็บรูปและแผ่นตั้งค่าเสมอ
 /* ── เสาและกล้อง: ภาพหุ่นด้านข้าง · จับตัวกล้องเลื่อนขึ้นลง = เสา · จับปลายลำแสงหมุน = มุมกล้อง
    สั่งผ่านแถบเลื่อนเดิม (#lift-sl #tilt-sl) ขีดจำกัดและการหน่วงคำสั่งจึงเป็นของ drive.js เหมือนเดิม
    ตัวทึบ = เป้าที่สั่ง · ตัวจาง = มุมที่หุ่นรายงานกลับมา · ความสูงในภาพเป็นสัดส่วนของมุมเสา ไม่ใช่มิลลิเมตร */
@@ -114,9 +115,15 @@ addEventListener('mrc:ev',({detail:e})=>{
  if(!joy.classList.contains('active'))turn(-(e.w||0)/3200);
  clearTimeout(stale);stale=setTimeout(noSpeed,700);
 });
-if(host){
+// ปุ่ม P: ปล่อยการขับ ปิดดูดกับแปรงที่เปิดค้าง แล้วกลับหน้าเว็บ · เปิด /drive ตรงๆ ไม่มีหน้าให้กลับ จึงไม่มีปุ่ม
+const park=host?()=>host.park():history.state?.ariaWeb?()=>{
+ window.dispatchEvent(new Event('blur'));
+ for(const id of ['suction','brush'])if($(id).classList.contains('on'))$(id).click();
+ root.classList.add('arrived','arriving');setTimeout(()=>history.back(),320);
+}:null;
+if(park){
  const p=document.createElement('button');p.type='button';p.id='park-btn';p.innerHTML='<b>P</b>';p.title='จอด กลับหน้าหลัก';p.setAttribute('aria-label','เข้าเกียร์ P กลับหน้าหลัก');
- p.onclick=()=>host.park();safe.prepend(p);
- addEventListener('mrc:ev',e=>host.event(e.detail));
+ p.onclick=park;safe.prepend(p);
+ if(host)addEventListener('mrc:ev',e=>host.event(e.detail));
 }
 })();

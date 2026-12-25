@@ -1,5 +1,5 @@
 """ประกอบหน้าขับลงใน ../index.html (หน้าหลักอยู่ใน iframe srcdoc จึงต้อง escape) · รันซ้ำได้: python3 src/build.py
-หน้าขับ = HTML/CSS/JS เดิมจาก 11_pi5_vision/src/static ไม่แก้ต้นฉบับ แค่เปลี่ยนสกินและใส่ Pi จำลอง"""
+หน้าขับ = HTML/CSS/JS เดิมจาก 11_pi5_vision/src/static ชุดเดียวกับที่ใช้บนหุ่น แค่ใส่ Pi จำลอง"""
 import base64, html, re
 from pathlib import Path
 
@@ -14,13 +14,13 @@ live = lambda n: (static / n).read_text(encoding="utf-8")
 
 def drive_page():
     mark = "data:image/png;base64," + base64.b64encode((static / "aria-mark-light.png").read_bytes()).decode()
-    css = "\n".join([live("drive.css"), live("drive-vr.css"), live("review.css"), own("drive-lux.css")])
+    css = "\n".join([live("drive.css"), live("drive-vr.css"), live("review.css"), live("drive-lux.css")])
     d = live("drive.html")
     d = re.sub(r'<link rel="[^>]*>\n?', "", d)
-    d = re.sub(r'<!-- ฉากต่อจาก.*?-->\n|<div class="curtain".*?</div>\n|<script src="/static/(aria-loader|drive-intro)\.js[^\n]*\n', "", d)
+    d = re.sub(r'<!-- ฉากต่อจาก.*?-->\n|<div class="curtain".*?</div>\n|<script src="/static/(aria-loader|drive-intro|drive-lux)\.js[^\n]*\n', "", d)
     d = d.replace("/static/aria-logo-reference.png", "data:,").replace('<a href="/">', "<a>")
     d = d.replace("</head>", "<style>/*FONTS*/\n" + css.replace("/static/aria-mark-light.png", mark) + "</style>\n</head>")
-    sim = "".join(f"<script>{own(n)}</script>\n" for n in ("arena.js", "sim-pi.js", "drive-lux.js"))
+    sim = "".join(f"<script>{own(n)}</script>\n" for n in ("arena.js", "sim-pi.js")) + f"<script>{live('drive-lux.js')}</script>\n"
     first = True
     for name in ("drive-state.js", "drive.js", "review.js"):
         tag = re.search(rf'<script src="/static/{re.escape(name)}[^>]*></script>', d).group(0)

@@ -165,7 +165,7 @@ button{touch-action:manipulation}
 .tools-label{display:none!important}
 
 /* ── กลางล่าง: เกียร์ P และหยุดฉุกเฉิน อยู่ที่เดิมเสมอ ── */
-.safe{position:absolute;z-index:30;left:var(--safe-x);bottom:calc(var(--gap) + env(safe-area-inset-bottom));translate:-50% 0;display:flex;gap:12px}
+.safe{position:fixed;z-index:71;left:var(--safe-x);bottom:calc(var(--gap) + env(safe-area-inset-bottom));translate:-50% 0;display:flex;gap:12px}
 #park-btn{flex:none;display:grid;place-items:center;width:64px;height:64px;padding:0;border:0;border-radius:50%;background:var(--card);box-shadow:var(--lift);cursor:pointer;font:inherit}
 #park-btn b{display:grid;place-items:center;width:50px;height:50px;border-radius:50%;background:var(--ink);color:var(--solid);font-size:22px;font-weight:500}
 .estop,[data-big="1"] .estop{position:static;width:auto;height:64px;min-height:64px;display:flex;flex-direction:row;align-items:center;justify-content:center;gap:13px;margin:0;padding:0 30px 0 24px;border:0;border-radius:40px;background:var(--stop);box-shadow:0 8px 26px #a5133357;color:#fff;white-space:nowrap}
@@ -226,20 +226,39 @@ button{touch-action:manipulation}
 .review-err{color:var(--bad);font-size:14px}
 
 /* ── จอหยุดฉุกเฉิน ── */
-.emergency-screen{background:radial-gradient(ellipse at 50% 30%,#d92c4b,#a5122e 75%);backdrop-filter:none;color:#fff}
-.emergency-screen::before,.emergency-screen::after,.emergency-topline,.emergency-bottomline,.emergency-eyebrow{display:none}
-.emergency-symbol{background:#fff3}.emergency-symbol span{background:#fff;color:var(--stop)}
-.emergency-card h2{font-weight:500;letter-spacing:0}.emergency-card>p{color:#fff;font-size:16px;line-height:1.7}
-.emergency-status{border:0;border-radius:18px;background:#5d071773;color:#fff;font-size:14px}.emergency-status[data-sent="0"]{color:#ffe0ad}
-.emergency-retry,.emergency-ack{border:0;border-radius:26px;min-height:52px;font-size:16px;font-weight:500}.emergency-retry{background:#fff3;color:#fff}.emergency-ack{background:#fff;color:#8c0f27;box-shadow:none}
-.emergency-footnote{color:#fff;font-size:13px}
+/* กรอบแดงเต็มขอบจอ ภาพกล้องยังเห็นตรงกลาง ให้ดูว่าหุ่นหยุดจริง · แผงควบคุมอื่นหายไปเพราะพักคำสั่งอยู่ · id นำหน้าเพื่อทับกฎจอเล็กใน drive-vr.css */
+#emergency-screen{justify-content:flex-end;gap:0;padding:20px 20px calc(30px + env(safe-area-inset-bottom));color:var(--ink);-webkit-backdrop-filter:none;backdrop-filter:none;
+ background:radial-gradient(ellipse 62% 60% at 50% 40%,#c81e3c00 45%,#c81e3cb8 100%);box-shadow:inset 0 0 0 10px var(--stop)}
+#emergency-screen::before,#emergency-screen::after{display:none}
+#emergency-screen .emergency-card{display:grid;grid-template-columns:auto 1fr 1fr;align-items:center;gap:0 14px;width:min(560px,100%);flex:none;padding:22px 24px 18px;border-radius:28px;text-align:left;
+ background:rgb(var(--scrim)/.86);-webkit-backdrop-filter:blur(14px) saturate(1.4);backdrop-filter:blur(14px) saturate(1.4);box-shadow:var(--rim),0 24px 70px #3a061299}
+#emergency-screen .emergency-symbol{grid-area:1/1;width:54px;height:54px;margin:0;background:var(--stop)}
+.emergency-symbol::before{content:"";width:18px;height:18px;border-radius:3px;background:#fff}
+#emergency-screen h2{grid-area:1/2/2/4;margin:0;font-size:32px;font-weight:500;letter-spacing:0;line-height:1.2}
+#emergency-screen .emergency-card>p{grid-column:1/-1;margin:14px 0 0;font-size:16px;line-height:1.6;color:var(--ink)}
+#emergency-screen .emergency-status{grid-column:1/-1;display:flex;gap:11px;width:auto;margin:14px 0 16px;padding:0;border:0;background:none;color:var(--warn);font-size:15px;font-weight:500;line-height:1.5}
+.emergency-status::before{content:"";flex:none;width:9px;height:9px;margin-top:.45em;border-radius:50%;background:currentColor}
+#emergency-screen .emergency-status[data-sent="0"]{color:var(--bad)}
+.emergency-actions{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#emergency-screen :is(.emergency-retry,.emergency-ack){grid-column:auto;width:100%;min-height:54px;margin:0;padding:8px 14px;border:0;border-radius:27px;box-shadow:none;font-size:16px;font-weight:500}
+#emergency-screen .emergency-retry{background:var(--stop);color:#fff}#emergency-screen .emergency-ack{background:var(--ink);color:var(--solid)}
+#emergency-screen .emergency-footnote{grid-column:1/-1;margin:12px 0 0;color:var(--mut);font-size:13px;line-height:1.5;text-align:center}
+#emergency-screen :focus-visible{outline:3px solid var(--acc);outline-offset:3px}
+body:has(#emergency-screen:not([hidden])) :is(.hud,.drive-panel,.task-panel,.vision-heading,#speed,.safe,.review,.shot-thumb,.toast){opacity:0!important;pointer-events:none!important}
+#emergency-screen:not([hidden]){animation:stop-ring .28s ease-out}#emergency-screen:not([hidden]) .emergency-card{animation:stop-card .32s cubic-bezier(.16,.8,.2,1)}
+@keyframes stop-ring{from{box-shadow:inset 0 0 0 44px var(--stop)}}@keyframes stop-card{from{transform:translateY(24px)}}
+@media (max-width:600px) and (orientation:portrait){#emergency-screen{padding:18px 18px calc(18px + env(safe-area-inset-bottom));background:linear-gradient(#c81e3cb0,#c81e3c00 16%,#c81e3c00 44%,#c81e3cb8)}#emergency-screen .emergency-card{padding:20px 18px 16px}.emergency-actions{grid-template-columns:1fr}#emergency-screen h2{font-size:28px}}
+@media (max-height:560px){#emergency-screen{padding:16px 20px}#emergency-screen .emergency-card{padding:14px 20px 12px}#emergency-screen .emergency-symbol{width:44px;height:44px}#emergency-screen h2{font-size:25px}#emergency-screen .emergency-card>p{margin-top:8px;font-size:15px}#emergency-screen .emergency-status{margin:8px 0 10px;font-size:14px}#emergency-screen :is(.emergency-retry,.emergency-ack){min-height:48px}#emergency-screen .emergency-footnote{margin-top:8px}}
+/* จอเตี้ยแนวนอน: การ์ดชิดขวา เหลือภาพกล้องฝั่งซ้าย */
+@media (max-height:560px) and (min-width:700px){#emergency-screen{align-items:flex-end;justify-content:center}#emergency-screen .emergency-card{width:min(430px,56vw)}}
+@media (prefers-reduced-motion:reduce){#emergency-screen,#emergency-screen .emergency-card{animation:none!important}}
 
 /* ── liquid glass: ใส เห็นภาพกล้องผ่านทุกแผง · ขอบรับแสงและหักภาพ (--lens จาก drive-lux.js) ── */
 :root{--tint:.2;--rim:inset 0 0 0 1px #ffffff8c,inset 0 1.500px 1px #fff,inset 0 -1px 1px #ffffffb3,inset 0 0 18px #ffffff59;--halo:0 0 3px rgb(var(--scrim)),0 0 10px rgb(var(--scrim)/.9)}
 :root[data-theme=night]{--tint:.46;--rim:inset 0 0 0 1px #ffffff38,inset 0 1.500px 1px #ffffffa6,inset 0 -1px 1px #ffffff4d,inset 0 0 18px #cdb3ff29}
 .axes,.air-overview,.review-card,.sheet,.toast,#zoom-seg,.pad-foot,.dial-presets,.pad-grid,.dock-btn.tog:not(.on),#park-btn{background:rgb(var(--scrim)/var(--tint))!important;box-shadow:var(--rim),0 10px 30px #2a155426!important;-webkit-backdrop-filter:blur(3px) saturate(1.5);backdrop-filter:var(--lens,blur(0)) blur(2.500px) saturate(1.5);text-shadow:var(--halo);--mut:color-mix(in srgb,var(--ink) 82%,transparent);--sunk:rgb(var(--scrim)/.42)}
 [data-driveui=joy] .dial{backdrop-filter:none}
-.review{background:none;-webkit-backdrop-filter:none;backdrop-filter:none}
+.review{background:none;-webkit-backdrop-filter:none;backdrop-filter:none;padding-bottom:calc(var(--gap) + 80px + env(safe-area-inset-bottom))}.review-card{max-height:calc(100dvh - var(--gap) - 96px - env(safe-area-inset-bottom))}   /* เว้นแถวหยุดฉุกเฉินไว้เสมอ */
 :root .review-card,:root .sheet{--tint:.4;-webkit-backdrop-filter:blur(8px) saturate(1.4);backdrop-filter:var(--lens,blur(0)) blur(8px) saturate(1.4)}.sheet-head,.sheet .pane,.sheet .tabs{background:none}.sheet .tabs{background:var(--sunk)}
 :is(.review-btn.keep,.sheet .btn.primary,.tabs button.on,.dial-presets .on,.pad-foot .on,#zoom-seg [aria-pressed=true],.reg-pull,.btn.danger){text-shadow:none}
 .toast.good,.toast.warn,.toast.bad{--tint:.5;color:var(--ink)}.toast.good{color:var(--good)}.toast.warn{color:var(--warn)}.toast.bad{color:var(--bad)}.toast{font-weight:500}

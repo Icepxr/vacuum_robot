@@ -12,9 +12,16 @@
 <link rel="stylesheet" href="/static/drive.css?v=c44">
 <link rel="stylesheet" href="/static/drive-vr.css?v=reg1">
 <link rel="stylesheet" href="/static/review.css?v=reg1">
-<link rel="stylesheet" href="/static/drive-glass.css?v=3">
+<link rel="stylesheet" href="/static/drive-fonts.css?v=1">
+<link rel="stylesheet" href="/static/drive-lux.css?v=1">
+<link rel="stylesheet" href="/static/aria-loader.css?v=2">
+<link rel="stylesheet" href="/static/drive-intro.css?v=3">
 </head>
 <body>
+<!-- ฉากต่อจากปุ่ม "เริ่มการทำงาน" ในเว็บ ARIA · โผล่เฉพาะ /drive#start (drive-intro.js) -->
+<div class="curtain" id="curtain"></div>
+<script src="/static/aria-loader.js?v=2"></script>
+<script src="/static/drive-intro.js?v=4"></script>
 <main class="cockpit" id="cockpit">
   <header class="hud">
     <div class="brand" aria-label="ARIA Robot Control"><span class="brand-mark"><img src="/static/aria-logo-reference.png" alt="โลโก้ ARIA"></span><span class="brand-copy"><strong>ARIA</strong><small>ROBOT CONTROL <span>MRC-001</span></small></span></div>
@@ -310,19 +317,19 @@
 </section>
 
 <section id="emergency-screen" class="emergency-screen" hidden role="alertdialog" aria-modal="true" aria-labelledby="emergency-title" aria-describedby="emergency-note emergency-status">
-  <div class="emergency-topline"><span>ARIA / SAFETY SYSTEM</span><span>CONTROL PAUSED</span></div>
   <div class="emergency-card">
-    <div class="emergency-symbol" aria-hidden="true"><span>■</span></div>
-    <span class="emergency-eyebrow">DANGER · EMERGENCY STOP</span>
+    <div class="emergency-symbol" aria-hidden="true"></div>
     <h2 id="emergency-title">หยุดฉุกเฉิน</h2>
-    <p id="emergency-note">พักคำสั่งควบคุมจากหน้าจอนี้แล้ว · เสาจะพับลงช้าๆ เอง<br>ตรวจให้แน่ใจว่าหุ่นหยุดจริงและพื้นที่ปลอดภัย</p>
+    <p id="emergency-note">พักคำสั่งจากหน้าจอนี้แล้ว เสาจะพับลงช้าๆ เอง ตรวจให้แน่ใจว่าหุ่นหยุดจริงและพื้นที่ปลอดภัย</p>
     <div id="emergency-status" class="emergency-status" role="status" aria-live="polite">กำลังส่งคำสั่งหยุด…</div>
+    <div class="emergency-actions">
     <button id="emergency-retry" class="emergency-retry" type="button">ส่งคำสั่งหยุดอีกครั้ง</button>
-    <button id="emergency-ack" class="emergency-ack" type="button">ตรวจแล้ว · กลับหน้าควบคุม</button>
-    <small class="emergency-footnote">ไม่สั่งให้หุ่นเคลื่อนที่ · ปล่อยปุ่มและจอยก่อนเริ่มขับใหม่</small>
+    <button id="emergency-ack" class="emergency-ack" type="button">ตรวจแล้ว กลับหน้าขับ</button>
+    </div>
+    <small class="emergency-footnote">กลับแล้วหุ่นยังไม่เคลื่อนที่ ปล่อยปุ่มและพวงมาลัยก่อนเริ่มขับใหม่</small>
   </div>
-  <div class="emergency-bottomline">หยุดตรวจสอบก่อนใช้งานต่อ · NO AUTOMATIC RESUME</div>
 </section>
+<script src="/static/drive-lux.js?v=1"></script>
 <script src="/static/drive-state.js?v=fold1"></script>
 <script src="/static/drive.js?v=fold1"></script>
 <script src="/static/review.js?v=tr2"></script>

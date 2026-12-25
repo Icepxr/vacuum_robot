@@ -14,4 +14,9 @@
 @keyframes al-draw { from { stroke-dashoffset: 2600; } } @keyframes al-in { from { opacity: 0; } }
 @keyframes al-ring { 0% { opacity: .9; transform: scale(1); } 100% { opacity: 0; transform: scale(1.32); } }
 @keyframes al-hit { 25% { filter: brightness(1.5); } }
+/* แสงกลางวัน: กล่องที่ครอบมีคลาส .day · สีสถานะเข้มขึ้นให้อ่านออกบนพื้นสว่าง (!important ทับสีที่ตัวโหลดใส่ในแท็ก) */
+.day .al { --tone: #7566a8 !important; } .day .al[data-tone=link] { --tone: #7a35e0 !important; } .day .al[data-tone=ok] { --tone: #0b8f5c !important; } .day .al[data-tone=warn] { --tone: #d47a00 !important; } .day .al[data-tone=bad] { --tone: #d3294c !important; }
+.day #al-bg stop:nth-child(1) { stop-color: #fff; } .day #al-bg stop:nth-child(2) { stop-color: #f1eafe; } .day #al-bg stop:nth-child(3) { stop-color: #cbb9f2; }
+.day .al-ghost { fill: #6c3bbe; fill-opacity: .13; } .day .al-hi { stop-color: color-mix(in srgb, var(--tone) 78%, #fff); } .day .al-line { stroke: var(--tone); }
+.day .al p { color: color-mix(in srgb, var(--tone) 45%, #1b1230); }
 @media (prefers-reduced-motion: reduce) { .al *, .al { animation: none !important; transition: none !important; } }

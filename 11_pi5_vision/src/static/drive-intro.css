@@ -1,0 +1,7 @@
+/* ฉากเปิดหน้าขับ เมื่อมาจากปุ่ม "เริ่มการทำงาน" ในเว็บ ARIA (/drive#start) · เปิด /drive ตรงๆ = ไม่มีฉาก เหมือนเดิมทุกอย่าง
+   ตัวโลโก้อยู่ใน aria-loader.css/js ไฟล์เดียวกับฝั่งเว็บ */
+.curtain { display: none; }
+.from-web .curtain { display: block; position: fixed; inset: 0; z-index: 90; overflow: hidden; }
+.curtain.open { pointer-events: none; }
+.curtain .al p { font-family: Kanit, "Noto Sans Thai", system-ui, sans-serif; }
+/* แผงเลื่อนเข้าหลังโลโก้เปิด: .arriving / .arrived ใน drive-lux.css */
