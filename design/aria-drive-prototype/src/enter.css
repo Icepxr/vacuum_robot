@@ -1,0 +1,104 @@
+/* ประตูเข้าหน้าขับ: โลโก้ ARIA บอกสถานะการต่อหุ่นด้วยสี */
+#gate,#drive{position:fixed;inset:0;width:100%;height:100%;border:0}
+#drive{z-index:80;background:#ebe4fb}#gate{z-index:81;font-family:Kanit,sans-serif}#gate.open{pointer-events:none}
+#gate .al p{font:400 19px/1.5 Kanit,sans-serif}
+#gate .al-line{stroke-width:2.200}
+.gate-ui{position:absolute;left:16px;right:16px;bottom:calc(26px + env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:center;gap:26px;transition:opacity .2s}
+#gate.open .gate-ui{opacity:0}
+.gate-ask{display:flex;gap:10px}.gate-ask[hidden]{display:none}
+.gate-ui button{min-height:48px;padding:0 26px;border:0;border-radius:24px;background:#6c3bbe1f;color:#211936;font:400 16px Kanit,sans-serif;cursor:pointer}
+.gate-ui .main{background:#6c3bbe;color:#fff;font-weight:500}
+.gate-sim{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:4px;color:#5c5175;font-size:14px}.gate-sim span{margin-right:8px}
+.gate-sim button{min-height:44px;padding:0 15px;background:none;color:inherit;font-size:14px}.gate-sim button[aria-pressed=true]{background:#6c3bbe1f;color:#211936}
+.gate-ui button:focus-visible{outline:2px solid #6c3bbe;outline-offset:3px}
+#gate:not(.night){--gink:#211936}
+#gate:not(.night) #al-bg stop:nth-child(1){stop-color:#fff}#gate:not(.night) #al-bg stop:nth-child(2){stop-color:#f1eafe}#gate:not(.night) #al-bg stop:nth-child(3){stop-color:#cbb9f2}
+#gate:not(.night) .al-ghost{fill:#6c3bbe;fill-opacity:.13}#gate:not(.night) .al-hi{stop-color:color-mix(in srgb,var(--tone) 78%,#fff)}#gate:not(.night) .al-line{stroke:var(--tone)}#gate:not(.night) .al p{color:color-mix(in srgb,var(--tone) 55%,#1b1230)}
+#gate:not(.night) .al[data-tone=idle]{--tone:#9a8ac6!important}#gate:not(.night) .al[data-tone=link]{--tone:#7a3ae0!important}#gate:not(.night) .al[data-tone=ok]{--tone:#0fa372!important}#gate:not(.night) .al[data-tone=warn]{--tone:#d98200!important}#gate:not(.night) .al[data-tone=bad]{--tone:#d42647!important}
+#gate.night #al-bg stop:nth-child(1){stop-color:#5a3aa6}#gate.night #al-bg stop:nth-child(2){stop-color:#33205f}#gate.night #al-bg stop:nth-child(3){stop-color:#170e30}
+#gate.night .gate-ui button{background:#ffffff1f;color:#fff}#gate.night .gate-ui .main{background:#d9c5ff;color:#24143f}#gate.night .gate-sim,#gate.night .gate-sim button{color:#d8cff0}#gate.night .gate-sim button{background:none}#gate.night .gate-sim button[aria-pressed=true]{background:#ffffff24;color:#fff}
+/* ไฟหน้าหุ่นบนหน้าหลัก จอแคบ */
+@media (max-width:880px){
+ #app .deck .runway{background:conic-gradient(from 0deg at 50% -7%,transparent 143deg,#ac82ff99 154deg,#fff 154.6deg,transparent 155.4deg 204.6deg,#fff 205.4deg,#ac82ff99 206deg,transparent 217deg);mask:linear-gradient(transparent,black 7%,transparent 25%)}
+}
+@media (max-height:530px){.gate-ui{bottom:4px;flex-direction:row;justify-content:center;gap:10px}.gate-ui button{min-height:44px;padding:0 18px}.gate-sim{flex-wrap:nowrap}.gate-sim span{display:none}.gate-sim button{padding:0 12px;white-space:nowrap}}
+/* ซุ้มแสงหลังหุ่น: หน้าปัดครึ่งวงตั้งบนเส้นขอบฟ้า · สถานะย้ายไปใต้แถบเลื่อน */
+@property --turn{syntax:"<angle>";inherits:true;initial-value:30deg}
+@property --open{syntax:"<angle>";inherits:true;initial-value:92deg}
+#app .deck .model{--r:calc(var(--v)*.305);left:calc(50% - var(--r));top:calc(var(--floor) - var(--r));width:calc(var(--r)*2);height:var(--r);overflow:hidden;color:#7d55d6;
+ -webkit-mask:conic-gradient(from calc(var(--open)*-1) at 50% 100%,#000 calc(var(--open)*2),#0000 0);mask:conic-gradient(from calc(var(--open)*-1) at 50% 100%,#000 calc(var(--open)*2),#0000 0)}
+#app .deck.night .model{color:#c8aaff}
+#app .deck .arch,.arch>*{position:absolute;left:0;top:0;width:100%;aspect-ratio:1}
+.arch>i{border-radius:50%;-webkit-mask:linear-gradient(#000 20%,#0006 50%);mask:linear-gradient(#000 20%,#0006 50%);background:radial-gradient(closest-side,#fff 0,#fff9 34%,#c3a7f52e 72%,#a583ea30 87%,transparent 87.4%)}
+.night .arch>i{background:radial-gradient(closest-side,#b98cff 0,#8e5fe08c 36%,#6a3fc62e 72%,#7d4fdc30 87%,transparent 87.4%)}
+.arch circle{fill:none;stroke:currentColor}
+.arch .band{-webkit-mask:linear-gradient(#000 12%,#0000 49%);mask:linear-gradient(#000 12%,#0000 49%)}
+.arch .marks{opacity:.34}
+.arch .lit{opacity:1;color:#5a23c8;-webkit-mask:repeating-conic-gradient(from calc(var(--turn) - 52deg),#0000 0,#000 34deg,#0000 68deg 180deg);mask:repeating-conic-gradient(from calc(var(--turn) - 52deg),#0000 0,#000 34deg,#0000 68deg 180deg)}
+.night .arch .lit{color:#fff}
+#app .deck.opening .model{animation:arch 1.5s cubic-bezier(.3,0,.1,1) backwards}
+body.wait #app .deck.opening .model{animation-play-state:paused}
+@keyframes arch{from{--open:0deg}}
+@media (max-width:880px){#app .deck .model{--r:calc(var(--v)*.28)}}
+@media (prefers-reduced-motion:reduce){#app .deck.opening .model{animation:none}}
+#app .deck .gear .statusline{display:inline-flex;font-style:normal;font-size:inherit;color:#fff;margin:0;gap:9px}
+#app .deck .gear .statusline strong{font-weight:400}
+#app .deck .gear .statusline i{width:8px;height:8px;margin:0 0 0 4px;background:#2fe0a8;box-shadow:0 0 0 4px #2fe0a826}
+/* แถบเลื่อน: ขอบนุ่ม ไม่มีวงแข็งซ้อน */
+#app .deck .shifter{border-color:#ffffff38;background:linear-gradient(100deg,#b79dff3d,#9c77ff24 50%,#d1c0ff1f);box-shadow:inset 0 1px 1px #ffffff3d,inset 0 -10px 26px #8a60ff33,0 14px 44px #09031f59,0 0 60px 4px #9a63ff3d;transition:border-color .4s,box-shadow .4s,background .4s}
+#app .deck .shifter:hover,#app .deck .shifter.held{border-color:#ffffff66;box-shadow:inset 0 1px 1px #ffffff52,inset 0 -10px 30px #a47dff4d,0 14px 44px #09031f59,0 0 72px 10px #a566fc5c}
+.deck .knob{will-change:transform}
+.deck .fill{width:100%;aspect-ratio:auto;border-radius:100px;transform:translateX(min(0px,calc(var(--travel) + var(--size) - 2px - 100%)));transition:opacity .4s,transform .45s cubic-bezier(.24,.76,.3,1);background:linear-gradient(90deg,#592adf00,#7a4bea 45%,#c3a2ff)}
+#app .deck .slideword{color:transparent;background:linear-gradient(100deg,#ffffffb8 38%,#fff 50%,#ffffffb8 62%) 100% 0/260% 100%;-webkit-background-clip:text;background-clip:text;animation:sheen 3.6s ease-in-out infinite}
+@keyframes sheen{0%,15%{background-position:100% 0}85%,100%{background-position:0 0}}
+/* notch เมนูจอกว้าง ใช้ทุกหน้า · จอเล็กอยู่ท้ายไฟล์ */
+@property --skin{syntax:"<color>";inherits:true;initial-value:#3a2b66}
+#app #side-nav,#app .deck .destinations{display:none}
+@media (min-width:881px){
+ #app>.notch{--skin:#3a2b66;position:fixed;z-index:21;top:0;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:2px;height:clamp(54px,7.2svh,64px);padding:0 9px;background:var(--skin);border-radius:0 0 30px 30px;box-shadow:0 14px 40px #07031480;font:300 15px/1.5 Kanit,sans-serif;text-shadow:none;transition:--skin .4s;view-transition-name:notch}
+ body:has(.deck:not(.night)) #app>.notch{--skin:#1d1631;box-shadow:0 14px 34px #2a16552e}
+ body.wait #app>.notch{opacity:0}
+ .notch:before,.notch:after{content:"";position:absolute;top:0;width:22px;height:22px;pointer-events:none;background:radial-gradient(circle at 0 100%,transparent 21.5px,var(--skin) 22px)}
+ .notch:before{right:calc(100% - .5px)}.notch:after{left:calc(100% - .5px);transform:scaleX(-1)}
+ .notch>i{position:absolute;left:0;top:50%;width:var(--w,46px);height:44px;margin-top:-22px;transform:translateX(var(--l,9px));border-radius:22px;background:linear-gradient(140deg,#fff 20%,#dccbff);box-shadow:0 2px 16px #a77bff66;pointer-events:none}
+ #app>.notch button{position:relative;display:flex;align-items:center;justify-content:center;flex:none;height:44px;min-width:46px;margin:0;padding:0 13px;border:0;border-radius:22px;background:none;box-shadow:none;color:#d3caec;font:inherit;white-space:nowrap;cursor:pointer;transform:none;transition:color .25s}
+ #app>.notch button.lit{color:#241643}
+ #app>.notch button[aria-current]{font-weight:400}
+ #app>.notch .ui-icon{width:19px;height:19px;flex:none;stroke-width:1.6}
+ .notch button>span{width:0;opacity:0;overflow-x:clip;text-align:left;transition:width .5s cubic-bezier(.22,1,.3,1) .12s,margin .5s cubic-bezier(.22,1,.3,1) .12s,opacity .2s .1s}
+ .notch button[aria-current]>span,.notch:is(:hover,:has(:focus-visible)) button>span{width:var(--full,auto);margin-left:9px;opacity:1}
+ .notch:is(:hover,:has(:focus-visible)) button>span{transition-delay:0s,0s,.08s}
+ .notch small{display:grid;place-content:center;width:20px;height:20px;margin-left:7px;border-radius:50%;background:#7947d6;color:#fff;font-size:12px;font-weight:400;line-height:1}.notch small[hidden]{display:none}
+ #app>.notch button:focus-visible{outline:2px solid #fff;outline-offset:-3px}
+ #app .deck .tools{grid-column:3}
+ /* หน้าอื่น: notch แทนแถบล่าง โลโก้ย้ายไปซ้าย (ชื่อหน้ามีเป็นหัวเรื่องอยู่แล้ว) */
+ #app .topbar .top-left{display:none}
+ #app .topbar .mobile-logo{grid-column:1;justify-self:start}
+ #app .main-area{padding-bottom:48px}
+ body:has(.deck) #app .main-area{padding-bottom:0}
+}
+@media (min-width:881px) and (max-width:1420px){#app .topbar .demo-badge{display:none}}
+@media (min-width:1240px) and (hover:none){.notch button>span{width:var(--full,auto);margin-left:9px;opacity:1}}
+@media (prefers-reduced-motion:reduce){#app>.notch,.notch button>span{transition:none!important}}
+::view-transition-group(notch){animation:none}::view-transition-old(notch){display:none}::view-transition-new(notch){animation:none}
+/* จอเล็ก: notch แนวตั้งติดขอบขวา มีแค่ไอคอน · หน้าอื่นเว้นขอบขวาให้ ไม่ทับเนื้อหา */
+@media (max-width:880px){
+ #app>.notch{--skin:#3a2b66;position:fixed;z-index:21;right:0;top:27.5svh;display:flex;flex-direction:column;width:calc(48px + env(safe-area-inset-right));padding:8px calc(3px + env(safe-area-inset-right)) 8px 3px;background:var(--skin);border-radius:24px 0 0 24px;box-shadow:-6px 8px 26px #07031459;transition:--skin .4s;view-transition-name:notch}
+ body:has(.deck:not(.night)) #app>.notch{--skin:#1d1631}
+ body.wait #app>.notch{opacity:0}
+ .notch:before,.notch:after{content:"";position:absolute;right:0;width:18px;height:18px;pointer-events:none;background:radial-gradient(circle at 0 0,transparent 17.5px,var(--skin) 18px)}
+ .notch:before{bottom:calc(100% - .5px)}.notch:after{top:calc(100% - .5px);transform:scaleY(-1)}
+ .notch>i{position:absolute;left:4px;top:0;width:40px;height:var(--w,40px);transform:translateY(var(--l,8px));border-radius:20px;background:linear-gradient(140deg,#fff 20%,#dccbff);box-shadow:0 2px 14px #a77bff66;pointer-events:none}
+ #app>.notch button{position:relative;display:grid;place-items:center;flex:none;width:42px;height:44px;min-height:0;margin:0;padding:0;border:0;border-radius:21px;background:none;box-shadow:none;color:#d3caec;cursor:pointer;transition:color .25s;-webkit-tap-highlight-color:transparent}
+ #app>.notch button.lit{color:#241643}
+ #app>.notch .ui-icon{width:21px;height:21px;stroke-width:1.6}
+ .notch button>span{display:none}
+ .notch small{position:absolute;top:2px;right:0;display:grid;place-content:center;min-width:17px;height:17px;padding:0 4px;border-radius:9px;background:#7947d6;color:#fff;font:400 11px/1 Kanit,sans-serif;box-shadow:0 0 0 2px var(--skin)}.notch small[hidden]{display:none}
+ #app>.notch button:focus-visible{outline:2px solid #fff;outline-offset:-3px}
+ #app .main-area{padding-bottom:calc(32px + env(safe-area-inset-bottom))}
+ body:not(:has(.deck)) #app #page-content{padding-right:calc(46px + env(safe-area-inset-right))}
+ body:has(.deck) #app .main-area{padding-bottom:0}
+ #app .deck :is(.readings,.systems){top:67%}
+ #app .deck .consolebar{bottom:calc(4.5% + env(safe-area-inset-bottom))}
+}
+@media (max-width:880px) and (max-height:704px){#app .deck :is(.readings,.systems){top:70%}#app>.notch button{height:40px}#app>.notch{top:26svh}}
