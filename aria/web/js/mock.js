@@ -71,6 +71,13 @@ export function createMockApi() {
     async signOut() { sessionStorage.setItem('mock.out', '1'); sessionStorage.removeItem('mock.guest'); },
     async isOwner() { return true; },
     async loadAll() { return clone(d); },
+    // ลองสถานะปุ่มเริ่ม: ?mock&pi=on | warn | off (ค่าเริ่ม) · หรือเปลี่ยน window.ARIA_MOCK_PI ระหว่างเปิดหน้า
+    async deviceStatus() {
+      const m = window.ARIA_MOCK_PI ?? new URLSearchParams(location.search).get('pi'), v = d.devices[0];
+      if (m === 'on' || m === 'warn') Object.assign(v, { last_seen_at: new Date().toISOString(), cam_ok: true, warn: m === 'warn' ? 'NOESP' : '' });
+      else Object.assign(v, { last_seen_at: '2026-09-28T13:12:00Z', warn: '' });
+      return clone(d.devices);
+    },
     async addEvent(ev) { apply({ ...ev, actor: USER }); },
     // จำลอง add_manual_reading(): แถวใหม่ไม่มีรูป + ยืนยันทันที · ยืนยันไม่ผ่าน = ไม่มีแถวค้าง (ธุรกรรมเดียว)
     async addManualReading(meterId, value, at, reason) {

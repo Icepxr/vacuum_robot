@@ -26,3 +26,21 @@
   for = "/css/*"
   [headers.values]
     Cache-Control = "no-cache"
+
+# รูป/ฟอนต์/vendor: ทุกที่ที่เรียกมี ?v= หรือเลขรุ่นในชื่อ → เก็บยาว เปิดครั้งต่อไปไม่โหลดซ้ำ (ภาพหุ่น ~2 MB) · แก้รูปแล้วต้องเปลี่ยน ?v=
+[[headers]]
+  for = "/img/r5/*"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"
+[[headers]]
+  for = "/img/flow*"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"
+[[headers]]
+  for = "/fonts/*"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"
+[[headers]]
+  for = "/vendor/*"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"

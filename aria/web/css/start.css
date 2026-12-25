@@ -1,0 +1,14 @@
+/* ปุ่ม "เริ่มการทำงาน" + ฉากเปลี่ยนไปหน้าขับ (js/start.js) · แยกไฟล์ ไม่เข้าชุดธีมสี เพราะสีโลโก้คือสถานะการต่อหุ่น */
+.app-shell { transition: transform .8s cubic-bezier(.5, 0, .1, 1), opacity .6s; }
+.igniting .app-shell { transform: scale(.94); opacity: .35; }
+.igniting body { overflow: hidden; }
+.ignite { position: fixed; inset: 0; z-index: 1000; background: #04020a; color: #f5f1ff; font-family: Anuphan, system-ui, sans-serif; text-shadow: none; }
+.ignite .al { transition: --tone .45s ease, transform .6s cubic-bezier(.3, 0, .15, 1); } .ignite.failed .al { transform: translateY(-19vh) scale(.72); }
+.ignite .al, .ignite .al svg { overflow: visible; }
+.ig-fail { display: none; position: absolute; left: 50%; top: 45vh; width: min(440px, calc(100vw - 40px)); transform: translateX(-50%); text-align: center; } .failed .ig-fail { display: block; animation: ig-in .5s .2s backwards; } @keyframes ig-in { from { opacity: 0; transform: translate(-50%, 14px); } }
+.ig-fail h2 { margin: 0 0 6px; font-size: 26px; font-weight: 600; color: #fff; } .ig-fail p { margin: 0 0 16px; font-size: 15px; line-height: 1.6; color: #cfc3ea; } .ig-fail .ig-err { min-height: 24px; margin: 6px 0; color: #ffb63d; }
+.ig-fail label { display: grid; gap: 6px; text-align: left; font-size: 14px; color: #cfc3ea; } .ig-fail input { height: 50px; padding: 0 16px; border: 1px solid rgba(200, 175, 255, .3); border-radius: 16px; background: rgba(40, 24, 84, .6); color: #fff; font: 500 17px Anuphan, sans-serif; }
+.ig-fail div { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; } .ig-fail button { min-height: 52px; border: 0; border-radius: 99px; font: 600 16px Anuphan, sans-serif; cursor: pointer; background: rgba(160, 120, 255, .18); color: #fff; } .ig-fail .ig-retry { background: linear-gradient(180deg, #8c4ff2, #6422dc); color: #fff; }
+.ignite :focus-visible { outline: 3px solid #c590ff; outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) { .app-shell, .ignite .al { transition: none; } }
+@media (max-height: 560px) { .ignite.failed .al { opacity: 0; } .ig-fail { top: 16px; } }

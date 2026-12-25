@@ -1,6 +1,7 @@
 // ชั้นข้อมูลจริง (Supabase) · mock.js มีหน้าตาเดียวกันไว้พรีวิวบน localhost
 import { SUPABASE_URL, SUPABASE_KEY } from './config.js?v=w13';
 
+const DEVICE_COLS = 'device_id,revoked_at,last_seen_at,pending_rows,pending_crops,pending_decisions,app_version,disk_free_mb,clock_synced,warn,cam_ok,air_available,cpu_temp_c';
 const PAGE = 1000; // เพดานแถวต่อคำขอของ PostgREST บน Supabase
 
 // ข้อความ error จาก Edge Function (supabase-js ห่อไว้ใน context ของ FunctionsHttpError)
@@ -48,7 +49,7 @@ export function createApi() {
         all('rates', '*', 'effective_from'),
         all('billing_cycles', '*', 'cycle'),
         sb.from('settings').select('*').maybeSingle().then(must),
-        all('devices', 'device_id,revoked_at,last_seen_at,pending_rows,pending_crops,pending_decisions,app_version,disk_free_mb,clock_synced,warn,cam_ok,air_available,cpu_temp_c', 'device_id'),
+        all('devices', DEVICE_COLS, 'device_id'),
         sb.from('meter_registry_exports').select('*').order('version', { ascending: false }).limit(1).then(must),
         all('invoices', '*', 'id'),
         all('invoice_delivery_attempts', '*', 'id'),
@@ -58,6 +59,8 @@ export function createApi() {
       return { rooms, meters, tenancies, readings, events, rates, cycles, settings: settings || {}, devices, lastExport: exports[0] || null, invoices, deliveries, payments, payout: payout || null };
     },
 
+    // สถานะหุ่นอย่างเดียว · หน้าหลักถามทุก 10 วิ ให้ปุ่มเริ่มการทำงาน
+    async deviceStatus() { return must(await sb.from('devices').select(DEVICE_COLS)); },
     // ทุกการตัดสินเรื่องค่ามิเตอร์ = แถวใหม่ใน reading_events (append-only) · trigger กันค่าถอยหลังและอัปเดต cache
     async addEvent(ev) { must(await sb.from('reading_events').insert(ev)); },
     // กรอกเลขเอง (ไม่มีรูป) · สร้างแถว + ยืนยันในธุรกรรมเดียว (migration 20261003000400)

@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#1a0d38">
+  <meta name="theme-color" content="#04020a">
   <meta name="robots" content="noindex">
   <title>ARIA — หลังบ้านหอพัก</title>
   <!-- ไอคอนแท็บ: เฉพาะตัวอักษร ARIA ตัดชิด · แท็บสีเข้มใช้ลาเวนเดอร์ แท็บสว่างใช้ม่วงเข้ม -->
@@ -11,29 +11,43 @@
   <link rel="icon" type="image/png" sizes="64x64" href="img/icon-light.png" media="(prefers-color-scheme: light)">
   <link rel="icon" type="image/png" sizes="64x64" href="img/icon-dark.png" media="(prefers-color-scheme: dark)">
   <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
-  <link rel="stylesheet" data-css href="css/styles.css?v=w2">
-  <link rel="stylesheet" data-css href="css/theme.css?v=w2">
-  <link rel="stylesheet" data-css href="css/app.css?v=w14">
-  <link rel="stylesheet" data-css href="css/glass.css?v=g47">
-  <script src="js/accent.js?v=a7"></script>
+  <link rel="stylesheet" href="css/styles.css?v=w3">
+  <link rel="stylesheet" href="css/theme.css?v=w3">
+  <link rel="stylesheet" href="css/app.css?v=w15">
+  <link rel="stylesheet" href="css/glass.css?v=l4">
+  <link rel="stylesheet" href="css/lux.css?v=4">
+  <link rel="stylesheet" href="css/pages.css?v=1">
+  <link rel="stylesheet" href="css/start.css?v=4">
+  <link rel="stylesheet" href="css/aria-loader.css?v=1">
+  <link rel="preload" as="font" type="font/woff2" crossorigin href="fonts/anuphan-thai-wght-normal.woff2">
+  <link rel="preload" as="font" type="font/woff2" crossorigin href="fonts/anuphan-latin-wght-normal.woff2">
+  <link rel="modulepreload" href="js/logic.js?v=w17">
+  <link rel="modulepreload" href="js/start.js?v=6">
+  <link rel="modulepreload" href="js/robot.js?v=6">
+  <link rel="modulepreload" href="js/flow.js?v=2">
+  <link rel="modulepreload" href="js/perf.js?v=1">
+  <link rel="modulepreload" href="js/start-orb.js?v=4">
+  <link rel="modulepreload" href="js/api.js?v=w46">
+  <link rel="modulepreload" href="js/aria-loader.js?v=2">
+  <link rel="modulepreload" href="js/ring.js?v=1">
+  <link rel="modulepreload" href="js/config.js?v=w13">
+  <link rel="modulepreload" href="js/pages.js?v=1">
+  <link rel="modulepreload" href="js/notch.js?v=1">
 </head>
 <body>
   <a class="skip-link" href="#page-content">ข้ามไปเนื้อหา</a>
 
-  <div id="gate" class="gate" lang="en" hidden>
-    <canvas id="liquid" class="liquid" aria-hidden="true"></canvas>
-    <div class="gate-card">
-      <img class="gate-logo" src="img/aria-logo-plum.png" alt="ARIA — Autonomous Refuse-collection &amp; Intelligent Metering Assistant" width="360" height="144">
-      <h1 id="gate-title">Welcome to <span class="accent">ARIA</span></h1>
-      <p id="gate-text" class="gate-text" hidden></p>
-      <p id="gate-note" class="gate-note" role="status" hidden></p>
-      <div id="gate-actions" class="gate-actions"></div>
-      <p class="gate-foot">ARIA-001</p>
-    </div>
+  <div id="gate" class="gt" lang="en" hidden>
+    <div class="gt-stage" id="gate-stage"></div>
+    <main class="gt-copy">
+      <h1 id="gate-title">Welcome to ARIA</h1>
+      <p id="gate-text"></p>
+      <div id="gate-actions" class="gt-actions"></div>
+      <p id="gate-note" class="gt-note" role="status" hidden></p>
+    </main>
   </div>
 
   <div class="app-shell" id="app" hidden>
-    <canvas id="app-bg" class="app-bg" aria-hidden="true"></canvas>
     <aside class="sidebar" aria-label="เมนูหลัก">
       <div class="brand"><div class="brand-glass"><img src="img/aria-mark-light.png" alt="ARIA" width="480" height="249"></div><span class="brand-caption">INTELLIGENT METERING</span></div>
       <div class="workspace-card"><span class="workspace-icon" data-icon="rooms" aria-hidden="true"></span><div><strong id="ws-name">หอพัก</strong><small id="ws-meta">—</small></div><span class="workspace-demo" id="ws-demo" hidden>DEMO</span></div>
@@ -42,6 +56,7 @@
         <button type="button" data-page="home"><span data-icon="home" aria-hidden="true"></span><span class="nav-label">หน้าหลัก</span></button>
         <button type="button" data-page="review"><span data-icon="review" aria-hidden="true"></span><span class="nav-label">ยืนยันค่า<span class="nav-desktop">มิเตอร์</span></span><em id="nav-review-count"></em></button>
         <button type="button" data-page="bills"><span data-icon="bills" aria-hidden="true"></span><span class="nav-label">บิล</span></button>
+        <span class="dock-start" id="start-slot"></span>
         <button type="button" data-page="rooms"><span data-icon="rooms" aria-hidden="true"></span><span class="nav-label">ห้อง<span class="nav-desktop">และมิเตอร์</span></span></button>
         <button type="button" data-page="settings"><span data-icon="settings" aria-hidden="true"></span><span class="nav-label">ตั้งค่า</span></button>
       </nav>
@@ -53,8 +68,9 @@
     </aside>
     <div class="main-area">
       <header class="topbar">
-        <div class="top-left"><span class="mobile-logo"><img src="img/aria-mark-light.png" alt="ARIA" width="480" height="249"></span><span class="top-brand">ARIA</span><span class="top-divider">/</span><span id="top-page-name">หน้าหลัก</span></div>
+        <span class="mobile-logo"><button type="button" data-page="home" title="หน้าหลัก" aria-label="ARIA กลับหน้าหลัก"><img src="img/aria-mark-light.png" alt=""></button></span><div class="top-left"><span class="top-brand">ARIA</span><span class="top-divider">/</span><span id="top-page-name">หน้าหลัก</span><span id="top-dorm"></span></div>
         <div class="top-right">
+          <button type="button" class="lamp"></button>
           <span class="cycle-nav"><button type="button" class="cycle-btn" data-cycle-step="-1" aria-label="รอบก่อน">‹</button><span class="cycle-tag"><span data-icon="calendar" aria-hidden="true"></span> <span id="cycle-name">—</span></span><button type="button" class="cycle-btn" data-cycle-step="1" aria-label="รอบถัดไป">›</button></span>
           <span class="demo-badge" id="demo-badge" hidden>มีข้อมูลตัวอย่าง</span>
           <span class="guest-badge" id="guest-badge" hidden title="ผู้ชม · ดูได้อย่างเดียว แก้ไขไม่ได้">ผู้ชม · ดูอย่างเดียว</span>
@@ -75,6 +91,6 @@
   <div id="modal-root"></div>
   <div id="toast" role="status" aria-live="polite"></div>
   <script src="vendor/supabase-2.117.2.js"></script>
-  <script type="module" src="js/app.js?v=w64"></script>
+  <script type="module" src="js/app.js?v=w73"></script>
 </body>
 </html>
