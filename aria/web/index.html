@@ -15,26 +15,28 @@
   <link rel="stylesheet" href="css/theme.css?v=w3">
   <link rel="stylesheet" href="css/app.css?v=w15">
   <link rel="stylesheet" href="css/glass.css?v=l4">
-  <link rel="stylesheet" href="css/lux.css?v=4">
-  <link rel="stylesheet" href="css/pages.css?v=1">
-  <link rel="stylesheet" href="css/start.css?v=4">
-  <link rel="stylesheet" href="css/aria-loader.css?v=1">
+  <link rel="stylesheet" href="css/lux.css?v=5">
+  <link rel="stylesheet" href="css/pages.css?v=2">
+  <link rel="stylesheet" href="css/home.css?v=1">
+  <link rel="stylesheet" href="css/start.css?v=6">
+  <link rel="stylesheet" href="css/aria-loader.css?v=2">
   <link rel="preload" as="font" type="font/woff2" crossorigin href="fonts/anuphan-thai-wght-normal.woff2">
   <link rel="preload" as="font" type="font/woff2" crossorigin href="fonts/anuphan-latin-wght-normal.woff2">
   <link rel="modulepreload" href="js/logic.js?v=w17">
-  <link rel="modulepreload" href="js/start.js?v=6">
-  <link rel="modulepreload" href="js/robot.js?v=6">
+  <link rel="modulepreload" href="js/start.js?v=9">
+  <link rel="modulepreload" href="js/robot.js?v=7">
   <link rel="modulepreload" href="js/flow.js?v=2">
   <link rel="modulepreload" href="js/perf.js?v=1">
-  <link rel="modulepreload" href="js/start-orb.js?v=4">
+  <link rel="modulepreload" href="js/drive-state.js?v=1">
   <link rel="modulepreload" href="js/api.js?v=w46">
   <link rel="modulepreload" href="js/aria-loader.js?v=2">
   <link rel="modulepreload" href="js/ring.js?v=1">
   <link rel="modulepreload" href="js/config.js?v=w13">
-  <link rel="modulepreload" href="js/pages.js?v=1">
-  <link rel="modulepreload" href="js/notch.js?v=1">
+  <link rel="modulepreload" href="js/pages.js?v=2">
+  <link rel="modulepreload" href="js/notch.js?v=2">
+  <link rel="modulepreload" href="js/deck.js?v=1">
 </head>
-<body>
+<body class="pg">
   <a class="skip-link" href="#page-content">ข้ามไปเนื้อหา</a>
 
   <div id="gate" class="gt" lang="en" hidden>
@@ -56,7 +58,6 @@
         <button type="button" data-page="home"><span data-icon="home" aria-hidden="true"></span><span class="nav-label">หน้าหลัก</span></button>
         <button type="button" data-page="review"><span data-icon="review" aria-hidden="true"></span><span class="nav-label">ยืนยันค่า<span class="nav-desktop">มิเตอร์</span></span><em id="nav-review-count"></em></button>
         <button type="button" data-page="bills"><span data-icon="bills" aria-hidden="true"></span><span class="nav-label">บิล</span></button>
-        <span class="dock-start" id="start-slot"></span>
         <button type="button" data-page="rooms"><span data-icon="rooms" aria-hidden="true"></span><span class="nav-label">ห้อง<span class="nav-desktop">และมิเตอร์</span></span></button>
         <button type="button" data-page="settings"><span data-icon="settings" aria-hidden="true"></span><span class="nav-label">ตั้งค่า</span></button>
       </nav>
@@ -91,6 +92,6 @@
   <div id="modal-root"></div>
   <div id="toast" role="status" aria-live="polite"></div>
   <script src="vendor/supabase-2.117.2.js"></script>
-  <script type="module" src="js/app.js?v=w73"></script>
+  <script type="module" src="js/app.js?v=w74"></script>
 </body>
 </html>

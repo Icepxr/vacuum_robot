@@ -1,5 +1,5 @@
-/* pages.css — หน้ายืนยันค่า บิล ห้อง ตั้งค่า (26 ธ.ค. 2026) · ย้ายมาจาก design/aria-drive-prototype/src/pages.css + ส่วน notch ของ enter.css
-   ทุกกฎขึ้นต้นด้วย body.pg (js/pages.js ใส่ให้เฉพาะสี่หน้านี้) หน้าหลักกับหน้าเข้าสู่ระบบจึงไม่เปลี่ยน · กลางวัน = body.pg ที่ไม่มี .night */
+/* pages.css — โทนแสง แถบบน notch ของทุกหน้า และหน้ายืนยันค่า บิล ห้อง ตั้งค่า (26 ธ.ค. 2026) · ย้ายมาจาก design/aria-drive-prototype
+   ทุกกฎขึ้นต้นด้วย body.pg ให้ชนะ CSS รุ่นเก่า · กลางวัน = ไม่มี .night (js/pages.js) · หน้าหลักอยู่ home.css */
 @font-face{font-family:Kanit;font-weight:300;unicode-range:U+0E00-0E7F;src:url(../fonts/kanit-thai-300.woff2?v=1) format('woff2');font-display:swap}
 @font-face{font-family:Kanit;font-weight:300;src:url(../fonts/kanit-latin-300.woff2?v=1) format('woff2');font-display:swap}
 @font-face{font-family:Kanit;font-weight:400;unicode-range:U+0E00-0E7F;src:url(../fonts/kanit-thai-400.woff2?v=1) format('woff2');font-display:swap}
@@ -61,7 +61,7 @@ body.pg #app .account-menu button:hover{background:var(--hover)}body.pg #app .ac
 
 body.pg #app .topbar{grid-template-columns:auto minmax(0,1fr)}body.pg #app .topbar .top-left{display:none}body.pg #app .topbar .mobile-logo{grid-column:1;justify-self:start}body.pg #app .topbar .top-right{grid-column:2}
 /* เลื่อนหน้าแล้วแถบบนมีพื้นตามแสง (ของเดิมเป็นแถบดำ อ่านไม่ออกตอนกลางวัน) */
-body.pg #app .topbar::before{background:linear-gradient(color-mix(in srgb,var(--ceil) 92%,transparent) 45%,transparent)}
+body.pg #app .topbar::before{display:block;background:linear-gradient(color-mix(in srgb,var(--ceil) 95%,transparent) 62%,transparent)}
 /* หัวหน้า */
 body.pg #app .page{max-width:1420px;padding-top:10px}
 body.pg #app .page-head{align-items:flex-end;margin-bottom:26px;gap:16px}

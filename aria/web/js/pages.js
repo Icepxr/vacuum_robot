@@ -1,23 +1,24 @@
-// pages.js — ชีวิตของหน้ายืนยันค่า บิล ห้อง ตั้งค่า (26 ธ.ค. 2026) · ย้ายมาจาก design/aria-drive-prototype/src/pages.js
+// pages.js — แสงกลางวัน/กลางคืนของทุกหน้า และชีวิตของหน้ายืนยันค่า บิล ห้อง ตั้งค่า (26 ธ.ค. 2026) · ย้ายมาจาก design/aria-drive-prototype/src/pages.js
 // ไม่แตะข้อมูล: render() ใน app.js เรียก before() ก่อนวาดและ after() หลังวาด · before จำของเก่า after พาของเก่าไปหาของใหม่
 // ลูกล้อมิเตอร์หมุนจากเลขเดิมไปเลขใหม่ · แผ่นไฮไลต์วิ่งตามรายการ · ใบเสร็จเลื่อนไปที่ใหม่เมื่อกรอง
 import * as L from './logic.js?v=w17';
 const $=s=>document.querySelector(s);
 
 // state = ตัวเดียวกับ app.js · meters() = ดัชนีมิเตอร์ล่าสุด · icon(ชื่อ) = SVG
-export function mountPages({state,meters,icon}){
+export function mountPages({state,meters,icon,onLight}){
 const still=matchMedia('(prefers-reduced-motion:reduce)'),EASE='cubic-bezier(.22,1,.3,1)',ORDER=['home','review','bills','rooms','settings'];
 const go=(el,frames,o)=>still.matches?null:el.animate(frames,{easing:EASE,...o});
 const root=$('#page-content');
 document.body.insertAdjacentHTML('afterbegin','<div class="scene" aria-hidden="true"><i class="shafts"></i><i class="floor"></i></div>');
 
-// แสงกลางวัน/กลางคืน: เริ่มที่กลางคืนให้ต่อกับหน้าหลักซึ่งมืดเสมอ · จำที่เลือกไว้ในเครื่อง
-const KEY='aria.light',lamp=$('.lamp'),tint=$('meta[name=theme-color]'),home=tint.content;
+// แสงกลางวัน/กลางคืน: เริ่มที่กลางคืนให้ต่อกับหน้าเข้าสู่ระบบซึ่งมืดเสมอ · จำที่เลือกไว้ในเครื่อง
+const KEY='aria.light',lamp=$('.lamp'),tint=$('meta[name=theme-color]');
 let night=true;try{night=localStorage.getItem(KEY)!=='day'}catch{/* จำไม่ได้ก็ใช้กลางคืน */}
 lamp.onclick=()=>{const flip=()=>{night=!night;light()};try{localStorage.setItem(KEY,night?'day':'night')}catch{/* ใช้ได้เฉพาะครั้งนี้ */}
  document.startViewTransition&&!still.matches?document.startViewTransition(flip):flip()};
-function light(){const on=document.body.classList.contains('pg');document.body.classList.toggle('night',on&&night);tint.content=!on?home:night?'#151125':'#faf9ff';
+function light(){document.body.classList.toggle('night',night);if(state.data){tint.content=night?'#151125':'#faf9ff';onLight()}   // ก่อนเข้าแอปสีขอบจอเป็นของหน้าเข้าสู่ระบบ
  lamp.innerHTML=icon(night?'sun':'moon');lamp.setAttribute('aria-label',lamp.title=night?'ใช้แสงกลางวัน':'ใช้แสงกลางคืน')}
+light();
 
 // ── ตัวเลขหมุน ── seen จำค่าล่าสุดของแต่ละช่อง
 const seen=new Map(),TEN=[...'0123456789'].map(n=>`<ar-g>${n}</ar-g>`).join('');
@@ -113,8 +114,8 @@ let at=null,pick='',old=null;
 function before(){old=snap()}
 function after(){
  const page=state.page,moved=page!==at,dir=Math.sign(ORDER.indexOf(page)-ORDER.indexOf(at))||1,now=state.selectedReading+'|'+state.selectedRoom;
- document.body.classList.toggle('pg',page!=='home');document.body.style.setProperty('--at',ORDER.indexOf(page));light();
- if(page==='home')watch.disconnect();
+ document.body.dataset.tab=page;document.body.style.setProperty('--at',ORDER.indexOf(page));light();
+ if(page==='home'){watch.disconnect();if(moved)$('.deck').classList.add('opening')}   // ซุ้มแสงคลี่ออกเฉพาะตอนเข้าหน้า
  else{
   DRESS[page]?.();settle(old,!moved&&old.page===page);
   // เข้าหน้า: หัวเรื่องกับเนื้อหาไหลมาจากทิศของแท็บ เหลื่อมกันเล็กน้อย

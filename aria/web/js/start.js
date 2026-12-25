@@ -28,8 +28,8 @@ function reset() {
 // กลับมาด้วยปุ่ม Back: เบราว์เซอร์อาจคืนหน้าที่ยังเป็นจอดำอยู่ → เก็บฉากออก
 window.addEventListener('pageshow', e => { if (e.persisted) reset(); });
 
-// s = สีที่หน้าขับต้องเปิดมาต่อ (ready/warn/off)
-function leave() { if (!layer) return; mark.level(FULL, 0.7); (window.ARIA_OPEN_DRIVE || (u => location.assign(u)))(`${driveBase()}/drive?s=${found}#start`); later(failed, WAIT_MS); }
+// s = สีที่หน้าขับต้องเปิดมาต่อ (ready/warn/off) · l = แสงที่เว็บใช้อยู่ (day/night)
+function leave() { if (!layer) return; mark.level(FULL, 0.7); (window.ARIA_OPEN_DRIVE || (u => location.assign(u)))(`${driveBase()}/drive?s=${found}&l=${layer.classList.contains('day') ? 'day' : 'night'}#start`); later(failed, WAIT_MS); }
 function failed() {
   if (!layer) return;
   mark.tone('bad'); mark.level(0.32, 2.2); mark.say('');
@@ -54,7 +54,7 @@ export function startDrive(btn, done, check = () => null) {
   const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const r = btn.getBoundingClientRect(), W = innerWidth, H = innerHeight;
   layer = document.createElement('div');
-  layer.className = 'ignite'; layer.setAttribute('role', 'dialog'); layer.setAttribute('aria-modal', 'true'); layer.setAttribute('aria-label', 'กำลังเปิดหน้าขับ');
+  layer.className = document.body.classList.contains('night') ? 'ignite' : 'ignite day'; layer.setAttribute('role', 'dialog'); layer.setAttribute('aria-modal', 'true'); layer.setAttribute('aria-label', 'กำลังเปิดหน้าขับ');
   layer.innerHTML = `<form class="ig-fail"><h2>ยังต่อหุ่นไม่ได้</h2><p>เปิดหุ่นแล้วรอสักครู่ และให้เครื่องนี้อยู่ Wi‑Fi เดียวกับหุ่น ถ้าชื่อหุ่นใช้ไม่ได้ ให้ใส่ IP ที่จอหน้าหุ่น</p>
       <label>ที่อยู่หุ่น<input class="ig-host" autocomplete="off" autocapitalize="off" spellcheck="false"></label><p class="ig-err" role="alert"></p>
       <div><button type="button" class="ig-back">กลับเว็บ</button><button type="submit" class="ig-retry">ลองอีกครั้ง</button></div></form>`;

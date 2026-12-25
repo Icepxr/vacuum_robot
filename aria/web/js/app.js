@@ -1,13 +1,14 @@
 // ARIA หลังบ้าน · vanilla JS (ต่อจาก design/aria-prototype) + Supabase
 // ขอบเขต: ขั้น 3 ของแบบ v1 §7 (บัญชีเจ้าของ + 5 หน้า + reading_events) · บิลเป็นพรีวิว (ขั้น 4 ยังไม่มีตาราง invoices) · ยังไม่ส่งอีเมล (ขั้น 5)
 import * as L from './logic.js?v=w17';
-import { startDrive, driveBase, saveBase } from './start.js?v=6';
-import { mountRobot, robotPose, robotLight } from './robot.js?v=6';
+import { startDrive, driveBase, saveBase } from './start.js?v=9';
+import { mountRobot, robotPose, robotLight } from './robot.js?v=7';
+import { archway, gear, inDrive, mountDeck } from './deck.js?v=1';
 import { createFlow } from './flow.js?v=2';
 import { watchFrames } from './perf.js?v=1';
-import { mountOrb, setOrb, driveState } from './start-orb.js?v=4';
-import { mountPages } from './pages.js?v=1';
-import { mountNotch } from './notch.js?v=1';
+import { driveState } from './drive-state.js?v=1';
+import { mountPages } from './pages.js?v=2';
+import { mountNotch } from './notch.js?v=2';
 
 let flow = null;   // ภาพแสงไหลหน้าเข้าสู่ระบบ มีเฉพาะตอนหน้านั้นเปิดอยู่
 
@@ -45,6 +46,10 @@ const iconPaths = {
   user: '<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',
   sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.4 1.4m11.2 11.2L19 19M5 19l1.4-1.4M17.6 6.4 19 5"/>',
   moon: '<path d="M20.9 13.3A9 9 0 0 1 10.7 3.1 9 9 0 1 0 20.9 13.3Z"/>',
+  wifi: '<path d="M2 8q10-8 20 0M5 12q7-6 14 0m-11 4q4-4 8 0"/><circle cx="12" cy="19" r=".8"/>',
+  temp: '<path d="M9 14V5a3 3 0 0 1 6 0v9a4.5 4.5 0 1 1-6 0zM12 17V9"/>',
+  air: '<path d="M3 9h11a3 3 0 1 0-3-3M3 13h15a3 3 0 1 1-3 3M3 17h7a2 2 0 1 1-2 2"/>', right: '<path d="m9 5 7 7-7 7"/>', close: '<path d="M6 6l12 12M6 18 18 6"/>', swipe: '<path d="m5 7 5 5-5 5m7-10 5 5-5 5"/>',
+  wheel: '<circle cx="12" cy="12" r="9.7"/><circle cx="12" cy="12" r="2.2"/><path d="M2.7 10a34 34 0 0 1 8 .2m2.6 0a34 34 0 0 1 8-.2M11 14l-1 7m3-7 1 7"/>',
   logout: '<path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 17l-5-5 5-5M5 12h11"/>',
 };
 // ฟอร์มแก้ข้อมูลที่มีอยู่แล้ว = ดูก่อน → กด "แก้ไข" ถึงมีช่องกรอก + ยกเลิก/บันทึก (ผู้ใช้ขอ 3 ต.ค.: ปุ่มบันทึกไม่ควรลอยอยู่เฉยๆ)
@@ -198,8 +203,9 @@ function pageHead(kicker, title, subtitle, action = '') {
 
 // ───────── โครงหน้า ─────────
 const shown = { page: null, sel: null };
-const pageLife = mountPages({ state, meters: () => mIdx, icon });   // สี่หน้าข้อมูล: ลูกล้อ แผ่นไฮไลต์ แสงกลางวัน/กลางคืน
+const pageLife = mountPages({ state, meters: () => mIdx, icon, onLight: () => { if (state.data) robotLight(robotNow().key); } });   // ลูกล้อ แผ่นไฮไลต์ แสงกลางวัน/กลางคืนของทุกหน้า
 mountNotch(icon);
+mountDeck(goDrive);
 function render() {
   if (!state.data) return;
   pageLife.before();
@@ -218,11 +224,10 @@ function render() {
   // เปลี่ยนหน้า = เลื่อนขึ้นจางเข้า · เปลี่ยนรายการที่เลือก = เฉพาะแผงรายละเอียดจางเข้า · render จากการบันทึก = ไม่ขยับ (ไม่กระพริบ)
   const sel = `${state.selectedRoom}|${state.selectedReading}|${state.homeRoom}`;
   if (state.page !== shown.page) $('#page-content > .page')?.classList.add('enter');
-  else if (sel !== shown.sel) document.querySelectorAll('.rm-detail, .review-detail, .map-detail').forEach(el => el.classList.add('enter'));
+  else if (sel !== shown.sel) document.querySelectorAll('.map-detail').forEach(el => el.classList.add('enter'));
   shown.page = state.page; shown.sel = sel;
   if (state.guest) lockForGuest();
   if (state.page === 'home') { const s = robotNow(); mountRobot($('#robot-slot')); robotLight(s.key); }
-  mountOrb($('#start-slot'), robotNow(), state.guest);
   if (state.page === 'review') loadCrop();
   if (state.page === 'settings' && !state.guest) loadMailStatus();
   pageLife.after();
@@ -289,13 +294,12 @@ function ageText(iso) {
   const text = min < 1 ? 'เมื่อสักครู่' : min < 60 ? `${min} นาทีก่อน` : min < 1440 ? `${Math.round(min / 60)} ชม. ก่อน` : `${Math.round(min / 1440)} วันก่อน`;
   return [text, min <= 120 ? 'good' : min <= 1440 ? 'purple' : 'warn'];
 }
-// "ต้องดูก่อน": สรุปจำนวน → กลุ่มเร่งด่วน (แดง) / ควรดู (เหลือง) · แต่ละแถวบอกสิ่งที่ต้องทำเป็นคำกริยา
+// "ต้องดูก่อน": กลุ่มเร่งด่วน (แดง) / ควรดู (เหลือง) · แต่ละแถวบอกสิ่งที่ต้องทำเป็นคำกริยา · สรุปจำนวนอยู่บนหัว โผล่พ้นขอบจอตั้งแต่ยังไม่เลื่อน
+const attentionGroups = items => [['red', 'เร่งด่วน'], ['amber', 'ควรดู']].map(([t, name]) => [t, name, items.filter(x => x.tone === t)]).filter(g => g[2].length);
+const attentionSummary = items => `<div class="attn-summary">${attentionGroups(items).map(([t, name, xs]) => `<span class="g-${t}"><b>${xs.length}</b> ${name}</span>`).join('') || '<span>ไม่มีอะไรค้าง</span>'}</div>`;
 function attentionPanel(items) {
-  if (!items.length) return `<div class="attn-clear"><span>${icon('check')}</span><div><b>ไม่มีอะไรค้าง</b><small>ค่าทุกตัวพร้อมคิดบิล</small></div></div>`;
-  const groups = [['red', 'เร่งด่วน'], ['amber', 'ควรดู']].map(([t, name]) => [t, name, items.filter(x => x.tone === t)]).filter(g => g[2].length);
-  const row = x => `<button class="attn" ${x.attrs}><span class="attn-ic">${icon(x.mark)}</span><span class="attn-copy"><b>${x.title}</b><small>${x.desc}</small></span><span class="attn-act">${x.act || 'ดู'}${icon('arrow')}</span></button>`;
-  return `<div class="attn-summary">${groups.map(([t, name, xs]) => `<span class="g-${t}"><b>${xs.length}</b>${name}</span>`).join('')}</div>`
-    + groups.map(([t, name, xs]) => `<div class="attn-group g-${t}"><div class="attn-label">${name}</div>${xs.map(row).join('')}</div>`).join('');
+  if (!items.length) return `<p class="attn-clear">${icon('check')}ค่าทุกตัวพร้อมคิดบิล</p>`;
+  return `<div class="attn-list">${attentionGroups(items).flatMap(([t, , xs]) => xs.map(x => `<button type="button" class="attn g-${t}" ${x.attrs}><span class="attn-ic">${icon(x.mark)}</span><span class="attn-copy"><b>${x.title}</b><small>${x.desc}</small></span><span class="attn-act">${x.act || 'ดู'}${icon('arrow')}</span></button>`)).join('')}</div>`;
 }
 function devicePanel() {
   const devs = realDevices();
@@ -328,7 +332,7 @@ function devicePanel() {
   }).join('') + `<p class="bot-note">ค่าที่หุ่นรายงานตอนซิงก์ ไม่ใช่สถานะสด</p>`;
 }
 
-// แถบขั้นของรอบบิล: อ่าน → ยืนยัน → คิดบิล → ส่ง · แต่ละขั้นมีเศษส่วน + แถบความคืบหน้า
+// ขั้นของรอบบิลในแผ่น "งานรอบนี้": อ่าน → ยืนยัน → อนุมัติ → ส่ง · กดแล้วไปหน้านั้น
 function cycleSteps(c, { total, captured, pendingInCycle, ready, blocked }) {
   const withMeters = mustRead(c);
   const confirmedRooms = withMeters.filter(r => c.capture.get(r.room_id).confirmed).length;
@@ -341,10 +345,7 @@ function cycleSteps(c, { total, captured, pendingInCycle, ready, blocked }) {
     { ic: 'lock', name: 'อนุมัติบิล', n: approved, d: billable, unit: 'ห้อง', hint: !billable ? 'ยังไม่มีห้องที่มีผู้เช่า' : readyNow ? `พร้อมอนุมัติ ${readyNow} ห้อง` : blocked ? `ข้อมูลไม่ครบ ${blocked} ห้อง` : 'อนุมัติครบ', page: 'bills', hot: readyNow > 0 },
     { ic: 'mail', name: 'ส่งบิล', n: sentN, d: approved, unit: 'ห้อง', hint: !approved ? 'รออนุมัติบิลก่อน' : `รับเงินแล้ว ${paidN} / ${approved} ห้อง`, page: 'bills', hot: approved > sentN },
   ];
-  return steps.map(x => {
-    const ratio = x.d ? Math.min(1, x.n / x.d) : 0;
-    return `<button type="button" class="ro ${ratio >= 1 ? 'done' : x.hot ? 'hot' : ''}" data-page="${x.page}"><span class="ro-ic" style="--p:${Math.round(ratio * 100)}%">${icon(x.ic)}</span><span class="ro-name">${x.name}</span><span class="ro-num"><b>${x.n}</b> / ${x.d}</span><span class="ro-hint">${x.hint}</span></button>`;
-  }).join('');
+  return steps.map(x => `<button type="button" class="telemetry step ${x.d && x.n >= x.d ? 'done' : x.hot ? 'hot' : ''}" data-page="${x.page}">${icon(x.ic)}<span>${x.name}<small>${x.hint}</small></span><b>${x.n} / ${x.d}</b></button>`).join('');
 }
 const REGISTRY_RESET = '2026-09-29T17:00:00Z'; // = 30 ก.ย. 00:00 เวลาไทย · ลบข้อมูลเดโม · meters.json ที่ส่งออกก่อนหน้านี้มีแต่มิเตอร์เดโม
 const markMetersChanged = () => { try { localStorage.setItem('aria.metersChangedAt', new Date().toISOString()); } catch {} render(); };
@@ -384,58 +385,47 @@ async function pollRobot() {
   } catch { pulse.failed = true; }
   pulse.busy = false;
   renderChrome({ d: state.data });                                          // ชื่อ/เวลาหุ่นใน sidebar
-  const s = robotNow(); setOrb(s, state.guest);
   if (state.page !== 'home') return;
-  robotLight(s.key);
+  const s = robotNow(); robotLight(s.key); $('.deck')?.setAttribute('data-state', s.key);
   const put = (id, html) => { const el = $(id); if (el && el._html !== html) { el.innerHTML = html; el._html = html; } };   // เขียนเฉพาะเมื่อเปลี่ยน ไม่ให้โปรแกรมอ่านจอพูดซ้ำ
-  put('#dev-readout', deviceReadout()); put('#state-chip', stateChip());
-  const slot = $('#robot-slot'), open = document.activeElement?.closest?.('.spot'); if (slot && !open) { slot.querySelectorAll('.spot').forEach(x => x.remove()); slot.insertAdjacentHTML('beforeend', robotSpots()); mountRobot(slot); }
+  put('#dev-readout', deviceReadout()); put('#dev-detail', deviceDetail()); put('#state-chip', stateChip()); put('#go-hint', goHint());
 }
 setInterval(pollRobot, 10_000);
 addEventListener('scroll', () => document.body.classList.toggle('scrolled', scrollY > 12), { passive: true });
 document.addEventListener('visibilitychange', () => { if (!document.hidden) pollRobot(); });
 addEventListener('online', () => pollRobot());
 
-// แถบสถานะหุ่น (ขวาของเวที) · ค่าที่ Pi รายงานตอนซิงก์ ไม่ใช่สถานะสด
+// ค่าที่ Pi รายงานล่าสุด · หุ่นเงียบไป = ค่าก่อนออฟไลน์ บอกตรงๆ และไม่เตือนเหมือนเป็นเรื่องสด
+const fact = (ic, name, val, tone = '', hint = '') => `<div class="telemetry ${tone}">${icon(ic)}<span>${name}${hint ? `<small>${hint}</small>` : ''}</span><b>${val}</b></div>`;
+function robotFacts() {
+  const v = realDevices()[0], live = ['ready', 'warn'].includes(robotNow().key), app = live && v?.cam_ok != null, sd = v?.disk_free_mb == null ? null : v.disk_free_mb / 1024;
+  const part = (known, ok, bad) => !known ? ['ไม่ทราบ', ''] : ok ? ['ปกติ', ''] : [bad, 'warn'];
+  const age = live ? 'สถานะหุ่น' : robotNow().key === 'off' ? 'ค่าก่อนออฟไลน์' : 'ค่าล่าสุดที่รู้';
+  return { v, live, age, cam: part(app, v?.cam_ok, 'ไม่มีภาพ'), esp: part(app, v?.warn !== 'NOESP', 'ไม่ตอบ'), air: part(app, v?.air_available, 'ไม่พบ'),
+    temp: [v?.cpu_temp_c == null ? '—' : `${num(v.cpu_temp_c, 0)} °C`, live && v.cpu_temp_c >= 80 ? 'warn' : ''], disk: [sd == null ? '—' : `${num(sd, 1)} GB`, live && sd != null && sd < 2 ? 'warn' : ''] };
+}
 function deviceReadout() {
-  const v = realDevices()[0];
-  if (!v) return `<h2>หุ่น</h2><p class="ro-note">ยังไม่มีหุ่นที่ลงทะเบียน</p>`;
-  const [age, tone] = v.last_seen_at ? ageText(v.last_seen_at) : ['ยังไม่เคย', 'warn'];
-  const live = ['ready', 'warn'].includes(robotNow().key);               // ออฟไลน์ = ตัวเลขด้านล่างคือค่าก่อนเงียบไป ไม่เตือนเหมือนเป็นเรื่องสด
-  const n = x => x ?? '—', sd = v.disk_free_mb == null ? null : v.disk_free_mb / 1024;
-  const queued = v.pending_rows == null && v.pending_crops == null ? null : (v.pending_rows ?? 0) + (v.pending_crops ?? 0);
-  const row = (ic, name, val, cls = '', hint = '') => `<div class="ro"><span class="ro-ic">${icon(ic)}</span><span class="ro-name">${name}</span><span class="ro-num ${cls}">${val}</span><span class="ro-hint">${hint}</span></div>`;
-  const hot = v.cpu_temp_c != null && v.cpu_temp_c >= 80;
-  return `<h2>${esc(v.device_id)}</h2><p class="sub">${live ? 'รายงานสดจากหุ่น' : 'ค่าล่าสุดก่อนออฟไลน์'}</p>${v.warn && live ? `<p class="ro-warn">${esc(WARN_TH[v.warn] || `หุ่นแจ้งเตือน: ${v.warn}`)}</p>` : ''}<div class="rows">
-    ${row('clock', 'สัญญาณล่าสุด', age, live ? 'good' : tone === 'warn' ? 'warn' : '', v.last_seen_at ? L.dateTimeTh(v.last_seen_at) : '')}
-    ${row('camera', 'รูปรอตัดสิน', n(v.pending_decisions), v.pending_decisions > 0 ? 'warn' : '', 'คนขับยังไม่กดเก็บ')}
-    ${row('cloud', 'รอส่งขึ้นคลาวด์', queued === 0 ? 'ครบ' : n(queued), queued > 0 ? 'warn' : queued === 0 ? 'good' : '', queued ? `${v.pending_rows ?? 0} แถว, ${v.pending_crops ?? 0} รูป` : 'แถวและรูป')}
-    ${row('robot', 'อุณหภูมิ Pi', v.cpu_temp_c == null ? '—' : `${num(v.cpu_temp_c, 0)} °C`, hot ? 'warn' : '', v.clock_synced === false ? 'นาฬิกายังไม่ซิงก์' : 'เตือนที่ 80 °C')}
-    ${row('sd', 'SD ว่าง', sd == null ? '—' : `${num(sd, 1)} GB`, sd != null && sd < 2 ? 'warn' : '', 'การ์ดในหุ่น')}</div>`;
+  const f = robotFacts();
+  return `<button type="button" class="cap" data-sheet="sheet-robot">${icon('wifi')}<span>${f.v ? f.age : 'ยังไม่มีหุ่น'}</span>${icon('right')}</button>
+  ${fact('camera', 'กล้อง', ...f.cam)}${fact('temp', 'อุณหภูมิ Pi', ...f.temp)}${fact('sd', 'พื้นที่ว่าง', ...f.disk)}`;
 }
-// วงความคืบหน้า: ห้องที่อ่านครบ / ห้องทั้งหมด
-function roomGauge(n, total) {
-  const C = 2 * Math.PI * 44, f = total ? Math.min(1, n / total) : 0;
-  return `<div class="dial" role="img" aria-label="อ่านครบ ${n} จาก ${total} ห้อง"><svg viewBox="0 0 96 96" aria-hidden="true"><defs><linearGradient id="dg" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="var(--acc-lo)"/><stop offset="1" stop-color="var(--acc-hi)"/></linearGradient></defs><circle class="tr" cx="48" cy="48" r="44"/>${f ? `<circle class="vl" cx="48" cy="48" r="44" stroke-dasharray="${(C * f).toFixed(1)} ${C.toFixed(1)}"/>` : ''}</svg><b aria-hidden="true">${n}</b></div>`;
+function deviceDetail() {
+  const f = robotFacts(), v = f.v; if (!v) return '<p>ยังไม่มีหุ่นที่ลงทะเบียน</p>';
+  const n = x => x ?? '—', queued = v.pending_rows == null && v.pending_crops == null ? null : (v.pending_rows ?? 0) + (v.pending_crops ?? 0);
+  const [age] = v.last_seen_at ? ageText(v.last_seen_at) : ['ยังไม่เคย'];
+  return `<p>${esc(v.device_id)} ${f.live ? 'รายงานสดจากหุ่น' : f.age}</p>${v.warn && f.live ? `<div class="alert">${esc(WARN_TH[v.warn] || `หุ่นแจ้งเตือน: ${v.warn}`)}</div>` : ''}
+    ${fact('clock', 'สัญญาณล่าสุด', age, '', v.last_seen_at ? L.dateTimeTh(v.last_seen_at) : '')}${fact('camera', 'กล้อง', ...f.cam)}${fact('robot', 'บอร์ด ESP32', ...f.esp)}${fact('air', 'เซนเซอร์อากาศ', ...f.air)}
+    ${fact('temp', 'อุณหภูมิ Pi', ...f.temp, 'เตือนที่ 80 °C')}${fact('sd', 'พื้นที่ว่าง', ...f.disk, 'การ์ด SD ในหุ่น')}${fact('calendar', 'นาฬิกาหุ่น', v.clock_synced == null ? '—' : v.clock_synced ? 'ตรง' : 'ยังไม่ซิงก์', v.clock_synced === false ? 'warn' : '')}
+    ${fact('scan', 'รูปรอตัดสิน', n(v.pending_decisions), v.pending_decisions > 0 ? 'warn' : '', 'คนขับยังไม่กดเก็บ')}${fact('cloud', 'รอส่งขึ้นคลาวด์', queued === 0 ? 'ส่งครบ' : n(queued), queued > 0 ? 'warn' : '', queued ? `${v.pending_rows ?? 0} แถว, ${v.pending_crops ?? 0} รูป` : '')}`;
 }
-// จุดบนตัวหุ่น · ออฟไลน์ = ไม่ทราบ (ไม่โชว์ค่าค้างเหมือนเป็นของสด)
-function robotSpots() {
-  const v = realDevices()[0], s = robotNow(), on = s.key === 'ready' || s.key === 'warn';
-  const spot = (p, face, name, val, tone) => `<button type="button" class="spot" data-p="${p}"${face == null ? '' : ` data-n="${face}"`} data-tone="${on ? tone : 'off'}"><span><b>${name}</b>${on ? val : 'ไม่ทราบ หุ่นออฟไลน์'}</span></button>`;
-  return spot('176,130,232', 0, 'กล้องอ่านมิเตอร์', v?.cam_ok ? 'มีภาพปกติ' : 'ไม่มีภาพ', v?.cam_ok ? '' : 'warn')
-    + spot('262,130,153', null, 'เซนเซอร์อากาศ', v?.air_available ? 'ทำงานปกติ' : 'ไม่พบเซนเซอร์', v?.air_available ? '' : 'warn')
-    + spot('94,284,41', 90, 'ชุดขับเคลื่อน (ESP32)', v?.warn === 'NOESP' ? 'บอร์ดไม่ตอบ' : v?.cam_ok == null ? 'ไม่ทราบ โปรแกรมขับไม่ขึ้น' : 'บอร์ดตอบปกติ', v?.warn === 'NOESP' || v?.cam_ok == null ? 'warn' : '');
-}
-// สถานะเหนือหัวหุ่น: คำใหญ่ + ปีกแสงสองข้าง ดาวสี่ดวงคือชิ้นที่ต้องพร้อมก่อนขับ (ติด = ตอบปกติ · เหลือง = มีปัญหา · โปร่ง = ไม่ทราบ)
-const STAR = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 0C13 7.5 16.5 11 24 12 16.5 13 13 16.5 12 24 11 16.5 7.5 13 0 12 7.5 11 11 7.5 12 0Z"/></svg>';
-const WING = '<svg class="wing" viewBox="0 0 200 110" preserveAspectRatio="none" aria-hidden="true"><path d="M200 34C140 17 54 26 14 82 54 36 138 25 200 38Z"/></svg>';
-function stateChip() {
-  const v = realDevices()[0], s = robotNow(), up = s.key === 'ready' || s.key === 'warn', app = up && v?.cam_ok != null;
-  const node = (cls, name, tone, say) => `<span class="nd ${cls}" data-tone="${tone}">${STAR}<i>${name}<span class="sr"> ${say}</span></i></span>`;
-  const part = (cls, name, known, ok) => node(cls, name, !known ? 'off' : ok ? 'ok' : 'bad', !known ? 'ไม่ทราบ' : ok ? 'ปกติ' : 'มีปัญหา');
-  return `<div class="stat" data-state="${s.key}"><div class="side l">${WING}${part('a', 'กล้อง', app, v?.cam_ok)}${part('b', 'Pi', up, v?.warn !== 'HOT')}</div>
-    <div class="word"><span class="now">${s.title}</span><span class="why">${s.hint}</span></div>
-    <div class="side r">${WING}${part('a', 'ESP32', app, v?.warn !== 'NOESP')}${part('b', 'อากาศ', app, v?.air_available)}</div></div>`;
+// ใต้แถบเลื่อน: สถานะจริงจาก heartbeat · ผู้ชมเห็นสถานะเหมือนกันแต่ขับไม่ได้
+function stateChip() { const s = robotNow(); return `<strong><i></i>${s.title}</strong><span>${state.guest ? 'ผู้ชมดูได้อย่างเดียว' : s.hint}</span>`; }
+function goHint() { const s = robotNow(); return `${s.title} ${s.hint}${s.key === 'ready' ? '' : ' ยังเปิดหน้าขับเพื่อลองต่อได้'}`; }
+// เลื่อนสุดหรือยืนยันในแผ่น: ไฟหน้าติด หุ่นหันตรง แล้วค่อยเปิดฉากไปหน้าขับ · ยกเลิกหรือกด Back กลับมา = ปุ่มไหลกลับ P
+function goDrive() {
+  if (state.guest || inDrive() || !$('.shifter')) return;
+  gear(true); robotPose();
+  setTimeout(() => { if (inDrive()) startDrive($('.shifter'), () => gear(false), async () => { await pollRobot(); return robotNow(); }); }, matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 420);
 }
 function renderHome(c) {
   const withMeters = mustRead(c);
@@ -449,30 +439,38 @@ function renderHome(c) {
   const latest = c.d.readings.filter(x => x.status !== 'rejected').reduce((a, x) => !a || x.captured_at > a.captured_at ? x : a, null);
   const airR = c.d.readings.filter(x => x.air?.eco2_ppm != null).reduce((a, x) => !a || x.captured_at > a.captured_at ? x : a, null);
   const lm = latest && L.readingMeterId(latest, mIdx), money = c.bills.map(b => b.inv ? Number(b.inv.total_baht) : b.total).filter(x => x != null);
-  const tile = (ic, big, small, attrs = '') => `<${attrs ? 'button type="button"' : 'div'} class="tile" ${attrs}><span>${icon(ic)}</span><b>${big}</b><em>${small}</em></${attrs ? 'button' : 'div'}>`;
-  const val = latest && (latest.confirmed_value ?? latest.value);
-  return `<section class="page home"><h1>ภาพรวม${c.d.settings.dorm_name ? ' ' + esc(c.d.settings.dorm_name) : ''}</h1>
-  <div class="show3d">
-    <div class="studio" id="robot-slot">${robotSpots()}</div>
-    <section class="pnl p-job" aria-label="ความคืบหน้ารอบบิล"><div class="p-top">${roomGauge(captured, total)}<div><h2>งานรอบนี้</h2><p>ตัดรอบ ${L.dateTh(c.range.to)}</p><strong>อ่านครบ ${captured} จาก ${total} ห้อง</strong></div></div><div class="rows">${cycleSteps(c, { total, captured, pendingInCycle, ready, blocked })}</div></section>
-    <div class="st-mid" id="state-chip" role="status">${stateChip()}</div>
-    <section class="pnl p-bot" id="dev-readout" aria-label="สถานะหุ่น">${deviceReadout()}</section>
-  </div>
-  <div class="tiles">
-    ${tile('review', `${c.queue.length} <small>ค่า</small>`, c.queue.length ? 'รอยืนยัน' : 'ไม่มีค่าค้างยืนยัน', 'data-page="review"')}
-    ${latest ? tile(lm ? mIdx.get(lm).type : latest.meter_type || 'camera', val == null ? 'อ่านไม่ออก' : num(val), `ล่าสุด ${esc(lm ? meterLabel(lm) : 'ยังไม่ผูกมิเตอร์')}`, `data-page="review" data-reading="${latest.id}"`) : tile('camera', '—', 'ยังไม่มีค่าที่ถ่าย')}
-    ${tile('cloud', airR ? `${num(airR.air.eco2_ppm, 0)} <small>ppm eCO₂</small>` : '—', airR ? `${airR.air.temp_c != null ? num(airR.air.temp_c, 1) + ' °C ' : ''}เมื่อ ${L.dateTh(L.bkkDate(airR.captured_at))}` : 'ยังไม่มีค่าอากาศ')}
-    ${tile('baht', money.length ? baht(money.reduce((a, x) => a + x, 0)) : '—', money.length ? `${c.bills.every(b => b.inv || b.state === 'vacant') ? 'ยอดบิล' : 'ยอดที่คิดได้'} ${money.length} จาก ${c.bills.filter(b => b.inv || b.state !== 'vacant').length} ห้อง` : 'บิลรอบนี้ยังคิดไม่ได้', 'data-page="bills"')}
-  </div>
-  ${hasDemo() ? `<div class="demo-note">${icon('alert')}<span>ฐานข้อมูลนี้มีข้อมูลตัวอย่าง (ห้อง 101–110 · หุ่น DEMO-01) ปนอยู่ · ลบได้ก่อนใช้กับหอจริง ดูหน้าตั้งค่า</span></div>` : ''}
-  ${onboarding(c)}
-  <div class="grid ${others ? 'two-col' : ''}">
-    <div class="card card-pad"><div class="card-head"><div><h2>ต้องดูก่อน</h2><p>สิ่งที่อาจทำให้บิลคลาดเคลื่อน</p></div><button class="text-link" data-page="review">ไปหน้ายืนยัน →</button></div>
-      ${attentionPanel(items)}</div>
-    ${others ? `<div class="card card-pad"><div class="card-head"><div><h2>หุ่นทุกตัว</h2><p>สถานะจากการซิงก์ครั้งล่าสุด</p></div></div>${devicePanel()}</div>` : ''}
-  </div>
-  ${roomBoard(c)}
-  </section>`;
+  const val = latest && (latest.confirmed_value ?? latest.value), shown = !latest ? '—' : val == null ? 'อ่านไม่ออก' : num(val), q = c.queue.length, s = robotNow();
+  const billed = c.bills.filter(b => b.inv || b.state !== 'vacant').length, final = c.bills.every(b => b.inv || b.state === 'vacant');
+  const sheet = (id, title, body) => `<dialog id="${id}" aria-labelledby="${id}-t"><header><h2 id="${id}-t">${title}</h2><button type="button" class="shut" data-shut aria-label="ปิด">${icon('close')}</button></header>${body}</dialog>`;
+  const waiting = `<button type="button" class="quick" data-page="review"><i>${icon('review')}</i><span>รอยืนยันค่า<b>${q ? `${q} ค่า` : 'ไม่มีค้าง'}</b></span>${icon('right')}</button>`;
+  const newest = `<button type="button" class="quick" data-sheet="sheet-recent"><i>${icon(lm ? mIdx.get(lm).type : 'camera')}</i><span>${lm ? `ล่าสุด ห้อง ${esc(mIdx.get(lm).room_id)}` : 'ค่าล่าสุด'}<b>${shown}</b></span>${icon('right')}</button>`;
+  const ticks = Math.min(total, 24), lit = total ? Math.floor(captured / total * ticks) : 0;                 // หอใหญ่: ขีดไม่เกิน 24 ไม่ให้บางจนมองไม่เห็น
+  return `<section class="page home"><h1 class="sr">หน้าหลัก${c.d.settings.dorm_name ? ' ' + esc(c.d.settings.dorm_name) : ''}</h1>
+  <section class="deck" data-state="${s.key}" aria-label="หุ่น ARIA">
+    <div class="atrium" aria-hidden="true"><div class="vault"></div><div class="ground"></div><div class="runway"></div></div>
+    ${archway()}
+    <div id="robot-slot" class="display"><div class="orbitpad"></div><div class="shadow"></div><div class="beacons"><i></i><i></i></div></div>
+    <section class="readings" aria-label="ความคืบหน้ารอบบิล">
+      <button type="button" class="cap" data-sheet="sheet-cycle">${icon('camera')}<span>งานรอบนี้</span>${icon('right')}</button>
+      <div class="quantity">${captured}<small> / ${total}</small><span class="roomunit">ห้อง</span></div><div class="ticks" aria-hidden="true">${Array.from({ length: ticks }, (_, i) => `<i class="${i < lit ? 'full' : ''}"></i>`).join('')}</div><div class="subcap">${total ? 'อ่านมิเตอร์แล้ว' : 'ยังไม่มีห้องที่ต้องอ่าน'}</div>
+    </section>
+    <section class="systems" id="dev-readout" aria-label="สถานะหุ่น">${deviceReadout()}</section>
+    <div class="consolebar">${waiting}
+      <div class="ignition"><button type="button" class="shifter" data-sheet="sheet-go" aria-label="เริ่มขับ เปิดหน้าขับ" aria-describedby="state-chip" ${state.guest ? 'disabled' : ''}><span class="fill"></span><span class="knob">${icon(state.guest ? 'lock' : 'wheel')}</span><span class="slideword">${state.guest ? 'โหมดผู้ชม' : 'เลื่อนเพื่อเริ่มขับ'}</span><span class="driveend">${icon('swipe')}<b>D</b></span></button>
+      <div class="gear" id="state-chip" role="status">${stateChip()}</div></div>
+      ${newest}</div>
+    ${sheet('sheet-robot', 'สถานะหุ่น', `<div id="dev-detail">${deviceDetail()}</div>`)}
+    ${sheet('sheet-cycle', 'งานรอบนี้', `<p>ตัดรอบ ${L.dateTh(c.range.to)}</p>${cycleSteps(c, { total, captured, pendingInCycle, ready, blocked })}${fact('baht', final && money.length ? 'ยอดบิล' : 'ยอดที่คิดได้', money.length ? baht(money.reduce((a, x) => a + x, 0)) : '—', '', money.length ? `${money.length} จาก ${billed} ห้อง` : 'บิลรอบนี้ยังคิดไม่ได้')}`)}
+    ${sheet('sheet-recent', 'ค่าที่อ่านล่าสุด', `<p>${latest ? L.dateTimeTh(latest.captured_at) : 'ยังไม่มีค่าที่ถ่าย'}</p>${latest ? fact(lm ? mIdx.get(lm).type : 'camera', esc(lm ? meterLabel(lm) : 'ยังไม่ผูกมิเตอร์'), shown) : ''}${fact('cloud', 'eCO₂', airR ? `${num(airR.air.eco2_ppm, 0)} ppm` : '—', '', airR ? `วัดเมื่อ ${L.dateTh(L.bkkDate(airR.captured_at))}` : 'ยังไม่มีค่าอากาศ')}${fact('temp', 'อุณหภูมิอากาศ', airR?.air.temp_c == null ? '—' : `${num(airR.air.temp_c, 1)} °C`)}${latest ? `<button type="button" class="sheetbtn" data-page="review" data-reading="${latest.id}">ดูรูปมิเตอร์ ${icon('arrow')}</button>` : ''}`)}
+    ${sheet('sheet-go', 'เปิดหน้าขับ', `<p>ต่อเข้าหุ่นจริง เครื่องนี้ต้องอยู่ Wi‑Fi เดียวกับหุ่น</p><p id="go-hint">${goHint()}</p><button type="button" class="sheetbtn" data-action="start-drive">เข้าเกียร์ D ${icon('wheel')}</button>`)}
+  </section>
+  <div class="below"><div class="quicks">${waiting}${newest}</div>
+    ${onboarding(c)}
+    <section class="todo"><div class="card-head"><h2>ต้องดูก่อน</h2>${attentionSummary(items)}</div>${attentionPanel(items)}</section>
+    ${others ? `<section><div class="card-head"><h2>หุ่นทุกตัว</h2></div>${devicePanel()}</section>` : ''}
+    ${roomBoard(c)}
+    ${hasDemo() ? `<p class="demo-note">${icon('alert')}<span>ฐานข้อมูลนี้มีข้อมูลตัวอย่างปนอยู่ ลบได้ก่อนใช้กับหอจริง ดูหน้าตั้งค่า</span></p>` : ''}
+  </div></section>`;
 }
 
 // ห้องในรอบนี้ · แผนผังอาคาร (ผู้ใช้เลือกแบบ A 29 ก.ย.) · ช่องละห้อง ไอคอนน้ำ/ไฟ:
@@ -500,7 +498,7 @@ function floorsOf(list) {
 }
 function roomBoard(c) {
   const all = c.rooms.map((r, i) => roomSummary(r, c, i));
-  if (!all.length) return `<div class="card card-pad"><div class="card-head"><div><h2>ห้องในรอบนี้</h2></div></div><div class="empty">ยังไม่มีห้องในทะเบียน · เพิ่มที่หน้า “ห้องและมิเตอร์”</div></div>`;
+  if (!all.length) return `<section class="room-board"><div class="card-head"><h2>ห้องในรอบนี้</h2></div><div class="empty">ยังไม่มีห้องในทะเบียน เพิ่มที่หน้าห้อง</div></section>`;
   const sel = all.find(x => x.r.room_id === state.homeRoom) || all.find(x => x.ms.some(m => m.dot === 'miss')) || all[0];
   const DOT_TH = { have: 'ยืนยันแล้ว', wait: 'รอยืนยัน', miss: 'ยังไม่มีค่า', off: 'ไม่ต้องอ่าน' };
   const tile = (x, side, i) => `<button class="map-room ${side} ${x.vacant ? 'vacant' : ''} ${x === sel ? 'active' : ''}" style="--i:${i + 1}" data-home-room="${esc(x.r.room_id)}" aria-pressed="${x === sel}"
@@ -512,7 +510,7 @@ function roomBoard(c) {
   const pending = !!pendingM;
   const noMeters = sel.ms.every(m => m.kind === 'none');
   const missing = sel.ms.filter(m => !sel.vacant && m.dot === 'miss').length;
-  return `<div class="card card-pad room-board"><div class="card-head"><div><h2>ห้องในรอบนี้</h2><p>กดห้องเพื่อดูค่าล่าสุด</p></div>
+  return `<section class="room-board"><div class="card-head"><div><h2>ห้องในรอบนี้</h2><p>กดห้องเพื่อดูค่าล่าสุด</p></div>
       <div class="map-legend"><span><i class="have"></i>ยืนยันแล้ว</span><span><i class="wait"></i>รอยืนยัน</span><span><i class="miss"></i>ยังไม่มีค่า</span><span><i class="off"></i>ห้องว่าง</span></div></div>
     <div class="map-layout"><div class="floors">${floorsOf(all).map(([fl, rs]) => {
       const half = Math.ceil(rs.length / 2);
@@ -524,8 +522,8 @@ function roomBoard(c) {
     <aside class="map-detail" aria-live="polite"><div class="md-head"><span class="md-no">ห้อง ${esc(sel.r.room_id)}</span>${billBadge(sel.bill)}</div>
       ${sel.ms.map(line).join('')}
       <p class="md-note">${sel.vacant ? 'ห้องว่าง · ไม่คิดบิลรอบนี้' : noMeters ? 'ห้องนี้ยังไม่มีมิเตอร์ในทะเบียน' : missing ? `ยังขาด ${missing} มิเตอร์ในรอบนี้ · ให้หุ่นถ่ายเพิ่ม` : pending ? 'มีค่ารอยืนยัน · ตรวจที่หน้ายืนยันค่า' : 'ค่าครบและยืนยันแล้ว'}</p>
-      <div class="md-actions">${pending ? `<button class="btn small primary" data-page="review" data-reading="${pendingM.id}">ไปยืนยันค่า</button>` : ''}<button class="btn small" data-page="rooms" data-room="${esc(sel.r.room_id)}">เปิดห้องนี้ ›</button></div>
-    </aside></div></div>`;
+      <div class="md-actions">${pending ? `<button class="btn small primary" data-page="review" data-reading="${pendingM.id}">ไปยืนยันค่า</button>` : ''}<button class="btn small" data-page="rooms" data-room="${esc(sel.r.room_id)}">เปิดห้องนี้</button></div>
+    </aside></div></section>`;
 }
 
 function billBadge(b) {
@@ -1359,7 +1357,7 @@ document.addEventListener('click', e => {
   else if (act === 'retire') retireMeter(a.dataset.meter);
   else if (act === 'fix-start') fixStart(a.dataset.meter);
   else if (act === 'move-out') moveOut(Number(a.dataset.id));
-  else if (act === 'start-drive') { robotPose(true); startDrive(a, () => robotPose(false), async () => { await pollRobot(); return robotNow(); }); }
+  else if (act === 'start-drive') { a.closest('dialog')?.close(); goDrive(); }
   else if (act === 'reload') location.reload();
   else if (act === 'account-menu') toggleAccountMenu();
   else if (act === 'sign-out') signOut('local');
@@ -1535,15 +1533,12 @@ async function flyToApp() {
   gate.classList.add('leaving'); $('#app').hidden = false; render(); flow?.leave();
   const E = 'cubic-bezier(.2, .7, .15, 1)', mine = [], jobs = [];
   const run = (el, kf, o) => { if (!el) return; const an = el.animate(kf, { fill: 'both', easing: E, ...o }); mine.push(an); jobs.push(an.finished); };
-  const rise = (el, from, delay, duration = 1000) => run(el, [{ opacity: 0, filter: 'blur(12px)', ...from }, { opacity: 1, filter: 'blur(0px)', transform: 'none' }], { duration, delay });
+  const rise = (el, from, delay, duration = 1000) => run(el, [{ opacity: 0, filter: 'blur(12px)', ...from }, { opacity: 1, filter: 'blur(0px)', ...(from.translate ? { translate: '0 0' } : { transform: 'none' }) }], { duration, delay });
   [...$('.gt-copy').children].forEach((el, i) => run(el, [{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'translateY(26px)' }], { duration: 360, delay: i * 40, easing: 'ease-in' }));
-  run($('#robot-slot .view'), [{ transform: 'translateX(-50%) scale(1.22)' }, { transform: 'translateX(-50%) scale(1)' }], { duration: 1700 });
-  $('#robot-slot')?.querySelectorAll('.spot').forEach(el => run(el, [{ opacity: 0 }, { opacity: 0 }], { duration: 1600 }));
-  rise($('.topbar'), { transform: 'translateY(-14px)' }, 850); rise($('.st-mid'), { transform: 'scale(.94)' }, 760, 1100);
-  rise($('.p-job'), { transform: 'translateX(-60px)' }, 820); rise($('.p-bot'), { transform: 'translateX(60px)' }, 820);
-  document.querySelectorAll('.tiles > *').forEach((el, i) => rise(el, { transform: 'translateY(44px)' }, 900 + i * 70));
-  run($('.side-nav'), [{ opacity: 0, translate: '0 70px' }, { opacity: 1, translate: '0 0' }], { duration: 1000, delay: 950 });
-  document.querySelectorAll('.home > :not(.show3d, .tiles, h1)').forEach(el => run(el, [{ opacity: 0 }, { opacity: 1 }], { duration: 600, delay: 1200 }));
+  run($('.deck .display'), [{ transform: 'translate(-50%, -50%) scale(1.22)' }, { transform: 'translate(-50%, -50%) scale(1)' }], { duration: 1700 });
+  rise($('.topbar'), { transform: 'translateY(-14px)' }, 850); run($('.notch'), [{ opacity: 0 }, { opacity: 1 }], { duration: 700, delay: 950 });
+  rise($('.readings'), { translate: '-60px 0' }, 820); rise($('.systems'), { translate: '60px 0' }, 820); rise($('.consolebar'), { translate: '0 50px' }, 950);
+  run($('.below'), [{ opacity: 0 }, { opacity: 1 }], { duration: 600, delay: 1200 });
   await Promise.all(jobs);
   mine.forEach(an => an.cancel());                         // คืนสภาพเหมือนเข้าหน้าปกติ
   gate.classList.remove('leaving'); gate.hidden = true; flow?.stop(); flow = null;

@@ -47,5 +47,7 @@ python3 -m http.server 8766 --directory aria/web
 - `js/config.js` URL + publishable key (สาธารณะ ใส่ในเบราว์เซอร์ได้) — **ห้ามใส่ service_role/secret key ในโฟลเดอร์นี้**
 - `vendor/supabase-2.117.2.js` supabase-js UMD (MIT) ฝังไว้ ไม่พึ่ง CDN ตอนเดโมที่เน็ตสนามไม่แน่นอน
 - `css/styles.css` + `css/theme.css` คัดลอกจากต้นแบบ ARIA Orbit · `css/app.css` ส่วนเพิ่ม
-- `css/pages.css` + `js/pages.js` + `js/notch.js` หน้าตาของสี่หน้า ยืนยันค่า บิล ห้อง ตั้งค่า (26 ธ.ค. 2026 · ย้ายจาก [`design/aria-drive-prototype`](../../design/aria-drive-prototype)) · ทุกกฎอยู่ใต้ `body.pg` หน้าหลักจึงไม่เปลี่ยน · `render()` เรียก `pageLife.before()` / `after()` ไม่แตะข้อมูล · แสงกลางวัน/กลางคืนจำใน `localStorage` คีย์ `aria.light` (เริ่มที่กลางคืน)
-- `fonts/kanit-*.woff2` Kanit (OFL 1.1 · `fonts/OFL-Kanit.txt`) ใช้ในสี่หน้านี้
+- `css/pages.css` + `js/pages.js` + `js/notch.js` แสง แถบบน เมนู notch ของทุกหน้า และหน้าตาของหน้ายืนยันค่า บิล ห้อง ตั้งค่า (26 ธ.ค. 2026 · ย้ายจาก [`design/aria-drive-prototype`](../../design/aria-drive-prototype)) · ทุกกฎอยู่ใต้ `body.pg` ให้ชนะ CSS รุ่นเก่า · `render()` เรียก `pageLife.before()` / `after()` ไม่แตะข้อมูล · แสงกลางวัน/กลางคืนจำใน `localStorage` คีย์ `aria.light` (เริ่มที่กลางคืน)
+- `css/home.css` + `js/deck.js` + `js/robot.js` หน้าหลัก: ฉากหุ่นเต็มจอ แถบเลื่อนเข้าเกียร์ D (เลื่อนสุด = เปิดหน้าขับจริงผ่าน `js/start.js` · แตะหรือกดคีย์บอร์ด = ถามยืนยันก่อน) และแผ่นงานด้านล่าง · ภาพหุ่นกลางวัน `img/r5/day-*.webp` กลางคืนแยกตามสถานะ on/warn/off
+- `js/drive-state.js` ตัดสินว่าหุ่นพร้อมขับไหมจาก heartbeat
+- `fonts/kanit-*.woff2` Kanit (OFL 1.1 · `fonts/OFL-Kanit.txt`) ใช้ทุกหน้าหลังเข้าสู่ระบบ
