@@ -36,7 +36,7 @@ button{touch-action:manipulation}
 .chip.mode.mission,.chip.warn{color:var(--warn)}.chip.mode.lost,.chip.bad,.chip.bad b{color:var(--bad)}
 .chip.mode.mission::before{background:var(--warn)}.chip.mode.lost::before{background:var(--stop)}
 /* เซนเซอร์อากาศ: ผลสรุปก่อน แล้วระดับ AQI แล้วค่าละเอียด · กดเพื่อดูทั้งหมด */
-.air-overview{position:absolute;left:var(--gap);top:calc(100% + 8px);display:grid;grid-template-columns:1fr 1fr;grid-template-areas:"sum sum" "aqi aqi" "tmp hum" "co2 voc";gap:12px 14px;width:218px;min-height:0;margin:0;padding:14px 18px 16px;border:0;border-radius:26px;background:var(--card)!important;box-shadow:var(--lift);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);color:var(--ink);text-align:left}
+.air-overview{position:absolute;left:var(--gap);top:calc(100% + 8px);display:grid;grid-template-columns:1fr 1fr;grid-template-areas:"sum sum" "aqi aqi" "tmp hum" "co2 voc" "more more";gap:12px 14px;width:218px;min-height:0;margin:0;padding:14px 18px 16px;border:0;border-radius:26px;background:var(--card)!important;box-shadow:var(--lift);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);color:var(--ink);text-align:left}
 .air-summary{grid-area:sum;display:flex;align-items:baseline;justify-content:space-between;font-size:15px;font-weight:400;color:var(--ink)!important}
 .air-summary strong{margin:0;font-size:21px;font-weight:500;color:var(--good)!important}.air-dot{display:none}
 .air-metric{display:flex;flex-direction:column;gap:1px;min-width:0}
@@ -61,19 +61,11 @@ button{touch-action:manipulation}
 .vignette{display:none}
 /* เฟดขอบเข้าหาสีธีม */
 .vision-panel::after{content:"";position:absolute;inset:0;pointer-events:none;background:
- linear-gradient(rgb(var(--scrim)/.72),rgb(var(--scrim)/.4) 7%,rgb(var(--scrim)/0) 17%),
- linear-gradient(to top,rgb(var(--scrim)/.6),rgb(var(--scrim)/.25) 8%,rgb(var(--scrim)/0) 20%),
- linear-gradient(to right,rgb(var(--scrim)/.45),rgb(var(--scrim)/0) 9%),
- linear-gradient(to left,rgb(var(--scrim)/.45),rgb(var(--scrim)/0) 9%)}
+ linear-gradient(to top,rgb(var(--scrim)/.3),rgb(var(--scrim)/0) 9%)}   /* เหลือแค่ขอบล่างบางๆ: ตัวหนังสือมีขอบเรืองของตัวเอง ภาพกล้องจึงไม่ต้องจาง */
 .camera-offline{padding:0;background:var(--page);color:var(--ink)}
 .camera-offline span{color:var(--acc)}.camera-offline strong{font-weight:500}.camera-offline small{font-size:14px;color:var(--mut)}
 .vision-heading{display:none}   /* กล้องหลุดมีทั้งในสถานะด้านบนและข้อความกลางจอ */
 /* ความเร็วสด: บอกแหล่งค่าใต้ตัวเลขเสมอ */
-#speed{position:absolute;z-index:6;left:50%;top:14px;translate:-50% 0;min-width:170px;text-align:center;line-height:1;pointer-events:none;color:var(--ink);text-shadow:0 0 6px rgb(var(--scrim)),0 0 18px rgb(var(--scrim))}
-.chips{text-shadow:0 0 6px rgb(var(--scrim)),0 0 14px rgb(var(--scrim))}
-#speed b{display:block;font-size:clamp(54px,5.400vw,78px);font-weight:400;letter-spacing:-.01em;font-variant-numeric:tabular-nums}
-#speed span{display:block;font-size:15px;line-height:1.3}#speed small{display:block;margin-top:2px;font-size:13px;line-height:1.35;color:var(--mut)}
-#speed.lost b{color:var(--mut)}#speed[data-src=cmd] small{color:var(--warn);font-weight:500}
 #zoom-seg{position:relative}.zoom-tag{position:absolute;left:auto;right:0;top:auto;bottom:calc(100% + 6px);transform:none;padding:3px 10px;border:0;border-radius:99px;background:var(--card);backdrop-filter:none;color:var(--ink);font-size:13px;font-weight:400}
 .roi{border-color:var(--acc)}.roi-tag{color:#fff;background:#211936d9;padding:2px 8px;border-radius:6px;top:-28px}
 .roi:not(.edit)[style*="width: 100%"][style*="height: 100%"]{display:none}
@@ -173,8 +165,6 @@ button{touch-action:manipulation}
 .estop:active{transform:scale(.97);box-shadow:none;background:#a81530}
 .estop .estop-icon{width:18px;height:18px;border:0;border-radius:3px;background:#fff;font-size:0}
 .estop span:not(.estop-icon){font-size:19px;font-weight:500}.estop small{display:none}
-.toast{top:calc(var(--bar) + 132px);padding:10px 20px;border:0;border-radius:24px;background:var(--solid);backdrop-filter:none;box-shadow:var(--lift);color:var(--ink);font-size:14px}
-.toast.good{background:#0c7d57;color:#fff}.toast.warn{background:#8f5200;color:#fff}.toast.bad{background:var(--stop);color:#fff}
 [data-driveui=joy][data-joyside=right] .drive-panel{left:auto;right:var(--gap)}
 [data-driveui=joy][data-joyside=right] .task-panel{right:auto;left:var(--gap)}
 
@@ -256,22 +246,19 @@ body:has(#emergency-screen:not([hidden])) :is(.hud,.drive-panel,.task-panel,.vis
 /* ── liquid glass: ใส เห็นภาพกล้องผ่านทุกแผง · ขอบรับแสงและหักภาพ (--lens จาก drive-lux.js) ── */
 :root{--tint:.2;--rim:inset 0 0 0 1px #ffffff8c,inset 0 1.500px 1px #fff,inset 0 -1px 1px #ffffffb3,inset 0 0 18px #ffffff59;--halo:0 0 3px rgb(var(--scrim)),0 0 10px rgb(var(--scrim)/.9)}
 :root[data-theme=night]{--tint:.46;--rim:inset 0 0 0 1px #ffffff38,inset 0 1.500px 1px #ffffffa6,inset 0 -1px 1px #ffffff4d,inset 0 0 18px #cdb3ff29}
-.axes,.air-overview,.review-card,.sheet,.toast,#zoom-seg,.pad-foot,.dial-presets,.pad-grid,.dock-btn.tog:not(.on),#park-btn{background:rgb(var(--scrim)/var(--tint))!important;box-shadow:var(--rim),0 10px 30px #2a155426!important;-webkit-backdrop-filter:blur(3px) saturate(1.5);backdrop-filter:var(--lens,blur(0)) blur(2.500px) saturate(1.5);text-shadow:var(--halo);--mut:color-mix(in srgb,var(--ink) 82%,transparent);--sunk:rgb(var(--scrim)/.42)}
+.axes,.air-overview,.review-card,.sheet,#zoom-seg,.pad-foot,.dial-presets,.pad-grid,.dock-btn.tog:not(.on),#park-btn{background:rgb(var(--scrim)/var(--tint))!important;box-shadow:var(--rim),0 10px 30px #2a155426!important;-webkit-backdrop-filter:blur(3px) saturate(1.5);backdrop-filter:var(--lens,blur(0)) blur(2.500px) saturate(1.5);text-shadow:var(--halo);--mut:color-mix(in srgb,var(--ink) 82%,transparent);--sunk:rgb(var(--scrim)/.42)}
 [data-driveui=joy] .dial{backdrop-filter:none}
 .review{background:none;-webkit-backdrop-filter:none;backdrop-filter:none;padding-bottom:calc(var(--gap) + 80px + env(safe-area-inset-bottom))}.review-card{max-height:calc(100dvh - var(--gap) - 96px - env(safe-area-inset-bottom))}   /* เว้นแถวหยุดฉุกเฉินไว้เสมอ */
 :root .review-card,:root .sheet{--tint:.4;-webkit-backdrop-filter:blur(8px) saturate(1.4);backdrop-filter:var(--lens,blur(0)) blur(8px) saturate(1.4)}.sheet-head,.sheet .pane,.sheet .tabs{background:none}.sheet .tabs{background:var(--sunk)}
-:is(.review-btn.keep,.sheet .btn.primary,.tabs button.on,.dial-presets .on,.pad-foot .on,#zoom-seg [aria-pressed=true],.reg-pull,.btn.danger){text-shadow:none}
-.toast.good,.toast.warn,.toast.bad{--tint:.5;color:var(--ink)}.toast.good{color:var(--good)}.toast.warn{color:var(--warn)}.toast.bad{color:var(--bad)}.toast{font-weight:500}
-
+:is(.review-btn.keep,.sheet .btn.primary,.reg-pull,.btn.danger){text-shadow:none}
 #park-btn b{text-shadow:none}
 :root[data-theme=night] :is(.review-card,.sheet){--tint:.6}
 /* เปิดตั้งค่า: เก็บแผงข้างใต้ ไม่ให้ปุ่มซ้อนกันทะลุกระจก · หยุดฉุกเฉินยังอยู่ */
 .task-panel{transition:opacity .2s}.cockpit:has(~.sheet:not([hidden])) .task-panel{opacity:0;pointer-events:none}
-#speed::before{content:"";position:absolute;z-index:-1;inset:-34px -46px -26px;background:radial-gradient(closest-side,rgb(var(--scrim)/.6) 30%,rgb(var(--scrim)/0))}
 
 /* ── ตอนเปิดฉาก: แผงเลื่อนเข้าจากขอบ หลังโลโก้เปิดเห็นภาพกล้อง ── */
 .arriving .viewport{transform:scale(1.14)}.arriving .hud{transform:translateY(-100%)}
-.arriving .drive-panel,.arriving .vision-heading{transform:translateX(-60px);opacity:0}.arriving .task-panel{transform:translateX(60px);opacity:0}.arriving .safe{transform:translateY(60px);opacity:0}.arriving #speed{opacity:0}
+.arriving .drive-panel,.arriving .vision-heading{transform:translateX(-60px);opacity:0}.arriving .task-panel{transform:translateX(60px);opacity:0}.arriving .safe{transform:translateY(60px);opacity:0}
 .arrived .viewport{transition:transform 1.3s cubic-bezier(.16,.8,.2,1)}
 .arrived :is(.hud,.drive-panel,.task-panel,.safe,.vision-heading,#speed){transition:transform .7s cubic-bezier(.16,.8,.2,1),opacity .5s}
 .arrived .drive-panel{transition-delay:.06s}.arrived .task-panel{transition-delay:.12s}.arrived .safe{transition-delay:.18s}
@@ -284,10 +271,8 @@ body:has(#emergency-screen:not([hidden])) :is(.hud,.drive-panel,.task-panel,.vis
 /* ── มือถือแนวนอน ── */
 @media (max-height:530px) and (min-width:600px){
  :root,[data-big="1"]{--bar:40px;--gap:12px;--disc:min(var(--joy),40svh);--axis:84px;--rail:92px;--shut:66px}
- .hud{flex-wrap:nowrap;gap:0 16px;padding:0 6px 0 12px}.brand-mark{width:58px;height:30px}.chips{gap:14px}.chip,.chip.mode,.chip.mode.idle,.chip.mode.mission,.chip.mode.lost{font-size:12px}
+ .hud{flex-wrap:nowrap;gap:0 16px;padding:0 6px 0 12px}.brand-mark{width:58px;height:30px}
  .hud-r .icon{height:36px;min-width:36px;padding:0 8px}.settings-label{display:none}
- .air-overview{top:calc(100% + 4px);width:172px;grid-template-areas:"sum sum" "tmp hum";gap:4px 10px;padding:8px 14px 9px;border-radius:20px}.air-metric:nth-child(-n+4){display:none}.air-summary{font-size:13px}.air-summary strong{font-size:16px}.air-metric small{font-size:12px}.air-metric b{font-size:16px}
- #speed{top:6px}#speed b{font-size:42px}#speed span{font-size:12px}#speed small{font-size:11px;margin:0}.toast{top:96px}
  .drive-panel,.pad{gap:10px}.pad-foot button,.dial-presets button{min-height:34px;width:46px;font-size:13px}
  .task-panel,.task-panel.panel{grid-template-columns:auto 72px 72px;gap:8px 6px}.axes{--rig:158px;grid-template-columns:36px 1fr 1fr 36px;margin-right:2px;padding:8px 6px 0;border-radius:26px}.cam-lbl{font-size:13px}.cam-row b,.cam-row.off b{font-size:13px}.cam-step{width:36px;height:42px}.axes [data-cam]{min-height:38px;font-size:13px}
  #zoom-seg button{width:36px;height:34px;font-size:13px}.dock-btn.cap b{margin-top:2px;font-size:12px}.dock-btn.tog,.dock-btn.tog.on{width:72px;height:52px;border-radius:18px;font-size:12px}.dock-btn.tog .ico{height:22px;margin:0}.dock-btn.tog .ico::before{width:20px;height:20px}
@@ -304,21 +289,16 @@ body:has(#emergency-screen:not([hidden])) :is(.hud,.drive-panel,.task-panel,.vis
 /* ── แนวตั้ง: ภาพอยู่บน ปุ่มอยู่ล่าง · P กับหยุดฉุกเฉินเต็มความกว้างล่างสุด ── */
 @media (max-width:1000px) and (orientation:portrait){
  .viewport{--h:max(60dvh,56.250vw);width:calc(var(--h)*1.7778);height:var(--h)}
- .vision-panel::after{background:linear-gradient(rgb(var(--scrim)/.8),rgb(var(--scrim)/.5) 8%,rgb(var(--scrim)/0) 20%),linear-gradient(to top,rgb(var(--scrim)) 40%,rgb(var(--scrim)/0) 54%),linear-gradient(to right,rgb(var(--scrim)/.4),rgb(var(--scrim)/0) 8%),linear-gradient(to left,rgb(var(--scrim)/.4),rgb(var(--scrim)/0) 8%)}
+ .vision-panel::after{background:linear-gradient(to top,rgb(var(--scrim)) 39.5%,rgb(var(--scrim)/0) 45%)}
  .safe,[data-driveui=joy][data-joyside=right] .safe{left:var(--gap);right:var(--gap);translate:none}.estop,[data-big="1"] .estop{flex:1}
  .drive-panel,.drive-panel.panel,.task-panel,.task-panel.panel{bottom:calc(var(--gap) + 82px + env(safe-area-inset-bottom))}
  .sheet{bottom:calc(var(--gap) + 82px + env(safe-area-inset-bottom))}
- #speed{top:calc(var(--bar) + 16px)}
 }
 @media (max-width:600px) and (orientation:portrait){
- :root,[data-big="1"]{--bar:calc(146px + env(safe-area-inset-top));--gap:12px;--disc:min(var(--joy),44vw);--axis:86px;--rail:92px;--shut:70px}
+ :root,[data-big="1"]{--bar:calc(62px + env(safe-area-inset-top));--gap:12px;--disc:min(var(--joy),44vw);--axis:86px;--rail:92px;--shut:70px}
  .hud{gap:5px 12px;padding:env(safe-area-inset-top) 12px 0}.brand-mark{width:76px;height:40px}.settings-label{display:none}
- .chips{order:8;flex-basis:100%;gap:16px;padding:0}.chip,.chip.mode,.chip.mode.idle,.chip.mode.mission,.chip.mode.lost{padding:0;font-size:13px}
- .hud{flex-wrap:wrap;align-content:flex-start;height:auto}
- .air-overview{left:12px;right:12px;width:auto;grid-template-columns:auto repeat(4,auto);grid-template-areas:"sum tmp hum co2 voc";justify-content:space-between;align-items:center;gap:0 8px;padding:8px 14px;border-radius:20px}.air-metric:nth-child(4){display:none}
- .air-summary{flex-direction:column;align-items:flex-start;gap:1px;font-size:12px}.air-summary strong{font-size:17px;line-height:1.25}.air-metric small{font-size:12px}.air-metric i{display:none}.air-metric b{font-size:16px;line-height:1.3}
+ .brand{display:none}
  .camera-offline span{font-size:36px}.camera-offline small{font-size:13px}
- #speed{top:calc(var(--bar) + 8px);min-width:130px}#speed b{font-size:42px}#speed span{font-size:13px}#speed small{font-size:12px}.toast{top:calc(var(--bar) + 104px);width:max-content}
  .drive-panel,.drive-panel.panel{min-width:0}.pad-grid{padding:5.500%;border-radius:50%}.pad-foot button{min-height:40px;font-size:14px}
  .task-panel,.task-panel.panel{min-width:0;grid-template-columns:86px 86px;grid-template-areas:"axes axes" "zoom zoom" "cap cap" "suc bru";gap:10px 6px}
  .dial-presets button,.pad-foot button{width:50px}
@@ -328,10 +308,81 @@ body:has(#emergency-screen:not([hidden])) :is(.hud,.drive-panel,.task-panel,.vis
  .sheet{top:12px;left:8px;right:8px;height:auto;max-height:none}
 }
 @media (max-width:600px) and (orientation:portrait) and (max-height:760px){
- :root,[data-big="1"]{--bar:calc(140px + env(safe-area-inset-top));--rail:80px;--shut:56px}
+ :root,[data-big="1"]{--bar:calc(62px + env(safe-area-inset-top));--rail:80px;--shut:56px}
  .dial-presets button{width:47px}#park-btn{width:56px;height:56px}#park-btn b{width:44px;height:44px}.estop,[data-big="1"] .estop{height:56px;min-height:56px}
  .drive-panel,.drive-panel.panel,.task-panel,.task-panel.panel{bottom:calc(var(--gap) + 66px + env(safe-area-inset-bottom))}
- .task-panel,.task-panel.panel{gap:6px}#zoom-seg button{height:34px}.dock-btn.cap b{margin-top:0;font-size:12px}.dock-btn.tog,.dock-btn.tog.on{height:44px;font-size:12px}.dock-btn.tog .ico{height:18px}.dock-btn.tog .ico::before{width:17px;height:17px}.axes{--rig:124px}.axes [data-cam]{min-height:34px}#speed{left:88px;right:auto;translate:-50%}
+ .task-panel,.task-panel.panel{gap:6px}#zoom-seg button{height:34px}.dock-btn.cap b{margin-top:0;font-size:12px}.dock-btn.tog,.dock-btn.tog.on{height:44px;font-size:12px}.dock-btn.tog .ico{height:18px}.dock-btn.tog .ico::before{width:17px;height:17px}.axes{--rig:124px}.axes [data-cam]{min-height:34px}
 }
 @media (prefers-reduced-motion:reduce){.arrived *{transition:none!important}#suction.on .ico::before,#brush.on .ico::before{animation:none}}
 @media (prefers-reduced-transparency:reduce){:root{--card:var(--solid);--tint:.97!important}.review-card,.sheet{--tint:.98}}
+
+/* ── แถบบน: โลโก้กับความเร็วลอยบนภาพไม่มีกรอบ · ปุ่มสถานะวงเดียว (แนวไอคอนสถานะรวมของ iPhone Duo) กับปุ่มอากาศเป็นกระจกชุดเดียวกับแผงอื่น ── */
+.hud{z-index:9}
+#status-btn,#air-btn,.alerts>*{--tint:.52;background:rgb(var(--scrim)/var(--tint));box-shadow:var(--rim),0 10px 30px #2a155426;-webkit-backdrop-filter:blur(6px) saturate(1.5);backdrop-filter:blur(6px) saturate(1.5)}
+:root[data-theme=night] :is(#status-btn,#air-btn,.alerts>*){--tint:.66}
+.brand{position:absolute;left:var(--gap);top:calc(12px + env(safe-area-inset-top));height:54px;min-width:0;padding:0}
+:root[data-theme=night] .brand{--acc:#fff}
+.brand-mark{filter:drop-shadow(0 0 1px rgb(var(--scrim))) drop-shadow(0 0 5px rgb(var(--scrim)))}
+.readout{position:absolute;left:50%;top:calc(10px + env(safe-area-inset-top));translate:-50% 0;pointer-events:none}
+#speed{text-align:center;line-height:1;color:var(--ink);text-shadow:0 0 2px rgb(var(--scrim)),0 0 5px rgb(var(--scrim)),0 0 12px rgb(var(--scrim))}
+#speed b{display:block;font-size:clamp(54px,5.400vw,78px);font-weight:400;letter-spacing:-.01em;font-variant-numeric:tabular-nums}
+#speed :is(span,small){text-shadow:0 0 1px rgb(var(--scrim)),0 0 2px rgb(var(--scrim)),0 0 4px rgb(var(--scrim)),0 0 7px rgb(var(--scrim)),0 0 7px rgb(var(--scrim))}
+#speed span{display:block;font-size:15px;font-weight:500;line-height:1.3}#speed small{display:block;margin-top:2px;font-size:13px;font-weight:500;line-height:1.35;color:var(--ink)}
+#speed.lost b{color:var(--mut)}#speed[data-src=cmd] small{color:var(--warn);opacity:1}
+/* ปุ่มสถานะ: วงนอก = พร้อมหรือไม่ · พัด = ข้อมูลจากหุ่นมาลื่นแค่ไหน · สี่จุด = Pi ESP32 กล้อง อากาศ */
+.corner{position:absolute;right:var(--gap);top:calc(12px + env(safe-area-inset-top));display:flex;gap:10px;pointer-events:auto}
+.status{--tone:var(--mut)}
+.status[data-state=ready]{--tone:var(--good)}.status[data-state=warn]{--tone:var(--warn)}.status[data-state=lost]{--tone:var(--bad)}
+#status-btn,#air-btn{position:relative;z-index:1;display:grid;place-items:center;width:66px;height:66px;margin:0;padding:0;border:0;border-radius:50%;color:var(--ink);cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform .35s cubic-bezier(.22,1.4,.36,1)}
+#status-btn:active,#air-btn:active{transform:scale(.93)}:is(#status-btn,#air-btn):focus-visible{outline:3px solid var(--acc);outline-offset:3px}
+.glyph{width:52px;height:52px;fill:none;stroke-linecap:round;overflow:visible}
+.gl-track,.gl-ring{stroke-width:3.4}.gl-track{stroke:currentColor;opacity:.2}
+.gl-ring{stroke:var(--tone);stroke-dasharray:100 200;transition:stroke .3s,stroke-dasharray .7s cubic-bezier(.22,1,.36,1)}
+.status[data-state=wait] .gl-ring{stroke:var(--acc);stroke-dasharray:26 200;animation:gl-sweep 1.5s ease-in-out infinite alternate}@keyframes gl-sweep{to{stroke-dashoffset:-74}}
+.status[data-state=lost] .gl-ring{stroke-dasharray:0 200;opacity:0}.status[data-state=lost] .gl-track{stroke:var(--bad);opacity:.75}
+.gl-fan{stroke:currentColor;stroke-width:3.2}.gl-fan :first-child{fill:currentColor;stroke:none}.gl-fan>*{opacity:.22;transition:opacity .25s}
+.status[data-bars="1"] .gl-fan>:nth-child(1),.status[data-bars="2"] .gl-fan>:nth-child(-n+2),.status[data-bars="3"] .gl-fan>*{opacity:1}
+.gl-cut{stroke:var(--bad);stroke-width:3.2;opacity:0;transition:opacity .25s}.status[data-bars="0"][data-state=lost] .gl-cut{opacity:1}
+.gl-dots circle{fill:currentColor;opacity:.25;transition:fill .3s,opacity .3s}.gl-dots .ok{fill:var(--good);opacity:1}.gl-dots .bad{fill:var(--bad);opacity:1}
+/* ปุ่มอากาศ: ลมในวงห้าขีด ขีดที่ติด = AQI 1–5 สีตามระดับ · กดแล้วค่อยกางค่าทั้งหมด */
+.airbox{--tone:var(--mut)}.airbox[data-tone=good]{--tone:var(--good)}.airbox:is([data-tone=warm],[data-tone=warn]){--tone:var(--warn)}.airbox[data-tone=bad]{--tone:var(--bad)}
+.ag-ring{stroke:currentColor;stroke-width:3.4}.ag-ring path{opacity:.2;transition:opacity .3s,stroke .3s}.ag-ring .on{stroke:var(--tone);opacity:1}
+.ag-wind{stroke:currentColor;stroke-width:3;stroke-linejoin:round}.airbox[data-tone=offline] .ag-wind{opacity:.5}
+.corner .air-overview{--tint:.8!important;left:auto;right:0;top:calc(100% + 10px);width:290px;transform-origin:calc(100% - 109px) -40px;transition:transform .38s cubic-bezier(.22,1.15,.36,1),opacity .18s,visibility 0s}
+.airbox:not(.open) .air-overview{visibility:hidden;opacity:0;transform:scale(.3);transition:transform .2s ease-in,opacity .16s,visibility 0s .2s}
+.air-more{grid-area:more;display:grid;place-items:center;height:44px;border-radius:22px;background:rgb(var(--scrim)/.7);font-size:15px;font-weight:500}
+/* แผงที่กางจากปุ่ม: แยกแต่ละส่วนออกมาอ่านเป็นคำ แล้วต่อด้วยทางเข้าตั้งค่า */
+.status-panel{position:absolute;right:0;top:calc(100% + 10px);width:290px;padding:16px;border-radius:28px;background:rgb(var(--scrim)/.8);box-shadow:var(--rim),0 24px 60px #2a155440;-webkit-backdrop-filter:blur(14px) saturate(1.5);backdrop-filter:blur(14px) saturate(1.5);color:var(--ink);transform-origin:calc(100% - 33px) -40px;transition:transform .38s cubic-bezier(.22,1.15,.36,1),opacity .18s,visibility 0s}
+.status:not(.open) .status-panel{visibility:hidden;opacity:0;transform:scale(.3);transition:transform .2s ease-in,opacity .16s,visibility 0s .2s}
+.sp-head{margin:0 4px 8px;font-size:20px;font-weight:500;line-height:1.35;color:var(--tone)}
+.sp-list{display:grid;gap:0;margin:0 4px 14px}.sp-list>div{display:flex;align-items:center;gap:10px;min-height:33px;font-size:15px}
+.sp-list i{flex:none;width:9px;height:9px;border-radius:50%;background:currentColor;opacity:.28}.sp-list .ok i{background:var(--good);opacity:1}.sp-list .bad i{background:var(--bad);opacity:1}
+.sp-list dt{margin:0}.sp-list dd{margin:0 0 0 auto;font-weight:500;text-align:right}.sp-list .bad dd{color:var(--bad)}.sp-list .off dd{font-weight:400;opacity:.8}
+.status .hud-r{order:0;display:grid;grid-template-columns:54px 1fr;gap:8px;margin:0}
+.status .hud-r .icon{width:auto;min-width:0;height:48px;margin:0;padding:0;justify-content:center;border-radius:24px;background:rgb(var(--scrim)/.7);color:var(--ink)}
+.status .hud-r #settings-btn{background:var(--acc);color:var(--acc-ink)}.status .settings-label{display:inline;font-size:15px;font-weight:500}
+.status .hud-r .icon:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+/* ข้อความใต้ความเร็ว: โผล่เฉพาะเมื่อมีเรื่องต้องรู้ */
+.alerts{position:absolute;left:50%;top:calc(134px + env(safe-area-inset-top));translate:-50% 0;display:flex;flex-direction:column;align-items:center;gap:6px;width:max-content;max-width:calc(100vw - 24px);pointer-events:none}
+.alerts>*,.alerts>.chip.mode{--tint:.82!important;background:rgb(var(--scrim)/var(--tint))!important;max-width:100%;margin:0;padding:7px 18px;border:0;border-radius:20px;color:var(--ink);font-size:15px;font-weight:500;line-height:1.45;text-align:center;white-space:normal}
+.alerts>[hidden],.alerts>#mode:not(.show){display:none}.alerts>.mode.lost,.alerts>.bad{color:var(--bad)}.alerts>.mode.idle,.alerts>.good{color:var(--good)}.alerts>.warn,.alerts>.mode.mission{color:var(--warn)}
+#toast{position:static;transform:none;translate:none;animation:none}
+.dock-btn.cap b{padding:1px 12px;border-radius:12px;background:rgb(var(--scrim)/.72);color:var(--ink);text-shadow:none}#zoom-seg.exact .zoom-tag{display:none}
+/* แถบเลือก: แคปซูลวิ่งไปหาปุ่มที่เลือก */
+#zoom-seg,.pad-foot,.dial-presets{position:relative;--tint:.52!important}.sheet .tabs{position:relative}
+.pearl{position:absolute;left:0;top:50%;width:var(--w,0);height:calc(100% - 8px);translate:0 -50%;transform:translateX(var(--l,0));border-radius:22px;background:var(--acc);pointer-events:none}.pearl[hidden]{display:none}
+#zoom-seg button,.pad-foot button,.dial-presets button,.sheet .tabs button{position:relative;background:none;color:var(--ink);transition:color .25s}
+:is(#zoom-seg,.pad-foot,.dial-presets,.sheet .tabs) button:is(.on,[aria-pressed=true]){background:none;color:var(--acc-ink);font-weight:500;text-shadow:none}
+@media (max-height:530px) and (min-width:600px){
+ .brand{top:calc(6px + env(safe-area-inset-top));height:42px}
+ .readout{top:calc(4px + env(safe-area-inset-top))}#speed b{font-size:42px}#speed span{font-size:12px}#speed small{margin:0;font-size:12px}.alerts{top:calc(82px + env(safe-area-inset-top))}.alerts>*,.alerts>.chip.mode{padding:4px 15px;font-size:14px}
+ .corner{top:calc(6px + env(safe-area-inset-top))}#status-btn,#air-btn{width:52px;height:52px}.corner .air-overview{top:calc(100% + 6px);gap:6px 14px;padding:12px 16px;transform-origin:calc(100% - 88px) -30px}.air-metric b{font-size:18px}.glyph{width:42px;height:42px}.status-panel{top:calc(100% + 6px);padding:12px 14px;transform-origin:calc(100% - 26px) -30px}.sp-head{margin-bottom:2px;font-size:17px}.sp-list{margin-bottom:8px}.sp-list>div{min-height:27px;font-size:14px}.status .hud-r .icon{height:44px}
+}
+@media (max-width:600px) and (orientation:portrait){
+ .brand{display:flex;top:calc(8px + env(safe-area-inset-top));height:54px}.brand-mark{width:72px;height:38px}
+ .readout{top:calc(8px + env(safe-area-inset-top))}#speed b{font-size:46px}#speed span{font-size:13px}#speed small{max-width:104px;margin:0 auto;font-size:12px;line-height:1.25}
+ .corner{top:calc(8px + env(safe-area-inset-top));gap:8px}#status-btn,#air-btn{width:54px;height:54px}.corner .air-overview{transform-origin:calc(100% - 89px) -34px}.glyph{width:44px;height:44px}.alerts{top:calc(112px + env(safe-area-inset-top))}
+}
+@media (max-width:380px) and (orientation:portrait){.brand{display:none}.readout{left:var(--gap);translate:none}.dial-presets button,.pad-foot button{width:40px;font-size:13px}#zoom-seg button{width:34px}}
+@media (prefers-reduced-motion:reduce){.status-panel,.air-overview,#status-btn,#air-btn,.gl-ring{transition:none!important}.status[data-state=wait] .gl-ring{animation:none}}
+@media (prefers-reduced-transparency:reduce){#status-btn,#air-btn,.alerts>*,.status-panel{background:var(--solid)!important}}

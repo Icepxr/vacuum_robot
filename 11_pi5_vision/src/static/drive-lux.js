@@ -66,7 +66,7 @@ rel.className='row';relBtn.className='btn';relBtn.textContent='ปล่อย';
 const seg=make('div','zoom-seg',[1,2,3,5].map(z=>`<button type="button" data-z="${z}" aria-pressed="false" aria-label="ซูม ${z} เท่า">${z}×</button>`).join(''));
 seg.setAttribute('role','group');seg.setAttribute('aria-label','ซูม');tools.append(seg);seg.append($('zoom-tag'));
 seg.onclick=e=>{const b=e.target.closest('button');if(!b)return;const s=$('zoom-sl');s.value=b.dataset.z;s.dispatchEvent(new Event('input'));s.dispatchEvent(new Event('change'))};
-const paintZoom=()=>{const z=parseFloat($('zoom-v').textContent),max=+$('zoom-sl').max;seg.querySelectorAll('button').forEach(b=>{b.disabled=!(z>0)||+b.dataset.z>max;b.setAttribute('aria-pressed',Math.abs(z-b.dataset.z)<.05)})};
+const paintZoom=()=>{const z=parseFloat($('zoom-v').textContent),max=+$('zoom-sl').max;seg.querySelectorAll('button').forEach(b=>{b.disabled=!(z>0)||+b.dataset.z>max;b.setAttribute('aria-pressed',Math.abs(z-b.dataset.z)<.05)});seg.classList.toggle('exact',!!seg.querySelector('[aria-pressed=true]'))};
 new MutationObserver(paintZoom).observe($('zoom-v'),{childList:true,characterData:true,subtree:true});paintZoom();
 
 /* ── เซนเซอร์อากาศ: แถบระดับ AQI 1–5 อ่านจากเลขที่ drive.js แสดงแล้ว ── */
@@ -97,14 +97,14 @@ if(/Chrom(e|ium)\//.test(navigator.userAgent)&&!matchMedia('(prefers-reduced-tra
 
 /* ── พวงมาลัย: หมุนตามนิ้ว หรือตามอัตราเลี้ยวที่หุ่นรายงานเมื่อขับด้วยคีย์/เกมแพด ── */
 const joy=$('joy'),knob=$('knob'),turn=x=>knob.style.setProperty('--turn',`${Math.round(Math.max(-1,Math.min(1,x))*95)}deg`);
-knob.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.7"/><circle cx="12" cy="12" r="2.2"/><path d="M2.7 10a34 34 0 0 1 8 .2m2.600 0a34 34 0 0 1 8-.2M11 14l-1 7m3-7 1 7"/></svg>';
+knob.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.7"/><circle cx="12" cy="12" r="2.2"/><path d="M2.7 10a34 34 0 0 1 8 .2m2.6 0a34 34 0 0 1 8-.2M11 14l-1 7m3-7 1 7"/></svg>';
 const follow=()=>{const m=/translate\((-?[\d.e-]+)px/.exec(knob.style.transform);turn(m?m[1]/(joy.clientWidth*.3||1):0)};
 for(const e of ['pointerdown','pointermove','pointerup','pointercancel'])joy.addEventListener(e,()=>queueMicrotask(follow));
 
 /* ── ความเร็วสด ──
    v_meas (mm/s) + v_src ('enc' | 'enc+imu') = ค่าที่วัดได้ · เฟิร์มแวร์ปัจจุบันยังไม่ส่ง จึงแสดง v ซึ่งเป็นความเร็วที่สั่ง และบอกตรง ๆ ว่าไม่ใช่ค่าวัด */
 const SRC={'enc':'วัดจากล้อ','enc+imu':'วัดจากล้อ + IMU'},speed=make('div','speed','<b>—</b><span>mm/s</span><small>รอข้อมูล</small>'),[num,unit,src]=speed.children;
-cockpit.append(speed);speed.classList.add('lost');
+speed.classList.add('lost');
 let stale=0;
 const noSpeed=()=>{speed.classList.add('lost');speed.dataset.src='';num.textContent='—';unit.textContent='mm/s';src.textContent='ไม่มีข้อมูลความเร็ว'};
 addEventListener('mrc:ev',({detail:e})=>{
@@ -115,6 +115,83 @@ addEventListener('mrc:ev',({detail:e})=>{
  if(!joy.classList.contains('active'))turn(-(e.w||0)/3200);
  clearTimeout(stale);stale=setTimeout(noSpeed,700);
 });
+/* ── ปุ่มสถานะวงเดียว (แนวไอคอนรวมของ iPhone Duo) ──
+   วงนอก = พร้อมหรือไม่ · พัด = ข้อมูลจากหุ่นมาถึงจอนี้ลื่นแค่ไหน (วัดช่วงห่างของข้อมูล ไม่ใช่ความแรงไวไฟ) · สี่จุด = Pi ESP32 กล้อง อากาศ
+   กดแล้วกางเป็นแผง: อ่านแต่ละส่วนเป็นคำ ปุ่มแสง และทางเข้าตั้งค่า · แบตอยู่ในแผง เพราะเฟิร์มแวร์ยังไม่ส่งแรงดัน */
+{
+ const hud=document.querySelector('.hud'),chips=document.querySelector('.chips'),at=(deg,r=19)=>{const a=deg*Math.PI/180;return `${(24+r*Math.cos(a)).toFixed(2)} ${(24+r*Math.sin(a)).toFixed(2)}`},arc=`M${at(151)}A19 19 0 1 1 ${at(29)}`;
+ const fan=r=>{const d=r*Math.SQRT1_2;return `<path d="M${24-d} ${30-d}A${r} ${r} 0 0 1 ${24+d} ${30-d}"/>`};
+ const PARTS=[['pi','Pi'],['esp','ESP32'],['cam','กล้อง'],['air','เซนเซอร์อากาศ'],['bat','แบต']];
+ const box=make('div','status',`<button type="button" id="status-btn" aria-expanded="false" aria-controls="status-panel"><svg class="glyph" viewBox="0 0 48 48" aria-hidden="true"><path class="gl-track" d="${arc}"/><path class="gl-ring" pathLength="100" d="${arc}"/><g class="gl-fan"><circle cx="24" cy="29.4" r="2.500"/>${fan(6.6)}${fan(12)}</g><path class="gl-cut" d="M15 15 33 33"/><g class="gl-dots">${[122,100.7,79.3,58].map(a=>{const [x,y]=at(a).split(' ');return `<circle cx="${x}" cy="${y}" r="2.300"/>`}).join('')}</g></svg></button><div class="status-panel" id="status-panel" role="group" aria-label="สถานะหุ่นและตั้งค่า"><p class="sp-head"></p><dl class="sp-list">${PARTS.map(([k,n])=>`<div data-part="${k}"><i></i><dt>${n}</dt><dd></dd></div>`).join('')}</dl></div>`);
+ box.className='status';
+ const btn=box.querySelector('#status-btn'),panel=box.querySelector('.status-panel'),head=box.querySelector('.sp-head'),dots=box.querySelectorAll('.gl-dots circle');
+ const read=make('div','readout'),alerts=make('div','alerts'),mode=$('mode');read.className='readout';alerts.className='alerts';
+ const corner=make('div','corner'),airbox=make('div','airbox'),air=$('air');corner.className='corner';airbox.className='airbox';
+ hud.append(read,alerts,corner);corner.append(airbox,box);read.append(speed);panel.append(right);
+ alerts.append(mode,$('mast'),$('spin'),$('toast'));chips.hidden=true;chips.style.display='none';   // ลิงก์ แบต กล้อง: drive.js ยังเขียนค่าอยู่ แต่แสดงในแผงแทน
+ let sys=null,seen=0,tele=0,gaps=[],was='',hello=0;
+ addEventListener('mrc:ev',({detail:e})=>{
+  if(e.t!=='sys'&&e.t!=='tele')return;const t=performance.now();
+  if(e.t==='sys')sys=e;else{if(tele)gaps.push([t,t-tele]);tele=t}
+  if(!seen)queueMicrotask(paintStatus);seen=t;
+ });
+ const put=(k,cls,text)=>{const d=panel.querySelector(`[data-part=${k}]`),dd=d.lastChild;if(d.className!==cls)d.className=cls;if(dd.textContent!==text)dd.textContent=text};
+ function paintStatus(){
+  const t=performance.now();gaps=gaps.filter(g=>t-g[0]<2000);
+  const lost=mode.classList.contains('lost'),cut=mode.textContent==='ขาดการเชื่อมต่อ',pi=!!seen&&!cut,esp=pi&&!lost&&tele>0,cam=pi&&!!sys?.cam_ok,gas=pi?sys?.air:null,gap=Math.max(esp?t-tele:0,...gaps.map(g=>g[1]));
+  const state=!seen&&!cut?'wait':!pi?'lost':!sys?'wait':esp&&cam?'ready':'warn',bars=!pi?0:!esp||gap<=350?3:gap<=800?2:1;
+  const word={wait:'กำลังเชื่อมต่อ',lost:'ขาดการเชื่อมต่อ',ready:'พร้อมขับ',warn:!esp?'ESP32 ไม่ตอบ ยังขับไม่ได้':'ขับได้ แต่ไม่มีภาพกล้อง'}[state];
+  const airOk=!!gas?.available&&!gas.error,v=[[pi?'ok':state==='wait'?'':'bad',pi?['','สะดุดมาก','สะดุดบ้าง','ต่ออยู่'][bars]:state==='wait'?'กำลังต่อ':'ขาด'],
+   [esp?'ok':pi&&sys?'bad':'off',esp?(sys?.link?.age_s!=null?`${Math.round(sys.link.age_s*1000)} ms`:'ตอบแล้ว'):pi&&sys?'ไม่ตอบ':'ไม่ทราบ'],
+   [cam?'ok':pi&&sys?'bad':'off',cam?'มีภาพ':pi&&sys?'ไม่มีภาพ':'ไม่ทราบ'],
+   [airOk?'ok':gas?'bad':'off',airOk?'ทำงาน':gas?'ไม่พบ':pi&&sys?'ปิดอยู่':'ไม่ทราบ']];
+  if(box.dataset.state!==state)box.dataset.state=state;if(box.dataset.bars!==String(bars))box.dataset.bars=bars;if(head.textContent!==word)head.textContent=word;
+  v.forEach(([c,text],i)=>{put(PARTS[i][0],c,text);if((dots[i].getAttribute('class')||'')!==c)dots[i].setAttribute('class',c)});
+  const volt=pi&&/\d+(\.\d+)? V/.exec($('bat').textContent);put('bat',volt?'':'off',volt?volt[0]:'ยังวัดไม่ได้');
+  const label=`สถานะ ${word} เปิดรายละเอียดและตั้งค่า`;if(btn.getAttribute('aria-label')!==label)btn.setAttribute('aria-label',label);
+  // คำใต้ความเร็ว: มีปัญหา = ค้างไว้ · กลับมาพร้อม = บอกแวบเดียว
+  if(state!==was){if(state==='ready')hello=t+2600;was=state}
+  const show=state==='lost'||(state==='warn'&&lost)||mode.classList.contains('mission')||(state==='ready'&&t<hello&&!lost);
+  if(mode.classList.contains('show')!==show)mode.classList.toggle('show',show);
+ }
+ new MutationObserver(paintStatus).observe(mode,{childList:true,attributes:true,attributeFilter:['class']});
+ setInterval(paintStatus,400);paintStatus();
+ // ปุ่มอากาศ: drive.js ยังเขียนค่าลง #air เหมือนเดิม ปุ่มแค่อ่านระดับมาแสดง แล้วใช้ #air เป็นแผงที่กาง
+ const seg=i=>{const g=5,w=(238-4*g*2.6)/5,a=151+i*(w+g*2.6);return `<path d="M${at(a)}A19 19 0 0 1 ${at(a+w)}"/>`};
+ airbox.innerHTML=`<button type="button" id="air-btn" aria-expanded="false" aria-controls="air"><svg class="glyph" viewBox="0 0 48 48" aria-hidden="true"><g class="ag-ring">${[0,1,2,3,4].map(seg).join('')}</g><g class="ag-wind"><path d="M14 21h12.5a3.8 3.8 0 1 0-3.6-5"/><path d="M14 27h18.5a3.6 3.6 0 1 1-3.4 4.8"/><path d="M14 33h8.5"/></g></svg></button>`;
+ const airBtn=airbox.firstChild,segs=airbox.querySelectorAll('.ag-ring path');airbox.append(air);
+ const more=make('span','air-more','ดูรายละเอียด');more.className='air-more';air.append(more);
+ const paintAir=()=>{const n=+$('air-hud-aqi').textContent||0;airbox.dataset.tone=air.dataset.tone;segs.forEach((p,i)=>p.setAttribute('class',i<n?'on':''));airBtn.setAttribute('aria-label',`อากาศ ${$('air-hud-state').textContent} ${n?`AQI ${n} จาก 5 `:''}เปิดดูค่าทั้งหมด`)};
+ new MutationObserver(paintAir).observe(air,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:['data-tone']});paintAir();
+ // สองแผงกางได้ทีละอัน
+ const pops=[[box,btn],[airbox,airBtn]],open=(which,on)=>pops.forEach(([el,b])=>{const v=!!on&&el===which;el.classList.toggle('open',v);b.setAttribute('aria-expanded',v)});
+ pops.forEach(([el,b])=>{b.onclick=()=>open(el,!el.classList.contains('open'))});
+ document.addEventListener('pointerdown',e=>{if(!corner.contains(e.target))open(null)});
+ addEventListener('keydown',e=>{const p=e.key==='Escape'&&pops.find(([el])=>el.classList.contains('open'));if(p){open(null);p[1].focus()}});
+ air.addEventListener('click',()=>open(null));
+ $('settings-btn').addEventListener('click',()=>open(null));
+ // ปิดตั้งค่าแล้ว drive.js คืนโฟกัสให้ปุ่มตั้งค่า ซึ่งอยู่ในแผงที่หุบไปแล้ว จึงคืนให้ปุ่มสถานะแทน
+ new MutationObserver(()=>{if($('sheet').hidden&&!$('cockpit').inert)btn.focus({preventScroll:true})}).observe($('sheet'),{attributes:true,attributeFilter:['hidden']});
+}
+/* แคปซูลวิ่งไปหาปุ่มที่เลือก ขอบนำไปก่อนขอบตาม (สปริงตัวเดียวกับ notch ในเว็บ) */
+const still=matchMedia('(prefers-reduced-motion:reduce)');
+function pull(e,goal,w,dt){const d=e.x-goal,k=e.v+w*d,m=Math.exp(-w*dt);e.x=goal+(d+k*dt)*m;e.v=(e.v-w*k*dt)*m;return Math.abs(e.x-goal)+Math.abs(e.v)*.02}
+function glide(el){
+ const i=document.createElement('i');i.className='pearl';i.hidden=true;i.setAttribute('aria-hidden','true');el.prepend(i);
+ let raf=0,last=0,L={x:0,v:0},R={x:0,v:0};
+ const step=t=>{
+  raf=0;const b=el.querySelector('button.on,button[aria-pressed=true]');
+  if(!b||!b.offsetWidth){i.hidden=true;return}
+  const dt=Math.min(.034,Math.max(.001,(t-last)/1000)),l=b.offsetLeft,r=l+b.offsetWidth,right=l+r>L.x+R.x;last=t;let off=0;
+  if(i.hidden||still.matches){i.hidden=false;L={x:l,v:0};R={x:r,v:0}}else off=pull(L,l,right?15:26,dt)+pull(R,r,right?26:15,dt);
+  i.style.setProperty('--l',L.x.toFixed(2)+'px');i.style.setProperty('--w',Math.max(20,R.x-L.x).toFixed(2)+'px');
+  if(off>.3)raf=requestAnimationFrame(step);
+ },run=()=>{if(!raf){last=performance.now();raf=requestAnimationFrame(step)}};
+ new MutationObserver(run).observe(el,{subtree:true,attributes:true,attributeFilter:['class','aria-pressed']});
+ new ResizeObserver(run).observe(el);run();
+}
+document.querySelectorAll('#zoom-seg,.pad-foot,.dial-presets,#tabs').forEach(glide);
+
 // ปุ่ม P: ปล่อยการขับ ปิดดูดกับแปรงที่เปิดค้าง แล้วกลับหน้าเว็บ · เปิด /drive ตรงๆ ไม่มีหน้าให้กลับ จึงไม่มีปุ่ม
 const park=host?()=>host.park():history.state?.ariaWeb?()=>{
  window.dispatchEvent(new Event('blur'));
