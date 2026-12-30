@@ -110,9 +110,11 @@ def heartbeat(counts):
         disk = shutil.disk_usage(S.DATA_DIR if S.DATA_DIR.exists() else Path("/")).free // 2**20
     except OSError:
         disk = None
+    # ESP32 ไม่ตอบ = ขับไม่ได้ → สำคัญกว่าคำเตือนอื่น (ปุ่ม "เริ่มการทำงาน" บนเว็บใช้ค่านี้ · 25 ธ.ค.) · เว็บบน Pi ไม่รัน = cam_ok None
+    warn = "NOESP" if st and not (st.get("link") or {}).get("alive") else st.get("warn")
     return {"pending_rows": counts["pending_rows"], "pending_crops": counts["pending_crops"],
             "pending_decisions": counts["pending_decisions"], "app_version": os.environ.get("MRC_APP_VERSION"),
-            "disk_free_mb": disk, "clock_synced": S.clock_synced(), "warn": st.get("warn"),
+            "disk_free_mb": disk, "clock_synced": S.clock_synced(), "warn": warn,
             "cam_ok": st.get("cam_ok"), "air_available": air.get("available") if air else None,
             "cpu_temp_c": st.get("cpu_temp_c")}
 
