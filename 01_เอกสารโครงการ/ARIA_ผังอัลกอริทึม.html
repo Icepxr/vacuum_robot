@@ -1,0 +1,249 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ARIA · ผังอัลกอริทึมทั้งระบบ</title>
+  <style>
+    @font-face { font-family: Anuphan; src: url('../aria/web/fonts/anuphan-thai-wght-normal.woff2') format('woff2'); font-weight: 100 900; font-display: swap; unicode-range: U+0E00-0E7F; }
+    @font-face { font-family: Anuphan; src: url('../aria/web/fonts/anuphan-latin-wght-normal.woff2') format('woff2'); font-weight: 100 900; font-display: swap; unicode-range: U+0000-024F; }
+    :root { color-scheme: light; --ink: #192d32; --muted: #465e64; --paper: #f4f7f6; --white: #fff; --line: #cfdbda; --teal: #00675e; --focus: #7856be; }
+    * { box-sizing: border-box; }
+    body { margin: 0; color: var(--ink); background: var(--paper); font: 16px/1.6 Anuphan, system-ui, sans-serif; }
+    a { color: var(--teal); text-underline-offset: .2em; }
+    button { font: inherit; color: inherit; cursor: pointer; }
+    :focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
+    .shell { max-width: 1180px; margin: auto; padding: 0 clamp(16px, 4vw, 48px); }
+    header { color: #fff; background: #142f34; }
+    header .shell { padding-top: 35px; padding-bottom: 35px; }
+    header img { display: block; width: 122px; max-height: 45px; object-fit: contain; object-position: left; margin-bottom: 14px; }
+    h1, h2, h3, p { margin: 0; }
+    h1 { font-size: clamp(32px, 6vw, 54px); font-weight: 700; line-height: 1.16; }
+    header p { max-width: 720px; margin-top: 12px; color: #c9e2e0; }
+    header a { display: inline-block; color: #a4eee2; margin-top: 12px; }
+    main.shell { padding-top: 23px; padding-bottom: 24px; }
+    .scenarios { display: flex; flex-wrap: wrap; gap: 8px; margin: 16px 0 26px; }
+    .scenarios button, .controls button { background: var(--white); border: 1px solid var(--line); border-radius: 8px; padding: 8px 13px; font-weight: 560; }
+    .scenarios button[aria-pressed=true] { color: #fff; background: var(--teal); border-color: var(--teal); }
+    .scenario { padding: clamp(16px, 3vw, 32px); background: var(--white); border: 1px solid var(--line); border-radius: 16px; }
+    h2 { font-size: clamp(23px, 3vw, 32px); line-height: 1.25; }
+    .summary { margin-top: 7px; color: var(--muted); }
+    .flow { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(136px, 1fr); gap: 20px; padding: 5px 4px 14px; margin: 22px -4px 4px; overflow-x: auto; }
+    .flow-step { position: relative; display: flex; align-items: flex-start; }
+    .flow-step + .flow-step::before { content: '→'; position: absolute; left: -17px; top: 30px; color: var(--muted); }
+    .step { display: flex; flex-direction: column; gap: 5px; width: 100%; min-height: 100px; align-self: stretch; padding: 12px; border: 1px solid var(--line); border-radius: 9px; background: var(--tint); text-align: left; line-height: 1.4; }
+    .step[aria-pressed=true] { border-color: var(--tone); box-shadow: inset 0 0 0 2px var(--tone); }
+    .step strong { font-weight: 690; }
+    .step small { color: var(--tone); font-weight: 640; font-size: .8rem; }
+    .detail { --tone: var(--teal); border-left: 4px solid var(--tone); border-radius: 8px; background: #eef4f3; padding: 15px 19px; min-height: 164px; }
+    .detail h3 { font-size: 1.25rem; }
+    .detail p { max-width: 850px; margin: 5px 0 8px; }
+    .detail a { display: inline-block; }
+    .controls { display: flex; align-items: center; gap: 8px; margin-top: 14px; }
+    .controls button:disabled { opacity: .45; cursor: default; }
+    .position { margin-left: 4px; color: var(--muted); }
+    .next { margin-top: 26px; }
+    .next p { margin-top: 8px; color: var(--muted); }
+    .next a { display: inline-block; margin-top: 6px; }
+    footer { color: var(--muted); font-size: .9rem; padding: 12px 0 28px; }
+    @media (max-width: 600px) {
+      .flow { grid-auto-flow: row; grid-auto-columns: auto; gap: 16px; overflow: visible; }
+      .step { min-height: 62px; padding: 9px 12px; }
+      .flow-step + .flow-step::before { content: '↓'; left: 15px; top: -20px; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="shell">
+      <img src="../aria/web/img/aria-mark-light.png" alt="ARIA">
+      <h1>อัลกอริทึมทั้งระบบ</h1>
+      <p>ไล่เส้นทางจากคำสั่งขับและการถ่ายมิเตอร์ ไปจนถึงบิลและการรับเงิน เลือกเส้นทางแล้วกดแต่ละขั้นเพื่อดูเงื่อนไขและโค้ดที่รับผิดชอบ</p>
+      <a href="ARIA_อัลกอริทึมทั้งระบบ.md">อ่านอัลกอริทึมฉบับเต็ม</a>
+    </div>
+  </header>
+  <main class="shell">
+    <h2>เลือกเส้นทาง</h2>
+    <nav class="scenarios" id="scenarios" aria-label="เส้นทางในระบบ"></nav>
+    <section class="scenario" aria-labelledby="scenario-title">
+      <h2 id="scenario-title"></h2>
+      <p class="summary" id="summary"></p>
+      <div class="flow" id="flow" role="group" aria-label="ขั้นตอนตามลำดับ"></div>
+      <div class="detail" id="detail" aria-live="polite">
+        <h3 id="detail-title"></h3>
+        <p id="detail-text"></p>
+        <a id="source">เปิดไฟล์ต้นทาง</a>
+      </div>
+      <div class="controls">
+        <button type="button" id="back">← ก่อนหน้า</button>
+        <button type="button" id="forward">ถัดไป →</button>
+        <span class="position" id="position"></span>
+      </div>
+    </section>
+    <noscript><p>เปิด JavaScript เพื่อเลือกเส้นทาง หรืออ่าน <a href="ARIA_อัลกอริทึมทั้งระบบ.md">อัลกอริทึมฉบับเต็ม</a></p></noscript>
+    <section class="next" aria-labelledby="next-title">
+      <h2 id="next-title">จุดเริ่ม V2</h2>
+      <p>อ่านเอ็นโคดเดอร์และสถานะพับเสาจริงก่อน ให้ Pi ใช้ข้อมูลนั้นไปยังจุดมิเตอร์ จากนั้นเชื่อมผล OCR กับจุดที่ถ่าย และเพิ่มทางกลับแท่นเมื่อระบบชาร์จพร้อม</p>
+      <a href="ARIA_อัลกอริทึมทั้งระบบ.md#v2">ดูจุดเชื่อมและเกณฑ์ของแต่ละขั้น</a>
+    </section>
+  </main>
+  <footer class="shell">ตรวจจาก workspace วันที่ 19 พ.ย. 2569 · ฐาน Git 2cce73d</footer>
+  <script>
+    const ownerColors = {
+      'คนขับ': ['#075b72', '#e4f5fa'],
+      'Pi 5': ['#00675e', '#e1f5ee'],
+      'ESP32': ['#8b4014', '#fceee4'],
+      'Supabase': ['#624299', '#efeafb'],
+      'เจ้าของหอ': ['#74304e', '#fbeaf1'],
+      'เสนอ V2': ['#3e5189', '#e9eefb']
+    };
+
+    const scenarios = [
+      {
+        label: 'จากถ่ายถึงบิล', title: 'จากถ่ายมิเตอร์ถึงบิล',
+        summary: 'คนขับเลือกหลักฐานบน Pi แล้วเจ้าของหอยืนยันเลขก่อนนำไปคิดเงิน',
+        steps: [
+          ['ถ่ายรูป', 'คนขับ', 'หน้า /drive ขอเฟรมจากกล้องแล้วเก็บภาพเต็มไว้บน Pi ถ้ากล้องไม่มีเฟรมสดหรือเขียนไฟล์ไม่ได้จะแจ้งถ่ายไม่สำเร็จ', '../11_pi5_vision/src/capture_daemon.py#L339'],
+          ['อ่านและเตรียมรูป', 'Pi 5', 'TR หากรอบมิเตอร์ ประเมินชนิด ดัดแถบเลขให้ตรง แล้วให้ YOLO ตรวจตัวเลข ผลเข้าคิว pending แม้บางครั้งค่าอ่านว่าง', '../11_pi5_vision/src/tr_worker.py#L57'],
+          ['เก็บและเลือกห้อง', 'คนขับ', 'คนขับดูรูป เลือกห้องและชนิด แล้วกดเก็บ จึงเขียนลง readings.jsonl หากยังจับคู่ทะเบียนไม่ได้ให้ส่งต่อเป็นรายการรอผูก', '../11_pi5_vision/src/aria_store.py#L205'],
+          ['ส่งเข้าเว็บ', 'Supabase', 'Pi ส่งแถวก่อนแล้วส่ง crop แยกกัน Supabase ใช้ local_id กันบันทึกซ้ำ และบอก Pi เมื่อทะเบียนห้องเปลี่ยน', '../11_pi5_vision/src/sync_supabase.py#L120'],
+          ['ยืนยันเลข', 'เจ้าของหอ', 'คิวเตือนรูปซ้ำ ยังไม่ผูกมิเตอร์ เลขต่ำผิดปกติ หรืออ่านไม่ออก เจ้าของยืนยันหรือแก้ไขแล้วระบบบันทึกประวัติ', '../aria/web/js/logic.js#L108'],
+          ['ออกบิลและรับเงิน', 'เจ้าของหอ', 'เลือกฉบับพร้อมออกบิล อนุมัติ ส่งอีเมล และบันทึกรายการรับเงิน ยอดจ่ายถูกเทียบกับบิลฉบับปัจจุบัน', '../aria/web/js/app.js#L754']
+        ]
+      },
+      {
+        label: 'ขับและหยุด', title: 'ขับมือ ระบบดูด และการหยุด',
+        summary: 'Pi เฝ้าหน้าเว็บ และ ESP32 เฝ้าคำสั่งล้ออีกชั้น',
+        steps: [
+          ['จอยหรือคีย์บอร์ด', 'คนขับ', 'หน้าเว็บแปลงอินพุตเป็นความเร็วเดิน v และความเร็วหมุน ω ส่งทาง WebSocket ขณะกด เมื่อปล่อยให้ส่ง release', '../11_pi5_vision/src/static/drive.js#L321'],
+          ['ส่งคำสั่งซ้ำ', 'Pi 5', 'ขณะคำสั่งเว็บยังสด Pi ส่ง $V ทุก 100 ms ถ้าเว็บเงียบเกิน 300 ms ส่ง $S และหยุดส่ง $V ซ้ำ', '../11_pi5_vision/src/mrc_web.py#L227'],
+          ['คำนวณ duty ล้อ', 'ESP32', 'แยก v และ ω เป็นล้อซ้ายกับขวา ลด duty ทั้งคู่ตามสัดส่วนเมื่อเกินเพดาน แล้วใช้ช่วง kick, hold และ ramp การขับปัจจุบันยังเป็น open loop', '../src/robot/manual_core.h#L96'],
+          ['ตรวจโหลดดูดและแปรง', 'ESP32', 'เปิด blower ใหม่ได้เมื่อ duty ล้อเป็นศูนย์ พักล้อช่วงไต่รอบ และตั้ง PWM แปรงตามเพดาน เมื่อ Pi ที่เคยเชื่อมเงียบถึงเกณฑ์ 5 s ปิดดูดและแปรง', '../src/robot/manual.cpp#L67'],
+          ['หยุดเมื่อผิดเงื่อนไข', 'ESP32', 'เมื่อ $V ขาดเกิน 300 ms ล้อไล่ duty ลง ส่วน E-STOP ตัดการขับและโหลดทำความสะอาดทันที พร้อมเข้าสู่ทางพับเสาตามค่าที่รู้', '../src/robot/main.cpp#L92'],
+          ['ยืนยันก่อนขับใหม่', 'คนขับ', 'เบราว์เซอร์ที่ส่ง E-STOP พักคำสั่งจนกดรับทราบและคืนจอยเข้ากลาง ตัวล็อกนี้อยู่ในเบราว์เซอร์ ส่วน ESP32 ยังรับคำสั่งใหม่จากทางอื่นได้', '../11_pi5_vision/src/static/drive-state.js#L25']
+        ]
+      },
+      {
+        label: 'ภารกิจจาก USB', title: 'ภารกิจเดินตามเวลา',
+        summary: 'มีในเฟิร์มแวร์ผ่านคอนโซล USB และใช้เวลาวิ่งต่อจุด การวางเส้นทางเป็นงาน V2',
+        steps: [
+          ['ตั้งตำแหน่งเสา', 'ESP32', 'ตั้ง pulse ของตำแหน่งขึ้นและลงก่อนเริ่ม mis start หากยังไม่ตั้ง โปรแกรมจะปฏิเสธ', '../src/robot/mission.cpp#L72'],
+          ['เปิดดูดแล้ววิ่ง', 'ESP32', 'เริ่มดูดและแปรง รอไต่รอบ แล้ววิ่งด้วย duty ตามเวลาต่อจุดที่ตั้งไว้', '../src/robot/mission_core.h#L77'],
+          ['หยุด ยกเสา และรอ', 'ESP32', 'หยุดชุดขับและทำความสะอาด รอนิ่ง ยกเสา แล้วรอให้กลไกนิ่งก่อนส่งคำขอถ่าย', '../src/robot/mission_core.h#L80'],
+          ['ตอบผลเก็บรูป', 'Pi 5', 'Pi บันทึกรูปแล้วตอบ $K ตามหมายเลขคำขอ ผล OCR มาถึงในเหตุการณ์แยกจากผลบันทึกรูป', '../11_pi5_vision/src/capture_daemon.py#L354'],
+          ['พับและไปต่อ', 'ESP32', 'ผลถ่าย fail หรือ timeout เพิ่มตัวนับพลาดแล้วเข้าสู่การพับ พับสำเร็จจึงปล่อย PWM และทำจุดต่อไป หากการขยับเสาล้มเหลวให้ยกเลิกภารกิจ', '../src/robot/mission_core.h#L101']
+        ]
+      },
+      {
+        label: 'อ่านไม่ออก', title: 'เมื่อถ่ายได้แต่เลขยังใช้ไม่ได้',
+        summary: 'ติดตามตั้งแต่สาเหตุในตัวอ่าน ไปจนถึงวิธีแก้บนเว็บหลังบ้าน',
+        steps: [
+          ['เก็บรูปสำเร็จ', 'Pi 5', 'ภาพเต็มอยู่บน Pi แล้ว กรณีภารกิจ $K=1 ยืนยันเฉพาะผลบันทึกรูป', '../11_pi5_vision/src/capture_daemon.py#L354'],
+          ['วิเคราะห์เหตุผล', 'Pi 5', 'TR คืนเหตุอย่าง no_meter, no_strip หรือ no_digits ถ้า worker มีข้อผิดพลาดในการทำงาน ตัวเรียกใช้ cells เป็นทางสำรอง', '../11_pi5_vision/src/meter_reader.py#L273'],
+          ['เลือกเก็บหรือลองใหม่', 'คนขับ', 'คนขับเก็บรูปที่มีประโยชน์พร้อมห้องและชนิดได้แม้ค่าอ่านว่าง หรือถ่ายใหม่เมื่อภาพใช้ไม่ได้', '../11_pi5_vision/src/static/review.js#L64'],
+          ['ตรวจหลักฐาน', 'เจ้าของหอ', 'เจ้าของกรอกค่าที่อ่านจากรูปหรือปฏิเสธรายการ ก่อนยืนยัน ฐานข้อมูลตรวจมิเตอร์และขอบเขตเลขสะสมตามเวลา', '../aria/supabase/migrations/20261003000400_manual_reading_reopen.sql#L17']
+        ]
+      },
+      {
+        label: 'อินเทอร์เน็ตหลุด', title: 'เมื่อ Pi ยังทำงาน แต่เข้าอินเทอร์เน็ตไม่ได้',
+        summary: 'ถ้าหน้า /drive ยังเชื่อม Pi ผ่านเครือข่ายในพื้นที่ คนขับยังถ่ายและเก็บได้',
+        steps: [
+          ['ขับ ถ่าย และเลือกเก็บ', 'คนขับ', 'รูปและรายการ kept บันทึกลง Pi ส่วนรูปที่ยังรอเลือกอยู่ใน pending สองคิวนี้แยกกัน', '../11_pi5_vision/src/aria_store.py#L205'],
+          ['คงงานที่ส่งไม่สำเร็จ', 'Pi 5', 'sync ออกเมื่อส่งแถวล้มเหลวโดยคงข้อมูลในเครื่องไว้ ถ้าเสียระหว่างส่งรูป แถวที่รับแล้วจะไม่ต้องสร้างใหม่', '../11_pi5_vision/src/sync_supabase.py#L156'],
+          ['รับเมื่อเชื่อมต่อกลับมา', 'Supabase', 'sync รอบต่อไปรับแถวที่ค้างและตามด้วยรูป local_id ใช้กันซ้ำในการส่งกลับมาใหม่', '../aria/supabase/migrations/20260928000200_ingest.sql#L6'],
+          ['อัปเดตทะเบียน', 'Pi 5', 'เมื่อ SHA ต่างจากฉบับในเครื่องจึงดึงทะเบียนใหม่ ถ้าดึงไม่สำเร็จ ใช้ฉบับที่เก็บไว้ต่อได้', '../11_pi5_vision/src/sync_supabase.py#L77']
+        ]
+      },
+      {
+        label: 'สถานะหุ่นและจอ', title: 'ข้อมูลสถานะบนหุ่นและหน้าเว็บ',
+        summary: 'เลขมิเตอร์ สถานะลิงก์ และข้อมูลคุณภาพอากาศมาจากคนละส่วนของระบบ',
+        steps: [
+          ['อ่านอากาศ', 'Pi 5', 'อ่าน AHT21 เพื่อชดเชย ENS160 แล้วเก็บ eCO₂, TVOC, AQI, validity และเวลาไว้ให้ Pi ใช้', '../11_pi5_vision/src/air_sensor.py#L94'],
+          ['แลกข้อมูลสถานะ', 'ESP32', 'ส่ง telemetry #T เช่น duty ล้อและสถานะอุปกรณ์ ส่วน Pi ส่ง $D สำหรับข้อมูลจอ ชุดปัจจุบันยังไม่มีค่า encoder จริงใน #T', '../src/robot/comm.cpp#L163'],
+          ['เลือกหน้าจอ', 'ESP32', 'E-STOP และลิงก์มาก่อนเหตุการณ์ถ่ายและอ่าน ตามด้วยเตือนกับสถานะขับ ไอคอนเครือข่ายบอกว่า Pi มี IP', '../src/robot/tft.cpp#L204'],
+          ['แนบข้อมูลกับการอ่าน', 'Pi 5', 'เมื่อผลอ่านเลขพร้อม Pi แนบตัวอย่างอากาศล่าสุดที่มีและสถานะนาฬิกากับรายการ pending', '../11_pi5_vision/src/mrc_web.py#L244']
+        ]
+      },
+      {
+        label: 'ต่อยอด V2', title: 'จากขับมือสู่ภารกิจอัตโนมัติ',
+        summary: 'แผนเสนอสำหรับ V2 เรียงตามข้อมูลและฮาร์ดแวร์ที่แต่ละขั้นต้องใช้',
+        steps: [
+          ['วัดล้อและสถานะเสา', 'เสนอ V2', 'อ่าน encoder เพื่อรู้ความเร็วล้อจริง ค่อยเพิ่ม PID และ odometry เพิ่ม feedback พับเสาก่อนให้ภารกิจสั่งวิ่ง', '../src/robot/manual_core.h'],
+          ['คุมการเคลื่อนอย่างปลอดภัย', 'เสนอ V2', 'ให้ Pi จัดลำดับภารกิจและส่ง setpoint ผ่านทางเดิม ให้ ESP32 คุมการหยุด อุปกรณ์ และเงื่อนไขจากเซนเซอร์', '../src/robot/main.cpp#L92'],
+          ['วิ่งไปจุดและเล็ง', 'เสนอ V2', 'เริ่มจาก waypoint เดียว จับคู่กับ meter_id หยุดให้ตรวจได้ว่าอยู่ในตำแหน่งพร้อมถ่าย แล้วค่อยเพิ่มเส้นทางและการกู้คืน', '../src/robot/mission_core.h'],
+          ['เชื่อมรูปกับผลอ่าน', 'เสนอ V2', 'ใช้ job_id ที่ตามรอยได้ตั้งแต่คำขอ ผลเก็บรูป ผลอ่านเลข และการลองใหม่ ให้ข้อมูลผิดปกติเข้าคิวตรวจเดิม', '../11_pi5_vision/src/capture_daemon.py#L315'],
+          ['กลับแท่นและยืนยันชาร์จ', 'เสนอ V2', 'อ่านสถานะแบต วางแนวเข้าแท่นและตรวจสัญญาณว่าชาร์จจริง ตรวจระบบป้องกันแบตก่อนให้เริ่มชาร์จอัตโนมัติ', '../08_การคำนวณ/42_แท่นชาร์จไร้สาย_และการเข้าแท่นด้วยLiDAR_2026-11-02.md']
+        ]
+      }
+    ];
+
+    const get = id => document.getElementById(id);
+    const navigation = get('scenarios');
+    const flow = get('flow');
+    const back = get('back');
+    const forward = get('forward');
+    let activeScenario = 0;
+    let activeStep = 0;
+    let stepButtons = [];
+
+    function selectStep(index, scroll = false) {
+      const steps = scenarios[activeScenario].steps;
+      if (index < 0 || index >= steps.length) return;
+      activeStep = index;
+      const [title, owner, description, href] = steps[index];
+      get('detail').style.setProperty('--tone', ownerColors[owner][0]);
+      get('detail-title').textContent = title;
+      get('detail-text').textContent = description;
+      get('source').href = href;
+      get('position').textContent = `${index + 1} / ${steps.length}`;
+      back.disabled = index === 0;
+      forward.disabled = index === steps.length - 1;
+      stepButtons.forEach((button, i) => button.setAttribute('aria-pressed', String(i === index)));
+      if (scroll && flow.scrollWidth > flow.clientWidth) {
+        stepButtons[index].scrollIntoView({ block: 'nearest', inline: 'nearest' });
+      }
+    }
+
+    function selectScenario(index) {
+      activeScenario = index;
+      const scenario = scenarios[index];
+      get('scenario-title').textContent = scenario.title;
+      get('summary').textContent = scenario.summary;
+      Array.from(navigation.children).forEach((button, i) => button.setAttribute('aria-pressed', String(i === index)));
+      flow.replaceChildren();
+      flow.scrollLeft = 0;
+      stepButtons = scenario.steps.map(([title, owner], i) => {
+        const wrapper = document.createElement('div');
+        wrapper.className = 'flow-step';
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'step';
+        const [tone, tint] = ownerColors[owner];
+        button.style.setProperty('--tone', tone);
+        button.style.setProperty('--tint', tint);
+        const label = document.createElement('small');
+        label.textContent = owner;
+        const name = document.createElement('strong');
+        name.textContent = title;
+        button.append(label, name);
+        button.addEventListener('click', () => selectStep(i));
+        wrapper.append(button);
+        flow.append(wrapper);
+        return button;
+      });
+      selectStep(0);
+    }
+
+    scenarios.forEach(({ label }, index) => {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.textContent = label;
+      button.addEventListener('click', () => selectScenario(index));
+      navigation.append(button);
+    });
+    back.addEventListener('click', () => selectStep(activeStep - 1, true));
+    forward.addEventListener('click', () => selectStep(activeStep + 1, true));
+    selectScenario(0);
+  </script>
+</body>
+</html>
