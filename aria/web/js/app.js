@@ -1,9 +1,16 @@
 // ARIA หลังบ้าน · vanilla JS (ต่อจาก design/aria-prototype) + Supabase
 // ขอบเขต: ขั้น 3 ของแบบ v1 §7 (บัญชีเจ้าของ + 5 หน้า + reading_events) · บิลเป็นพรีวิว (ขั้น 4 ยังไม่มีตาราง invoices) · ยังไม่ส่งอีเมล (ขั้น 5)
 import * as L from './logic.js?v=w17';
-import { createBackdrop, accentNow } from './liquid.js?v=w48';
+import { startDrive, driveBase, saveBase } from './start.js?v=9';
+import { mountRobot, robotPose, robotLight } from './robot.js?v=7';
+import { archway, gear, inDrive, mountDeck } from './deck.js?v=1';
+import { createFlow } from './flow.js?v=2';
+import { watchFrames } from './perf.js?v=1';
+import { driveState } from './drive-state.js?v=1';
+import { mountPages } from './pages.js?v=2';
+import { mountNotch } from './notch.js?v=2';
 
-let gateBg = null, appBg = null;   // วอลเปเปอร์สองโทน (อินสแตนซ์แยก · ตอนเปลี่ยนหน้าทำงานพร้อมกัน)
+let flow = null;   // ภาพแสงไหลหน้าเข้าสู่ระบบ มีเฉพาะตอนหน้านั้นเปิดอยู่
 
 const $ = sel => document.querySelector(sel);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -37,6 +44,12 @@ const iconPaths = {
   edit: '<path d="M4 20h4L19 9l-4-4L4 16v4z"/><path d="m13.5 6.5 4 4"/>',
   lock: '<rect x="5" y="11" width="14" height="10" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',
   user: '<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',
+  sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.4 1.4m11.2 11.2L19 19M5 19l1.4-1.4M17.6 6.4 19 5"/>',
+  moon: '<path d="M20.9 13.3A9 9 0 0 1 10.7 3.1 9 9 0 1 0 20.9 13.3Z"/>',
+  wifi: '<path d="M2 8q10-8 20 0M5 12q7-6 14 0m-11 4q4-4 8 0"/><circle cx="12" cy="19" r=".8"/>',
+  temp: '<path d="M9 14V5a3 3 0 0 1 6 0v9a4.5 4.5 0 1 1-6 0zM12 17V9"/>',
+  air: '<path d="M3 9h11a3 3 0 1 0-3-3M3 13h15a3 3 0 1 1-3 3M3 17h7a2 2 0 1 1-2 2"/>', right: '<path d="m9 5 7 7-7 7"/>', close: '<path d="M6 6l12 12M6 18 18 6"/>', swipe: '<path d="m5 7 5 5-5 5m7-10 5 5-5 5"/>',
+  wheel: '<circle cx="12" cy="12" r="9.7"/><circle cx="12" cy="12" r="2.2"/><path d="M2.7 10a34 34 0 0 1 8 .2m2.6 0a34 34 0 0 1 8-.2M11 14l-1 7m3-7 1 7"/>',
   logout: '<path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 17l-5-5 5-5M5 12h11"/>',
 };
 // ฟอร์มแก้ข้อมูลที่มีอยู่แล้ว = ดูก่อน → กด "แก้ไข" ถึงมีช่องกรอก + ยกเลิก/บันทึก (ผู้ใช้ขอ 3 ต.ค.: ปุ่มบันทึกไม่ควรลอยอยู่เฉยๆ)
@@ -190,8 +203,12 @@ function pageHead(kicker, title, subtitle, action = '') {
 
 // ───────── โครงหน้า ─────────
 const shown = { page: null, sel: null };
+const pageLife = mountPages({ state, meters: () => mIdx, icon, onLight: () => { if (state.data) robotLight(robotNow().key); } });   // ลูกล้อ แผ่นไฮไลต์ แสงกลางวัน/กลางคืนของทุกหน้า
+mountNotch(icon);
+mountDeck(goDrive);
 function render() {
   if (!state.data) return;
+  pageLife.before();
   $('#top-page-name').textContent = PAGE_NAMES[state.page];
   $('#cycle-name').textContent = `รอบ${L.cycleLabel(state.cycle)}`;
   document.querySelectorAll('#side-nav button').forEach(b => {
@@ -207,87 +224,13 @@ function render() {
   // เปลี่ยนหน้า = เลื่อนขึ้นจางเข้า · เปลี่ยนรายการที่เลือก = เฉพาะแผงรายละเอียดจางเข้า · render จากการบันทึก = ไม่ขยับ (ไม่กระพริบ)
   const sel = `${state.selectedRoom}|${state.selectedReading}|${state.homeRoom}`;
   if (state.page !== shown.page) $('#page-content > .page')?.classList.add('enter');
-  else if (sel !== shown.sel) document.querySelectorAll('.rm-detail, .review-detail, .map-detail').forEach(el => el.classList.add('enter'));
+  else if (sel !== shown.sel) document.querySelectorAll('.map-detail').forEach(el => el.classList.add('enter'));
   shown.page = state.page; shown.sel = sel;
   if (state.guest) lockForGuest();
+  if (state.page === 'home') { const s = robotNow(); mountRobot($('#robot-slot')); robotLight(s.key); }
   if (state.page === 'review') loadCrop();
-  if (state.page === 'settings' && !state.guest) loadMailStatus();   // ไฟล์ธีมโหลดล่วงหน้าตอนชี้/แตะการ์ด (10 ธีม × 4 ไฟล์ = ~1.2 MB ไม่โหลดทั้งหมด)
-}
-
-// ธีมสี (ผู้ใช้ขอ 2 ต.ค. เขียวฟ้า · 6 ต.ค. ดำเทา + ชมพูหรู + ทอง · ม่วงเก็บไว้สลับกลับ) · จำต่อเบราว์เซอร์
-// ไฟล์ .<ธีม>.css + โลโก้ + สี meta/sw สร้างจาก tools/make_accent.py (ค่าที่สคริปต์พิมพ์ออกมา) · ต้องตรงกับ META ใน accent.js
-const ACCENTS = {   // ลำดับ = ลำดับบนหน้าตั้งค่า (ไล่ตามวงสี) · pv = สีพรีวิวบนการ์ดเลือกธีมเท่านั้น
-  purple: { name: 'ม่วง', desc: 'อเมทิสต์ · ค่าเริ่มต้น', meta: '#1a0d38', pv: ['#8b5cf6', '#d946ef'] },
-  sapphire: { name: 'ไพลิน', desc: 'น้ำเงินลึก', meta: '#0c142e', pv: ['#5576d7', '#4a53eb'] },
-  navy: { name: 'กรมท่า', desc: 'น้ำเงินหม่น สุขุม', meta: '#12161e', pv: ['#6a7c9c', '#9fb0d4'] },
-  teal: { name: 'เขียวฟ้า', desc: 'ทะเลลึก', meta: '#071918', pv: ['#388782', '#3c94b2'] },
-  emerald: { name: 'มรกต', desc: 'เขียวมรกต', meta: '#081912', pv: ['#3c8968', '#389a81'] },
-  gold: { name: 'ทอง', desc: 'อำพัน · บรอนซ์', meta: '#1c1508', pv: ['#977640', '#e8c77e'] },
-  copper: { name: 'ทองแดง', desc: 'ส้มทองแดง', meta: '#21120a', pv: ['#a96c4b', '#e0a070'] },
-  ruby: { name: 'ทับทิม', desc: 'แดงทับทิม', meta: '#290d10', pv: ['#c65763', '#e25453'] },
-  rose: { name: 'ชมพูหรู', desc: 'ไวน์ · rose gold', meta: '#270e16', pv: ['#be5a7b', '#e8a0a8'] },
-  blush: { name: 'ชมพูพาสเทล', desc: 'Pantone 7422 C', meta: '#250f13', pv: ['#c98896', '#f4cdd4'] },   // ปุ่มหลักใช้ #F4CDD4 ตรง (make_accent.py accent_override)
-  hotpink: { name: 'ชมพูสด', desc: 'บานเย็นสดใส', meta: '#2a0a1b', pv: ['#cb4c90', '#ef468e'] },
-  graphite: { name: 'ดำเทา', desc: 'ผ้าซาตินดำเงา', meta: '#151617', pv: ['#26272b', '#c9cbd1'] },
-};
-const accentLogo = name => `img/aria-logo-${name === 'purple' ? 'plum' : name}.png`;
-// ชี้/แตะ/โฟกัสการ์ดธีม = โหลดไฟล์ CSS ของธีมนั้นไว้ก่อน → ตอนกดสลับได้ทันที
-['pointerover', 'focusin', 'touchstart'].forEach(ev => document.addEventListener(ev, e => {
-  const k = e.target.closest?.('[data-accent-pick]')?.dataset.accentPick;
-  if (k && k !== accentNow()) prepStyles(k);
-}, { passive: true }));
-function applyAccentAssets() {
-  const a = ACCENTS[accentNow()];
-  const g = $('.gate-logo'); if (g) g.src = accentLogo(accentNow());
-  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', a.meta);
-}
-// สลับไฟล์ CSS แบบไม่ค้าง: โหลดชุดของอีกธีมไว้ก่อนเป็น media="not all" (ไม่มีผลกับหน้า) → ตอนกดแค่สลับ media ทันที
-// ไฟล์ /css ตั้ง no-cache (netlify.toml) → ถ้าไม่โหลดไว้ก่อน ทุกครั้งที่กดต้องรอเซิร์ฟเวอร์
-const cssHref = (h, name) => { const base = h.replace(/css\/(\w+)\.\w+\.css/, 'css/$1.css'); return name === 'purple' ? base : base.replace(/css\/(\w+)\.css/, `css/$1.${name}.css`); };
-const prepared = {};
-function prepStyles(name) {
-  if (prepared[name]) return prepared[name];
-  const live = [...document.querySelectorAll('link[data-css]:not([media])')];
-  const want = live.map(l => cssHref(l.getAttribute('href'), name));
-  if (live.every((l, i) => l.getAttribute('href') === want[i])) return Promise.resolve([]);
-  prepared[name] = Promise.all(live.map((old, i) => new Promise(res => {
-    const n = old.cloneNode(); n.setAttribute('href', want[i]); n.setAttribute('media', 'not all'); n.dataset.accentFor = name;
-    n.onload = n.onerror = () => res(n);
-    old.after(n);
-  })));
-  return prepared[name];
-}
-function commitStyles(name, links) {
-  const olds = [...document.querySelectorAll('link[data-css]:not([media])')];
-  links.forEach(n => n.removeAttribute('media'));
-  // ชุดเก่ากลายเป็นชุดสำรอง (media="not all") ไว้สลับกลับได้ทันที
-  const prev = accentNow();
-  olds.forEach(o => { o.setAttribute('media', 'not all'); o.dataset.accentFor = prev; });
-  prepared[prev] = Promise.resolve(olds);
-  delete prepared[name];
-}
-function applyAccentNow(name, links) {
-  try { localStorage.setItem('aria.accent', name); } catch {}
-  commitStyles(name, links);
-  if (name !== 'purple') document.documentElement.dataset.accent = name; else delete document.documentElement.dataset.accent;
-  applyAccentAssets();
-  render();
-  appBg?.drawNow();   // พื้นหลังเดิม แค่เปลี่ยนจานสี
-}
-async function setAccent(name) {
-  if (!ACCENTS[name] || name === accentNow() || setAccent.busy) return;
-  setAccent.busy = true;
-  try {
-    const links = await prepStyles(name);   // ปกติโหลดไว้แล้วตั้งแต่เปิดหน้าตั้งค่า
-    const smooth = document.startViewTransition && !matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (smooth) {
-      // แท็บถูกซ่อน/สลับเร็ว = transition ถูกยกเลิก (InvalidStateError) แต่ callback ยังทำงาน → กลืน error ไม่ให้ค้างในคอนโซล
-      const vt = document.startViewTransition(() => applyAccentNow(name, links));
-      vt.ready.catch(() => {});
-      await vt.finished.catch(() => {});
-    }
-    else applyAccentNow(name, links);
-  } finally { setAccent.busy = false; }
+  if (state.page === 'settings' && !state.guest) loadMailStatus();
+  pageLife.after();
 }
 
 // โหมดผู้ชม: ปิดทุกช่องกรอก/ปุ่มบันทึก (ช่องค้นหา ตัวกรอง และการเลือกดูยังใช้ได้) · ฐานข้อมูลกันซ้ำด้วย RLS
@@ -296,6 +239,7 @@ function lockForGuest() {
 }
 function renderChrome(c) {
   const d = c.d;
+  $('#top-dorm').textContent = d.settings.dorm_name || '';
   $('#ws-name').textContent = d.settings.dorm_name || 'หอพัก (ยังไม่ตั้งชื่อ)';
   $('#ws-meta').textContent = `${d.rooms.length} ห้อง · ${d.meters.filter(m => L.meterActiveOn(m, L.todayBkk())).length} มิเตอร์`;
   const demo = hasDemo();
@@ -313,6 +257,8 @@ function renderChrome(c) {
   $('#dev-seen').textContent = dev?.last_seen_at ? `ข้อมูลล่าสุดเมื่อ ${L.dateTimeTh(dev.last_seen_at)}` : 'ยังไม่เคยส่งข้อมูล';
   $('#dev-dot').className = `device-dot ${dev?.warn ? 'warn' : ''}`;
 }
+// ห้องที่ต้องอ่านมิเตอร์รอบนี้ = ติดมิเตอร์ และมีผู้เช่าหรือมีบิลแล้ว (ห้องว่างไม่คิดบิล จึงไม่นับว่าขาด)
+const mustRead = c => c.rooms.filter((r, i) => c.capture.get(r.room_id).meters.length && (c.bills[i].state !== 'vacant' || c.bills[i].inv));
 const realDevices = () => state.data.devices.filter(x => !x.revoked_at).sort((a, b) => (b.last_seen_at || '').localeCompare(a.last_seen_at || ''));
 
 // ───────── หน้าหลัก ─────────
@@ -331,7 +277,7 @@ function attentionItems(c) {
   const ck = by('clock');
   if (ck.length) push('amber', 'clock', `เวลาจาก Pi ยังไม่ยืนยัน ${ck.length} ค่า`, 'ตรวจว่าเข้ารอบบิลถูกเดือน', firstAttr(ck[0]), 'ตรวจ');
   if (!c.rooms.length) push('red', 'rooms', 'ยังไม่มีห้องในทะเบียน', 'เพิ่มห้อง ผู้เช่า และมิเตอร์ก่อน หุ่นถึงผูกค่าได้', 'data-page="rooms"', 'เพิ่มห้อง');
-  const missing = c.rooms.filter(r => c.capture.get(r.room_id).meters.length && !c.capture.get(r.room_id).captured);
+  const missing = mustRead(c).filter(r => !c.capture.get(r.room_id).captured);
   if (missing.length) push('amber', 'camera', `ยังไม่มีค่าในรอบนี้ ${missing.length} ห้อง`, `ห้อง ${missing.slice(0, 8).map(r => esc(r.room_id)).join(', ')}${missing.length > 8 ? ' …' : ''}`, `data-page="rooms" data-room="${esc(missing[0].room_id)}"`, 'ดูห้อง');
   const noMeter = c.rooms.filter(r => !c.capture.get(r.room_id).meters.length);
   if (noMeter.length) push('amber', 'rooms', `ห้องไม่มีมิเตอร์ติดตั้ง ${noMeter.length} ห้อง`, `ห้อง ${noMeter.slice(0, 8).map(r => esc(r.room_id)).join(', ')}`, `data-page="rooms" data-room="${esc(noMeter[0].room_id)}"`, 'เพิ่มมิเตอร์');
@@ -348,13 +294,12 @@ function ageText(iso) {
   const text = min < 1 ? 'เมื่อสักครู่' : min < 60 ? `${min} นาทีก่อน` : min < 1440 ? `${Math.round(min / 60)} ชม. ก่อน` : `${Math.round(min / 1440)} วันก่อน`;
   return [text, min <= 120 ? 'good' : min <= 1440 ? 'purple' : 'warn'];
 }
-// "ต้องดูก่อน": สรุปจำนวน → กลุ่มเร่งด่วน (แดง) / ควรดู (เหลือง) · แต่ละแถวบอกสิ่งที่ต้องทำเป็นคำกริยา
+// "ต้องดูก่อน": กลุ่มเร่งด่วน (แดง) / ควรดู (เหลือง) · แต่ละแถวบอกสิ่งที่ต้องทำเป็นคำกริยา · สรุปจำนวนอยู่บนหัว โผล่พ้นขอบจอตั้งแต่ยังไม่เลื่อน
+const attentionGroups = items => [['red', 'เร่งด่วน'], ['amber', 'ควรดู']].map(([t, name]) => [t, name, items.filter(x => x.tone === t)]).filter(g => g[2].length);
+const attentionSummary = items => `<div class="attn-summary">${attentionGroups(items).map(([t, name, xs]) => `<span class="g-${t}"><b>${xs.length}</b> ${name}</span>`).join('') || '<span>ไม่มีอะไรค้าง</span>'}</div>`;
 function attentionPanel(items) {
-  if (!items.length) return `<div class="attn-clear"><span>${icon('check')}</span><div><b>ไม่มีอะไรค้าง</b><small>ค่าทุกตัวพร้อมคิดบิล</small></div></div>`;
-  const groups = [['red', 'เร่งด่วน'], ['amber', 'ควรดู']].map(([t, name]) => [t, name, items.filter(x => x.tone === t)]).filter(g => g[2].length);
-  const row = x => `<button class="attn" ${x.attrs}><span class="attn-ic">${icon(x.mark)}</span><span class="attn-copy"><b>${x.title}</b><small>${x.desc}</small></span><span class="attn-act">${x.act || 'ดู'}${icon('arrow')}</span></button>`;
-  return `<div class="attn-summary">${groups.map(([t, name, xs]) => `<span class="g-${t}"><b>${xs.length}</b>${name}</span>`).join('')}</div>`
-    + groups.map(([t, name, xs]) => `<div class="attn-group g-${t}"><div class="attn-label">${name}</div>${xs.map(row).join('')}</div>`).join('');
+  if (!items.length) return `<p class="attn-clear">${icon('check')}ค่าทุกตัวพร้อมคิดบิล</p>`;
+  return `<div class="attn-list">${attentionGroups(items).flatMap(([t, , xs]) => xs.map(x => `<button type="button" class="attn g-${t}" ${x.attrs}><span class="attn-ic">${icon(x.mark)}</span><span class="attn-copy"><b>${x.title}</b><small>${x.desc}</small></span><span class="attn-act">${x.act || 'ดู'}${icon('arrow')}</span></button>`)).join('')}</div>`;
 }
 function devicePanel() {
   const devs = realDevices();
@@ -387,34 +332,21 @@ function devicePanel() {
   }).join('') + `<p class="bot-note">ค่าที่หุ่นรายงานตอนซิงก์ ไม่ใช่สถานะสด</p>`;
 }
 
-// แถบขั้นของรอบบิล: อ่าน → ยืนยัน → คิดบิล → ส่ง · แต่ละขั้นมีเศษส่วน + แถบความคืบหน้า
+// ขั้นของรอบบิลในแผ่น "งานรอบนี้": อ่าน → ยืนยัน → อนุมัติ → ส่ง · กดแล้วไปหน้านั้น
 function cycleSteps(c, { total, captured, pendingInCycle, ready, blocked }) {
-  const withMeters = c.rooms.filter(r => c.capture.get(r.room_id).meters.length);
+  const withMeters = mustRead(c);
   const confirmedRooms = withMeters.filter(r => c.capture.get(r.room_id).confirmed).length;
   const billable = c.bills.filter(b => b.state !== 'vacant' || b.inv).length;
   const approved = c.bills.filter(b => b.inv).length, readyNow = c.bills.filter(b => b.view === 'ready').length;
   const sentN = c.bills.filter(b => b.sent === 'sent').length, paidN = c.bills.filter(b => b.pay === 'paid').length;
   const steps = [
-    { ic: 'camera', name: 'อ่านมิเตอร์', n: captured, d: total, unit: 'ห้อง', hint: !total ? 'ยังไม่มีห้องที่ติดมิเตอร์' : total - captured ? `ยังขาด ${total - captured} ห้อง` : 'ครบทุกห้อง', page: 'rooms' },
+    { ic: 'camera', name: 'อ่านมิเตอร์', n: captured, d: total, unit: 'ห้อง', hint: !total ? 'ยังไม่มีห้องที่ต้องอ่าน' : total - captured ? `ยังขาด ${total - captured} ห้อง` : 'ครบทุกห้อง', page: 'rooms' },
     { ic: 'review', name: 'ยืนยันค่า', n: confirmedRooms, d: total, unit: 'ห้อง', hint: c.queue.length ? `รอยืนยัน ${c.queue.length} ค่า${pendingInCycle !== c.queue.length ? ` (รอบนี้ ${pendingInCycle})` : ''}` : 'ไม่มีค่าค้าง', page: 'review', hot: c.queue.length > 0 },
     { ic: 'lock', name: 'อนุมัติบิล', n: approved, d: billable, unit: 'ห้อง', hint: !billable ? 'ยังไม่มีห้องที่มีผู้เช่า' : readyNow ? `พร้อมอนุมัติ ${readyNow} ห้อง` : blocked ? `ข้อมูลไม่ครบ ${blocked} ห้อง` : 'อนุมัติครบ', page: 'bills', hot: readyNow > 0 },
     { ic: 'mail', name: 'ส่งบิล', n: sentN, d: approved, unit: 'ห้อง', hint: !approved ? 'รออนุมัติบิลก่อน' : `รับเงินแล้ว ${paidN} / ${approved} ห้อง`, page: 'bills', hot: approved > sentN },
   ];
-  const html = steps.map((x, i) => {
-    const ratio = x.off || !x.d ? 0 : x.n / x.d;
-    const st = x.off ? 'off' : ratio >= 1 ? 'done' : ratio > 0 ? 'doing' : 'todo';
-    const tag = x.page ? 'button' : 'div';
-    return `<${tag} class="cs ${st} ${x.hot && st !== 'done' ? 'hot' : ''}" ${x.page ? `data-page="${x.page}"` : ''} style="--p:${Math.round(ratio * 100)}%">
-      <span class="cs-node">${st === 'done' ? icon('check') : icon(x.ic)}</span>
-      <span class="cs-step">ขั้น ${i + 1}</span>
-      <span class="cs-name">${x.name}</span>
-      <span class="cs-num">${x.off ? 'ยังไม่เปิด' : `<b>${x.n}</b><small>/ ${x.d} ${x.unit}</small>`}</span>
-      <span class="cs-bar"><i></i></span>
-      <span class="cs-hint">${x.hint}</span></${tag}>`;
-  }).join('<span class="cs-link" aria-hidden="true"></span>');
-  return `<div class="cycle-steps" aria-label="ความคืบหน้ารอบบิล">${html}</div>`;
+  return steps.map(x => `<button type="button" class="telemetry step ${x.d && x.n >= x.d ? 'done' : x.hot ? 'hot' : ''}" data-page="${x.page}">${icon(x.ic)}<span>${x.name}<small>${x.hint}</small></span><b>${x.n} / ${x.d}</b></button>`).join('');
 }
-// เริ่มต้นใช้งาน (เปิดใช้จริง 30 ก.ย. · ลบข้อมูลเดโมแล้ว): โชว์จนกว่าจะครบ 5 ขั้น · แต่ละขั้นเช็คจากข้อมูลจริง
 const REGISTRY_RESET = '2026-09-29T17:00:00Z'; // = 30 ก.ย. 00:00 เวลาไทย · ลบข้อมูลเดโม · meters.json ที่ส่งออกก่อนหน้านี้มีแต่มิเตอร์เดโม
 const markMetersChanged = () => { try { localStorage.setItem('aria.metersChangedAt', new Date().toISOString()); } catch {} render(); };
 function onboarding(c) {
@@ -436,32 +368,109 @@ function onboarding(c) {
   return `<section class="onb"><div class="onb-head"><b>เริ่มต้นใช้งาน</b><span>${steps.filter(x => x[1]).length} / ${steps.length}</span></div>
     <div class="onb-steps">${steps.map(([t, ok, page], i) => `<button class="onb-step ${ok ? 'ok' : i === next ? 'next' : ''}" data-page="${page}"${i === 0 && !ok ? ' data-edit="settings-form"' : ''}><span class="onb-dot">${ok ? icon('check') : i + 1}</span>${t}</button>`).join('')}</div></section>`;
 }
+// สถานะ "พร้อมขับ" บนปุ่มเริ่ม: ถามเฉพาะตาราง devices ทุก 10 วิ ขณะเปิดหน้าหลักอยู่ (ไม่โหลดข้อมูลทั้งหอใหม่)
+const WARN_TH = { NOIP: 'หุ่นไม่ได้ต่อเครือข่าย', HOT: 'Pi ร้อนเกิน 80 °C', NOCAM: 'ไม่มีภาพจากกล้อง', DISK: 'SD ใกล้เต็ม', NOAIR: 'ไม่พบเซนเซอร์อากาศ', NOESP: 'บอร์ด ESP32 ไม่ตอบ' };   // รหัสจาก display_warn() + sync_supabase.heartbeat()
+const pulse = { seen: null, at: 0, failed: false, busy: false };
+const robotNow = () => driveState(realDevices()[0], Date.now(), pulse.at, pulse.failed);
+async function pollRobot() {
+  if (pulse.busy || document.hidden || !state.data) return;
+  pulse.busy = true;
+  try {
+    const rows = await api.deviceStatus();
+    pulse.failed = false;
+    for (const r of rows) { const d = state.data.devices.find(x => x.device_id === r.device_id); if (d) Object.assign(d, r); }
+    const at = realDevices()[0]?.last_seen_at || null;
+    if (pulse.seen && at && at !== pulse.seen) pulse.at = at > pulse.seen ? Date.now() : 0;      // เวลาขยับระหว่างที่เราดูอยู่ = เปิดอยู่แน่
+    pulse.seen = at;
+  } catch { pulse.failed = true; }
+  pulse.busy = false;
+  renderChrome({ d: state.data });                                          // ชื่อ/เวลาหุ่นใน sidebar
+  if (state.page !== 'home') return;
+  const s = robotNow(); robotLight(s.key); $('.deck')?.setAttribute('data-state', s.key);
+  const put = (id, html) => { const el = $(id); if (el && el._html !== html) { el.innerHTML = html; el._html = html; } };   // เขียนเฉพาะเมื่อเปลี่ยน ไม่ให้โปรแกรมอ่านจอพูดซ้ำ
+  put('#dev-readout', deviceReadout()); put('#dev-detail', deviceDetail()); put('#state-chip', stateChip()); put('#go-hint', goHint());
+}
+setInterval(pollRobot, 10_000);
+addEventListener('scroll', () => document.body.classList.toggle('scrolled', scrollY > 12), { passive: true });
+document.addEventListener('visibilitychange', () => { if (!document.hidden) pollRobot(); });
+addEventListener('online', () => pollRobot());
+
+// ค่าที่ Pi รายงานล่าสุด · หุ่นเงียบไป = ค่าก่อนออฟไลน์ บอกตรงๆ และไม่เตือนเหมือนเป็นเรื่องสด
+const fact = (ic, name, val, tone = '', hint = '') => `<div class="telemetry ${tone}">${icon(ic)}<span>${name}${hint ? `<small>${hint}</small>` : ''}</span><b>${val}</b></div>`;
+function robotFacts() {
+  const v = realDevices()[0], live = ['ready', 'warn'].includes(robotNow().key), app = live && v?.cam_ok != null, sd = v?.disk_free_mb == null ? null : v.disk_free_mb / 1024;
+  const part = (known, ok, bad) => !known ? ['ไม่ทราบ', ''] : ok ? ['ปกติ', ''] : [bad, 'warn'];
+  const age = live ? 'สถานะหุ่น' : robotNow().key === 'off' ? 'ค่าก่อนออฟไลน์' : 'ค่าล่าสุดที่รู้';
+  return { v, live, age, cam: part(app, v?.cam_ok, 'ไม่มีภาพ'), esp: part(app, v?.warn !== 'NOESP', 'ไม่ตอบ'), air: part(app, v?.air_available, 'ไม่พบ'),
+    temp: [v?.cpu_temp_c == null ? '—' : `${num(v.cpu_temp_c, 0)} °C`, live && v.cpu_temp_c >= 80 ? 'warn' : ''], disk: [sd == null ? '—' : `${num(sd, 1)} GB`, live && sd != null && sd < 2 ? 'warn' : ''] };
+}
+function deviceReadout() {
+  const f = robotFacts();
+  return `<button type="button" class="cap" data-sheet="sheet-robot">${icon('wifi')}<span>${f.v ? f.age : 'ยังไม่มีหุ่น'}</span>${icon('right')}</button>
+  ${fact('camera', 'กล้อง', ...f.cam)}${fact('temp', 'อุณหภูมิ Pi', ...f.temp)}${fact('sd', 'พื้นที่ว่าง', ...f.disk)}`;
+}
+function deviceDetail() {
+  const f = robotFacts(), v = f.v; if (!v) return '<p>ยังไม่มีหุ่นที่ลงทะเบียน</p>';
+  const n = x => x ?? '—', queued = v.pending_rows == null && v.pending_crops == null ? null : (v.pending_rows ?? 0) + (v.pending_crops ?? 0);
+  const [age] = v.last_seen_at ? ageText(v.last_seen_at) : ['ยังไม่เคย'];
+  return `<p>${esc(v.device_id)} ${f.live ? 'รายงานสดจากหุ่น' : f.age}</p>${v.warn && f.live ? `<div class="alert">${esc(WARN_TH[v.warn] || `หุ่นแจ้งเตือน: ${v.warn}`)}</div>` : ''}
+    ${fact('clock', 'สัญญาณล่าสุด', age, '', v.last_seen_at ? L.dateTimeTh(v.last_seen_at) : '')}${fact('camera', 'กล้อง', ...f.cam)}${fact('robot', 'บอร์ด ESP32', ...f.esp)}${fact('air', 'เซนเซอร์อากาศ', ...f.air)}
+    ${fact('temp', 'อุณหภูมิ Pi', ...f.temp, 'เตือนที่ 80 °C')}${fact('sd', 'พื้นที่ว่าง', ...f.disk, 'การ์ด SD ในหุ่น')}${fact('calendar', 'นาฬิกาหุ่น', v.clock_synced == null ? '—' : v.clock_synced ? 'ตรง' : 'ยังไม่ซิงก์', v.clock_synced === false ? 'warn' : '')}
+    ${fact('scan', 'รูปรอตัดสิน', n(v.pending_decisions), v.pending_decisions > 0 ? 'warn' : '', 'คนขับยังไม่กดเก็บ')}${fact('cloud', 'รอส่งขึ้นคลาวด์', queued === 0 ? 'ส่งครบ' : n(queued), queued > 0 ? 'warn' : '', queued ? `${v.pending_rows ?? 0} แถว, ${v.pending_crops ?? 0} รูป` : '')}`;
+}
+// ใต้แถบเลื่อน: สถานะจริงจาก heartbeat · ผู้ชมเห็นสถานะเหมือนกันแต่ขับไม่ได้
+function stateChip() { const s = robotNow(); return `<strong><i></i>${s.title}</strong><span>${state.guest ? 'ผู้ชมดูได้อย่างเดียว' : s.hint}</span>`; }
+function goHint() { const s = robotNow(); return `${s.title} ${s.hint}${s.key === 'ready' ? '' : ' ยังเปิดหน้าขับเพื่อลองต่อได้'}`; }
+// เลื่อนสุดหรือยืนยันในแผ่น: ไฟหน้าติด หุ่นหันตรง แล้วค่อยเปิดฉากไปหน้าขับ · ยกเลิกหรือกด Back กลับมา = ปุ่มไหลกลับ P
+function goDrive() {
+  if (state.guest || inDrive() || !$('.shifter')) return;
+  gear(true); robotPose();
+  setTimeout(() => { if (inDrive()) startDrive($('.shifter'), () => gear(false), async () => { await pollRobot(); return robotNow(); }); }, matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 420);
+}
 function renderHome(c) {
-  const withMeters = c.rooms.filter(r => c.capture.get(r.room_id).meters.length);
+  const withMeters = mustRead(c);
   const captured = withMeters.filter(r => c.capture.get(r.room_id).captured).length;
   const pendingInCycle = c.queue.filter(q => { const dd = L.bkkDate(q.r.captured_at); return dd > c.range.from && dd <= c.range.to; }).length;
   const ready = c.bills.filter(b => b.state === 'ready').length;
   const blocked = c.bills.filter(b => b.state === 'blocked').length;
   const total = withMeters.length || 0;
-  const ratio = total ? captured / total * 100 : 0;
   const items = attentionItems(c);
-  return `<section class="page">
-  ${pageHead('YOUR METERING WORKSPACE', 'ภาพรวม', `รอบ${L.cycleLabel(state.cycle)} · ค่าที่ถ่าย ${L.dateTh(L.shiftDay(c.range.from, 1))} – ${L.dateTh(c.range.to)} (เวลาไทย)`)}
-  <div class="orbit-hero">
-    <div class="hero-orbits" aria-hidden="true"><i></i><i></i><i></i><span>✦</span></div>
-    <div class="hero-copy"><span class="hero-kicker"><span></span> ARIA · INTELLIGENT METERING</span><h2>จากภาพที่หุ่นอ่าน<br>สู่บิลที่คุณมั่นใจ</h2><p>รอบนี้อ่านครบ ${captured} จาก ${total} ห้อง<br>${c.queue.length ? `มีค่ารอยืนยัน ${c.queue.length} ค่า` : 'ไม่มีค่าค้างยืนยัน'}</p><div class="hero-actions"><button class="btn primary" data-page="review">ตรวจค่าที่ค้าง ${c.queue.length} ค่า ${icon('arrow')}</button><button class="btn hero-secondary" data-page="rooms">ดูห้องทั้งหมด</button></div></div>
-    <div class="hero-progress"><svg viewBox="0 0 180 180" aria-hidden="true"><circle class="progress-track" cx="90" cy="90" r="74"/><circle class="progress-value" cx="90" cy="90" r="74" pathLength="100" stroke-dasharray="${ratio} 100"/></svg><div class="progress-copy"><span>อ่านครบแล้ว</span><strong>${captured}<small> / ${total}</small></strong><span>ห้อง</span></div><span class="progress-caption">METER CAPTURE / THIS CYCLE</span></div>
-  </div>
-  ${hasDemo() ? `<div class="demo-note">${icon('alert')}<span>ฐานข้อมูลนี้มีข้อมูลตัวอย่าง (ห้อง 101–110 · หุ่น DEMO-01) ปนอยู่ · ลบได้ก่อนใช้กับหอจริง ดูหน้าตั้งค่า</span></div>` : ''}
-  ${onboarding(c)}
-  ${cycleSteps(c, { total, captured, pendingInCycle, ready, blocked })}
-  <div class="grid two-col">
-    <div class="card card-pad"><div class="card-head"><div><h2>ต้องดูก่อน</h2><p>สิ่งที่อาจทำให้บิลคลาดเคลื่อน</p></div><button class="text-link" data-page="review">ไปหน้ายืนยัน →</button></div>
-      ${attentionPanel(items)}</div>
-    <div class="card card-pad"><div class="card-head"><div><h2>จากหุ่น</h2><p>สถานะที่ส่งมากับการซิงก์ครั้งล่าสุด</p></div></div>${devicePanel()}</div>
-  </div>
-  ${roomBoard(c)}
-  </section>`;
+  const others = realDevices().length > 1;
+  const latest = c.d.readings.filter(x => x.status !== 'rejected').reduce((a, x) => !a || x.captured_at > a.captured_at ? x : a, null);
+  const airR = c.d.readings.filter(x => x.air?.eco2_ppm != null).reduce((a, x) => !a || x.captured_at > a.captured_at ? x : a, null);
+  const lm = latest && L.readingMeterId(latest, mIdx), money = c.bills.map(b => b.inv ? Number(b.inv.total_baht) : b.total).filter(x => x != null);
+  const val = latest && (latest.confirmed_value ?? latest.value), shown = !latest ? '—' : val == null ? 'อ่านไม่ออก' : num(val), q = c.queue.length, s = robotNow();
+  const billed = c.bills.filter(b => b.inv || b.state !== 'vacant').length, final = c.bills.every(b => b.inv || b.state === 'vacant');
+  const sheet = (id, title, body) => `<dialog id="${id}" aria-labelledby="${id}-t"><header><h2 id="${id}-t">${title}</h2><button type="button" class="shut" data-shut aria-label="ปิด">${icon('close')}</button></header>${body}</dialog>`;
+  const waiting = `<button type="button" class="quick" data-page="review"><i>${icon('review')}</i><span>รอยืนยันค่า<b>${q ? `${q} ค่า` : 'ไม่มีค้าง'}</b></span>${icon('right')}</button>`;
+  const newest = `<button type="button" class="quick" data-sheet="sheet-recent"><i>${icon(lm ? mIdx.get(lm).type : 'camera')}</i><span>${lm ? `ล่าสุด ห้อง ${esc(mIdx.get(lm).room_id)}` : 'ค่าล่าสุด'}<b>${shown}</b></span>${icon('right')}</button>`;
+  const ticks = Math.min(total, 24), lit = total ? Math.floor(captured / total * ticks) : 0;                 // หอใหญ่: ขีดไม่เกิน 24 ไม่ให้บางจนมองไม่เห็น
+  return `<section class="page home"><h1 class="sr">หน้าหลัก${c.d.settings.dorm_name ? ' ' + esc(c.d.settings.dorm_name) : ''}</h1>
+  <section class="deck" data-state="${s.key}" aria-label="หุ่น ARIA">
+    <div class="atrium" aria-hidden="true"><div class="vault"></div><div class="ground"></div><div class="runway"></div></div>
+    ${archway()}
+    <div id="robot-slot" class="display"><div class="orbitpad"></div><div class="shadow"></div><div class="beacons"><i></i><i></i></div></div>
+    <section class="readings" aria-label="ความคืบหน้ารอบบิล">
+      <button type="button" class="cap" data-sheet="sheet-cycle">${icon('camera')}<span>งานรอบนี้</span>${icon('right')}</button>
+      <div class="quantity">${captured}<small> / ${total}</small><span class="roomunit">ห้อง</span></div><div class="ticks" aria-hidden="true">${Array.from({ length: ticks }, (_, i) => `<i class="${i < lit ? 'full' : ''}"></i>`).join('')}</div><div class="subcap">${total ? 'อ่านมิเตอร์แล้ว' : 'ยังไม่มีห้องที่ต้องอ่าน'}</div>
+    </section>
+    <section class="systems" id="dev-readout" aria-label="สถานะหุ่น">${deviceReadout()}</section>
+    <div class="consolebar">${waiting}
+      <div class="ignition"><button type="button" class="shifter" data-sheet="sheet-go" aria-label="เริ่มขับ เปิดหน้าขับ" aria-describedby="state-chip" ${state.guest ? 'disabled' : ''}><span class="fill"></span><span class="knob">${icon(state.guest ? 'lock' : 'wheel')}</span><span class="slideword">${state.guest ? 'โหมดผู้ชม' : 'เลื่อนเพื่อเริ่มขับ'}</span><span class="driveend">${icon('swipe')}<b>D</b></span></button>
+      <div class="gear" id="state-chip" role="status">${stateChip()}</div></div>
+      ${newest}</div>
+    ${sheet('sheet-robot', 'สถานะหุ่น', `<div id="dev-detail">${deviceDetail()}</div>`)}
+    ${sheet('sheet-cycle', 'งานรอบนี้', `<p>ตัดรอบ ${L.dateTh(c.range.to)}</p>${cycleSteps(c, { total, captured, pendingInCycle, ready, blocked })}${fact('baht', final && money.length ? 'ยอดบิล' : 'ยอดที่คิดได้', money.length ? baht(money.reduce((a, x) => a + x, 0)) : '—', '', money.length ? `${money.length} จาก ${billed} ห้อง` : 'บิลรอบนี้ยังคิดไม่ได้')}`)}
+    ${sheet('sheet-recent', 'ค่าที่อ่านล่าสุด', `<p>${latest ? L.dateTimeTh(latest.captured_at) : 'ยังไม่มีค่าที่ถ่าย'}</p>${latest ? fact(lm ? mIdx.get(lm).type : 'camera', esc(lm ? meterLabel(lm) : 'ยังไม่ผูกมิเตอร์'), shown) : ''}${fact('cloud', 'eCO₂', airR ? `${num(airR.air.eco2_ppm, 0)} ppm` : '—', '', airR ? `วัดเมื่อ ${L.dateTh(L.bkkDate(airR.captured_at))}` : 'ยังไม่มีค่าอากาศ')}${fact('temp', 'อุณหภูมิอากาศ', airR?.air.temp_c == null ? '—' : `${num(airR.air.temp_c, 1)} °C`)}${latest ? `<button type="button" class="sheetbtn" data-page="review" data-reading="${latest.id}">ดูรูปมิเตอร์ ${icon('arrow')}</button>` : ''}`)}
+    ${sheet('sheet-go', 'เปิดหน้าขับ', `<p>ต่อเข้าหุ่นจริง เครื่องนี้ต้องอยู่ Wi‑Fi เดียวกับหุ่น</p><p id="go-hint">${goHint()}</p><button type="button" class="sheetbtn" data-action="start-drive">เข้าเกียร์ D ${icon('wheel')}</button>`)}
+  </section>
+  <div class="below"><div class="quicks">${waiting}${newest}</div>
+    ${onboarding(c)}
+    <section class="todo"><div class="card-head"><h2>ต้องดูก่อน</h2>${attentionSummary(items)}</div>${attentionPanel(items)}</section>
+    ${others ? `<section><div class="card-head"><h2>หุ่นทุกตัว</h2></div>${devicePanel()}</section>` : ''}
+    ${roomBoard(c)}
+    ${hasDemo() ? `<p class="demo-note">${icon('alert')}<span>ฐานข้อมูลนี้มีข้อมูลตัวอย่างปนอยู่ ลบได้ก่อนใช้กับหอจริง ดูหน้าตั้งค่า</span></p>` : ''}
+  </div></section>`;
 }
 
 // ห้องในรอบนี้ · แผนผังอาคาร (ผู้ใช้เลือกแบบ A 29 ก.ย.) · ช่องละห้อง ไอคอนน้ำ/ไฟ:
@@ -489,7 +498,7 @@ function floorsOf(list) {
 }
 function roomBoard(c) {
   const all = c.rooms.map((r, i) => roomSummary(r, c, i));
-  if (!all.length) return `<div class="card card-pad"><div class="card-head"><div><h2>ห้องในรอบนี้</h2></div></div><div class="empty">ยังไม่มีห้องในทะเบียน · เพิ่มที่หน้า “ห้องและมิเตอร์”</div></div>`;
+  if (!all.length) return `<section class="room-board"><div class="card-head"><h2>ห้องในรอบนี้</h2></div><div class="empty">ยังไม่มีห้องในทะเบียน เพิ่มที่หน้าห้อง</div></section>`;
   const sel = all.find(x => x.r.room_id === state.homeRoom) || all.find(x => x.ms.some(m => m.dot === 'miss')) || all[0];
   const DOT_TH = { have: 'ยืนยันแล้ว', wait: 'รอยืนยัน', miss: 'ยังไม่มีค่า', off: 'ไม่ต้องอ่าน' };
   const tile = (x, side, i) => `<button class="map-room ${side} ${x.vacant ? 'vacant' : ''} ${x === sel ? 'active' : ''}" style="--i:${i + 1}" data-home-room="${esc(x.r.room_id)}" aria-pressed="${x === sel}"
@@ -501,7 +510,7 @@ function roomBoard(c) {
   const pending = !!pendingM;
   const noMeters = sel.ms.every(m => m.kind === 'none');
   const missing = sel.ms.filter(m => !sel.vacant && m.dot === 'miss').length;
-  return `<div class="card card-pad room-board"><div class="card-head"><div><h2>ห้องในรอบนี้</h2><p>กดห้องเพื่อดูค่าล่าสุด</p></div>
+  return `<section class="room-board"><div class="card-head"><div><h2>ห้องในรอบนี้</h2><p>กดห้องเพื่อดูค่าล่าสุด</p></div>
       <div class="map-legend"><span><i class="have"></i>ยืนยันแล้ว</span><span><i class="wait"></i>รอยืนยัน</span><span><i class="miss"></i>ยังไม่มีค่า</span><span><i class="off"></i>ห้องว่าง</span></div></div>
     <div class="map-layout"><div class="floors">${floorsOf(all).map(([fl, rs]) => {
       const half = Math.ceil(rs.length / 2);
@@ -513,8 +522,8 @@ function roomBoard(c) {
     <aside class="map-detail" aria-live="polite"><div class="md-head"><span class="md-no">ห้อง ${esc(sel.r.room_id)}</span>${billBadge(sel.bill)}</div>
       ${sel.ms.map(line).join('')}
       <p class="md-note">${sel.vacant ? 'ห้องว่าง · ไม่คิดบิลรอบนี้' : noMeters ? 'ห้องนี้ยังไม่มีมิเตอร์ในทะเบียน' : missing ? `ยังขาด ${missing} มิเตอร์ในรอบนี้ · ให้หุ่นถ่ายเพิ่ม` : pending ? 'มีค่ารอยืนยัน · ตรวจที่หน้ายืนยันค่า' : 'ค่าครบและยืนยันแล้ว'}</p>
-      <div class="md-actions">${pending ? `<button class="btn small primary" data-page="review" data-reading="${pendingM.id}">ไปยืนยันค่า</button>` : ''}<button class="btn small" data-page="rooms" data-room="${esc(sel.r.room_id)}">เปิดห้องนี้ ›</button></div>
-    </aside></div></div>`;
+      <div class="md-actions">${pending ? `<button class="btn small primary" data-page="review" data-reading="${pendingM.id}">ไปยืนยันค่า</button>` : ''}<button class="btn small" data-page="rooms" data-room="${esc(sel.r.room_id)}">เปิดห้องนี้</button></div>
+    </aside></div></section>`;
 }
 
 function billBadge(b) {
@@ -530,7 +539,7 @@ function renderReview(c) {
   const q = c.queue;
   let sel = d.readings.find(r => r.id === state.selectedReading);
   if (!sel && q.length) { sel = q[0].r; state.selectedReading = sel.id; }
-  const head = pageHead('METER REVIEW', 'ยืนยันค่ามิเตอร์', q.length ? `รอยืนยัน ${q.length} ค่า · เรียง ยังไม่ผูก → ถ่ายซ้ำ → ต่ำกว่าค่าก่อน → อ่านไม่ออก → ไม่มั่นใจ → เวลาไม่ยืนยัน → ปกติ` : 'ไม่มีค่าที่รอยืนยัน');
+  const head = pageHead('METER REVIEW', 'ยืนยันค่ามิเตอร์', q.length ? `รอยืนยัน ${q.length} ค่า เรื่องที่ต้องดูก่อนอยู่บนสุด` : 'ไม่มีค่าที่รอยืนยัน');
   const queueHtml = q.map(x => {
     const f = x.flags[0];
     const cyc = L.cycleOfDate(L.bkkDate(x.r.captured_at), d.cycles, d.settings);
@@ -1170,6 +1179,10 @@ function renderSettings(c) {
       ${demoCount ? `<code class="set-code">select public.delete_demo_data();</code>` : ''}
       <div class="set-row static"><span class="set-label">โซนเวลา</span><span class="set-ctl"><b>${esc(s.timezone || 'Asia/Bangkok')}</b></span></div></div>`);
 
+  const drive = state.guest ? '' : sec('robot', 'หน้าขับหุ่น', `<form id="drive-form" class="set-form ${editCls('drive-form')}">
+      ${setRow('ที่อยู่หุ่น', `<input name="drive_base" value="${esc(driveBase().replace(/^http:\/\//, ''))}" maxlength="120" autocapitalize="off" spellcheck="false" placeholder="uchida-pi5.local:8000">`, 'ปุ่ม “เริ่มการทำงาน” เปิดที่นี่ · จำเฉพาะเบราว์เซอร์นี้', viewVal(driveBase().replace(/^http:\/\//, '')))}
+      ${editActions()}</form>`, '', editBtn('drive-form'));
+
   const pp = d.payout?.promptpay_id || '';
   const mail = state.guest ? '' : sec('mail', 'อีเมลบิลและการรับเงิน', `<div class="set-rows">
       <div class="set-row static"><span class="set-label">ผู้ส่ง (Gmail ของหอ)<small id="mail-status-note">กำลังตรวจ…</small></span><span class="set-ctl"><span id="mail-status">${status('…', '')}</span></span></div>
@@ -1178,18 +1191,20 @@ function renderSettings(c) {
       ${setRow('พร้อมเพย์รับเงิน', `<input name="promptpay_id" inputmode="numeric" maxlength="17" value="${esc(pp)}" placeholder="0812345678">`, 'มือถือ 10 หลัก หรือเลขบัตร 13 หลัก · ใส่ QR ในอีเมล', viewVal(pp, 'ยังไม่ตั้ง · อีเมลไม่มี QR'))}
       ${editActions()}</form>
     <details class="rt-hist rd-past"><summary>วิธีตั้ง Gmail ผู้ส่ง</summary><span>1. บัญชี Google ของหอ → Security → เปิด 2-Step Verification</span><span>2. myaccount.google.com/apppasswords → สร้าง App Password (16 ตัว)</span><span>3. Supabase → Edge Functions → Secrets → เพิ่ม GMAIL_USER = อีเมลหอ และ GMAIL_APP_PASSWORD = รหัส 16 ตัว</span><span>4. กลับมากด "ส่งทดสอบ" ด้านบน</span></details>`, '', editBtn('payout-form'));
-  const cur = accentNow();
-  const look = sec('settings', 'ธีมสี', `<div class="theme-wrap"><div class="theme-grid" role="radiogroup" aria-label="ธีมสี">${Object.entries(ACCENTS).map(([k, v]) => `<button type="button" class="theme-card${cur === k ? ' active' : ''}" role="radio" aria-checked="${cur === k}" data-accent-pick="${k}" style="--t-bg:${v.meta};--t-a:${v.pv[0]};--t-b:${v.pv[1]}">
-      <span class="theme-prev" aria-hidden="true"><i class="tp-glow"></i><i class="tp-pane"><b></b><b></b><em></em></i><span class="theme-check">${icon('check')}</span></span>
-      <span class="theme-name">${v.name}<small>${v.desc}</small></span></button>`).join('')}</div></div><p class="set-hint">จำไว้เฉพาะเบราว์เซอร์นี้ · สีสถานะ (แดง เหลือง เขียว) เหมือนกันทุกธีม</p>`);
+
   return `<section class="page">${pageHead('PREFERENCES', 'ตั้งค่า', 'มีผลกับบิลรอบที่ยังไม่ปิด')}
-  <div class="set-layout"><div class="set-col">${dorm}${rates}${cyc}</div><div class="set-col">${acct}${mail}${adv}</div><div class="set-wide">${look}</div></div></section>`;   // ธีมสีกินเต็มความกว้าง (การ์ดพรีวิว 5 ใบต่อแถว)
+  <div class="set-layout"><div class="set-col">${dorm}${rates}${cyc}</div><div class="set-col">${acct}${drive}${mail}${adv}</div></div></section>`;
 }
 
 async function saveSettings(form) {
   const f = new FormData(form);
   const day = blankToNull(f.get('default_cutoff_day'));
   await write(() => api.updateSettings({ dorm_name: blankToNull(f.get('dorm_name')), default_cutoff_day: day == null ? null : Number(day) }), 'บันทึกการตั้งค่าแล้ว');
+}
+
+function saveDrive(form) {
+  if (!saveBase(new FormData(form).get('drive_base'))) return toast('ที่อยู่ไม่ถูกต้อง ใส่ IP หรือชื่อหุ่น เช่น 192.168.1.20', true);
+  stopEdit(); toast('บันทึกที่อยู่หุ่นแล้ว');
 }
 
 async function addRate(form) {
@@ -1284,8 +1299,6 @@ document.addEventListener('click', e => {
   const t = e.target;
   // ปิดเมนูบัญชีเมื่อคลิกที่อื่น (หรือหลังเลือกเมนู)
   if (!$('#account-menu').hidden && !t.closest('.account-head') && !t.closest('#avatar')) toggleAccountMenu(false);
-  const ac = t.closest('[data-accent-pick]');
-  if (ac) { setAccent(ac.dataset.accentPick); return; }
   const hr = t.closest('[data-home-room]');
   if (hr) {
     state.homeRoom = hr.dataset.homeRoom; render();
@@ -1309,15 +1322,12 @@ document.addEventListener('click', e => {
   if (rd) {
     state.selectedReading = Number(rd.dataset.reading);
     state.editing = null;
-    render();
-    // จอแคบ: รายละเอียดอยู่ใต้คิว → เลื่อนลงให้เห็นทันที
-    if (rd.closest('.queue-list') && matchMedia('(max-width: 1000px)').matches) $('.review-detail')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    render();   // จอแคบ: คิวเป็นแถบแนวนอนเหนือรายละเอียด ไม่ต้องเลื่อนหน้า
     return;
   }
   const room = t.closest('[data-room]');
   if (room) {
     state.selectedRoom = room.dataset.room; state.editing = null; render();
-    if (room.classList.contains('rm-item') && matchMedia('(max-width: 1000px)').matches) $('.rm-detail')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
     return;
   }
   const filter = t.closest('[data-filter]');
@@ -1347,6 +1357,7 @@ document.addEventListener('click', e => {
   else if (act === 'retire') retireMeter(a.dataset.meter);
   else if (act === 'fix-start') fixStart(a.dataset.meter);
   else if (act === 'move-out') moveOut(Number(a.dataset.id));
+  else if (act === 'start-drive') { a.closest('dialog')?.close(); goDrive(); }
   else if (act === 'reload') location.reload();
   else if (act === 'account-menu') toggleAccountMenu();
   else if (act === 'sign-out') signOut('local');
@@ -1358,7 +1369,7 @@ document.addEventListener('click', e => {
 const SUBMITS = {
   'confirm-form': submitConfirm, 'assign-form': submitAssign, 'room-add': addRoom,
   'tenancy-edit': f => saveTenancy(f, false), 'tenancy-add': f => saveTenancy(f, true), 'meter-add': addMeter,
-  'settings-form': saveSettings, 'rate-form': addRate, 'cycle-form': saveCycle, 'pay-form': addPayment, 'payout-form': savePayout, 'manual-form': submitManual,
+  'settings-form': saveSettings, 'drive-form': saveDrive, 'rate-form': addRate, 'cycle-form': saveCycle, 'pay-form': addPayment, 'payout-form': savePayout, 'manual-form': submitManual,
 };
 document.addEventListener('submit', e => {
   const fn = SUBMITS[e.target.id];
@@ -1393,51 +1404,55 @@ document.addEventListener('keydown', e => {
 });
 
 // ───────── เข้าระบบ ─────────
+// หน้าเข้าสู่ระบบ: ภาพโลโก้แก้วเต็มจอ แสงไหลตลอด · ชี้ปุ่มแล้วภาพสว่างขึ้น · เข้าได้แล้วพุ่งผ่านโลโก้ไปหน้าหลัก (flyToApp)
 function showGate(title, text, actions, note = '') {
   $('#app').hidden = true;
   $('#gate').hidden = false;
-  if (!gateBg) gateBg = createBackdrop($('#liquid'));
+  if (!flow) flow = createFlow($('#gate-stage'), note.tone === 'good' && !actions);
+  flow.wake(note.tone === 'good' && !actions);
+  $('#gate').dataset.home = title === WELCOME[0] ? '1' : '';           // หน้าปกติ: โลโก้ในภาพคือหัวเรื่องอยู่แล้ว ซ่อนหัวข้อซ้ำ (โปรแกรมอ่านจอยังได้ยิน)
   $('#gate-title').textContent = title;
-  if (title.endsWith(' ARIA')) $('#gate-title').innerHTML = `${esc(title.slice(0, -5))} <span class="accent">ARIA</span>`;
   $('#gate-text').textContent = text;
   $('#gate-text').hidden = !text;
   $('#gate-actions').innerHTML = actions;
-  const n = $('#gate-note');
-  n.textContent = note.text || '';
-  n.className = `gate-note ${note.tone || ''}`;
-  n.hidden = !note.text;
+  gateNote(note.text, note.tone);
 }
+function gateNote(text = '', tone = '') { const n = $('#gate-note'); n.textContent = text; n.dataset.tone = tone; n.hidden = !text; }
+const gateBtn = e => flow && e.target.closest?.('#gate-actions button');
+for (const [ev, on] of [['pointerover', 1], ['focusin', 1], ['pointerout', 0], ['focusout', 0]]) document.addEventListener(ev, e => {
+  const b = gateBtn(e); if (!b || b.disabled || b.contains(e.relatedTarget)) return;
+  flow.wake(on);
+});
 
 const G_LOGO = '<svg class="g-logo" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>';
-const GUEST_BTN = `<button class="gate-guest" data-action="guest" title="ดูได้อย่างเดียว · แก้ไขไม่ได้"><span class="g-mark guest-mark" aria-hidden="true">${icon('user')}</span>Guest</button>`;
-const SIGN_IN_BTN_ONLY = `<button class="gate-google" data-action="sign-in"><span class="g-mark">${G_LOGO}</span><span class="g-label">Continue with Google</span><span class="g-arrow" aria-hidden="true">→</span></button>`;
-const SIGN_IN_BTN = SIGN_IN_BTN_ONLY + GUEST_BTN;
+const PLAIN = (act, label) => `<button type="button" class="gt-main plain" data-action="${act}">${label}</button>`;
+const GUEST_BTN = `<button type="button" class="gt-guest" data-action="guest">${icon('user')}<span>Continue as guest</span><small>View only</small></button>`;
+const SIGN_IN_BTN_ONLY = `<button type="button" class="gt-main" data-action="sign-in">${G_LOGO}<span>Continue with Google</span></button>`;
+const SIGN_IN_BTN = SIGN_IN_BTN_ONLY + GUEST_BTN, WELCOME = ['Welcome to ARIA', 'Meter readings, room bills and your robot in one place.'];
 const GATE_NOTES = {
   'signed-out': { text: 'Signed out', tone: 'good' },
   'signed-out-all': { text: 'Signed out on all devices', tone: 'good' },
-  'global-failed': { text: 'Signed out here only — other devices failed', tone: 'warn' },
+  'global-failed': { text: 'Signed out here only. Other devices failed.', tone: 'warn' },
   expired: { text: 'Session expired', tone: 'warn' },
 };
 
 async function startSignIn(btn) {
   sessionStorage.setItem('aria.fly', '1');   // กลับจาก Google แล้วเล่นอะนิเมชันโลโก้ (หน้าโหลดใหม่ทั้งหน้า จึงต้องจำไว้ข้าม reload)
   btn.disabled = true;
-  btn.innerHTML = '<span class="g-mark"><span class="spinner" aria-hidden="true"></span></span><span class="g-label">Redirecting…</span>';
+  btn.innerHTML = '<span class="gt-spin" aria-hidden="true"></span><span>Opening Google</span>'; flow?.wake(true);
   try { await api.signIn(); } catch (e) {
     btn.disabled = false;
     btn.outerHTML = SIGN_IN_BTN_ONLY;
-    const n = $('#gate-note'); n.textContent = 'Sign-in failed — try again'; n.className = 'gate-note bad'; n.hidden = false;
+    flow?.wake(false); gateNote('Sign-in failed. Try again.', 'bad');
   }
 }
 
 async function startGuest(btn) {
   btn.disabled = true;
-  btn.lastChild.textContent = 'Opening…';
+  btn.querySelector('span').textContent = 'Opening'; flow?.wake(true);
   try { await api.signInGuest(); sessionStorage.setItem('aria.fly', '1'); location.reload(); } catch (e) {
     btn.disabled = false; btn.outerHTML = GUEST_BTN;
-    const n = $('#gate-note');
-    n.textContent = /disabled/i.test(e.message) ? 'Guest access is turned off' : 'Guest sign-in failed — try again';
-    n.className = 'gate-note bad'; n.hidden = false;
+    flow?.wake(false); gateNote(/disabled/i.test(e.message) ? 'Guest access is turned off' : 'Guest sign-in failed. Try again.', 'bad');
   }
 }
 
@@ -1452,15 +1467,18 @@ function takeAuthError() {
   return { text: `Sign-in rejected: ${desc}`, tone: 'bad' };
 }
 
+// เน็ตสะดุดตอนเปิดหน้า: ลองซ้ำ 3 ครั้งก่อนยอมแพ้ · ยังไม่ได้ = หน้าบอกวิธีแก้ ไม่ปล่อยจอว่าง
+async function again(fn) { for (let i = 0; ; i++) { try { return await fn(); } catch (e) { if (i === 2) throw e; await new Promise(r => setTimeout(r, 700 * 2 ** i)); } } }
+const cantConnect = () => showGate('Can’t connect', 'The server didn’t answer. Check your internet connection.', PLAIN('reload', 'Try again'));
 async function boot() {
-  applyAccentAssets();
+  watchFrames();
   document.querySelectorAll('[data-icon]').forEach(n => { n.innerHTML = icon(n.dataset.icon); });
   const local = ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname);
   if (local && new URLSearchParams(location.search).has('mock')) {
-    api = (await import('./mock.js?v=w50')).createMockApi();
+    api = (await import('./mock.js?v=w51')).createMockApi();
   } else {
-    if (!window.supabase) return showGate('Failed to load', '', '<button class="gate-google plain" data-action="reload"><span>Reload</span></button>');
-    api = (await import('./api.js?v=w45')).createApi();
+    if (!window.supabase) return showGate('Failed to load', 'Check your internet connection, then reload.', PLAIN('reload', 'Reload'));
+    api = (await import('./api.js?v=w46')).createApi();
   }
   const urlError = takeAuthError();
   const flag = sessionStorage.getItem('aria.gate');
@@ -1470,21 +1488,23 @@ async function boot() {
   try { session = await api.session(); } catch (e) {
     if (/code verifier|pkce|invalid.*grant|expired/i.test(e.message)) {   // ลิงก์กลับจาก Google ใช้ซ้ำ/หมดอายุ
       history.replaceState(null, '', location.pathname);
-      return showGate('Welcome to ARIA', '', SIGN_IN_BTN, { text: 'Link expired — sign in again', tone: 'warn' });
+      return showGate(...WELCOME, SIGN_IN_BTN, { text: 'Link expired. Sign in again.', tone: 'warn' });
     }
-    return showGate('Can’t connect', '', '<button class="gate-google plain" data-action="reload"><span>Try again</span></button>');
+    return cantConnect();
   }
   if (!session) {
     api.onAuthChange((_ev, s) => { if (s) location.reload(); });   // ล็อกอินเสร็จในแท็บอื่น
-    return showGate('Welcome to ARIA', '', SIGN_IN_BTN, note);
+    return showGate(...WELCOME, SIGN_IN_BTN, note);
   }
   state.user = session.user;
   state.guest = session.user.is_anonymous === true;
   document.body.classList.toggle('guest', state.guest);
   // ล็อกอินได้ไม่พอ ต้องอยู่ใน owners (RLS บังคับอีกชั้น — ถึงข้ามหน้านี้ไปก็ไม่เห็นข้อมูล) · ผู้ชมข้ามได้ RLS ให้อ่านอย่างเดียว
-  if (!state.guest && !(await api.isOwner().catch(() => false))) {
-    return showGate('No access', session.user.email || '',
-      '<button class="gate-google plain" data-action="sign-out"><span>Use another account</span></button>');
+  let owner = state.guest;
+  if (!owner) { try { owner = await again(() => api.isOwner()); } catch { return cantConnect(); } }   // เน็ตหลุด ≠ ไม่มีสิทธิ์
+  if (!owner) {
+    return showGate('No access', `${session.user.email || 'This account'} isn’t an owner of this dorm.`,
+      PLAIN('sign-out', 'Use another account'));
   }
   // ออกจากระบบในแท็บอื่น / token ถูกเพิกถอน (ออกทุกอุปกรณ์จากเครื่องอื่น) → กลับหน้าเข้าสู่ระบบ
   api.onAuthChange(ev => {
@@ -1493,84 +1513,35 @@ async function boot() {
   if (location.search.includes('code=')) history.replaceState(null, '', location.pathname + (api.mock ? '?mock' : ''));
   const fly = sessionStorage.getItem('aria.fly') === '1' && !matchMedia('(prefers-reduced-motion: reduce)').matches;
   sessionStorage.removeItem('aria.fly');
-  if (fly) showGate('Welcome to ARIA', '', '', { text: 'Signed in', tone: 'good' });   // ฉากเริ่มของอะนิเมชัน = หน้าเข้าสู่ระบบ
-  const loading = reload().catch(e => toast(`โหลดข้อมูลไม่ได้: ${e.message}`, true));
-  // หลังบ้านใช้วอลเปเปอร์เดียวกับหน้าเข้าสู่ระบบ โทนมืด (ผู้ใช้สั่ง 29 ก.ย.) · ความละเอียดต่ำ + 30 fps เพราะเปิดตลอดเวลาทำงาน
-  appBg = createBackdrop($('#app-bg'), { tone: 1, scale: 0.35, fps: 30 });
+  if (fly) showGate(...WELCOME, '', { text: 'Signed in', tone: 'good' });   // ฉากเริ่มของอะนิเมชัน = หน้าเข้าสู่ระบบ
+  let dead = null; const loading = again(reload).then(() => { pollRobot(); }, e => { dead = e; });
   if (fly) {
-    await loading;
-    await new Promise(r => setTimeout(r, 800));   // ให้การ์ดเล่นท่าเข้าจนจบ + เห็นคำว่า Signed in แวบหนึ่ง
+    await loading; if (dead) return cantConnect();
+    await new Promise(r => setTimeout(r, 900));   // ให้ไฟหุ่นติดเต็ม + เห็นคำว่า Signed in แวบหนึ่ง
     await flyToApp();
   } else {
-    $('#gate').hidden = true;
-    gateBg?.stop(); gateBg = null;
+    $('#gate').hidden = true; flow?.stop(); flow = null;
     $('#app').hidden = false;
-    await loading;
+    await loading; if (dead) return cantConnect();
   }
 }
 
-// ───────── อะนิเมชันเปลี่ยนหน้า: โลโก้บนการ์ดเข้าสู่ระบบ → ที่อยู่ในหลังบ้าน (shared element) ─────────
-// 1) ข้อความ/ปุ่มบนการ์ดจางออก  2) โลโก้ลอยไปที่กล่องโลโก้ใน sidebar (จอคอม) หรือแถบบน (มือถือ) พร้อม crossfade เป็นแบบของปลายทาง
-// 3) ผ้าสว่างละลายเป็นผ้ามืด · sidebar เลื่อนเข้าจากซ้าย · แถบบนหล่นลง · เนื้อหาลอยขึ้น
-// ใช้แค่ transform/opacity/ขนาดของโลโก้ตัวเดียว · ลดการเคลื่อนไหว = ไม่เล่น (เช็คตอนเริ่มใน boot)
+// ───────── เข้าสู่ระบบแล้ว → หน้าหลัก: พุ่งเข้าหาดาวกลางโลโก้ ส่วนมืดของภาพละลายเห็นหุ่นข้างหลัง แล้วแผงค่อยไหลเข้ามา ─────────
+// ลดการเคลื่อนไหว = ไม่เล่น (เช็คตอนเริ่มใน boot)
 async function flyToApp() {
-  const gate = $('#gate'), app = $('#app');
-  const srcImg = gate.querySelector('.gate-logo');
-  const from = srcImg.getBoundingClientRect();
-  gate.classList.add('gate-leaving');                      // ลอยเป็นชั้นบนสุด fixed ทับหลังบ้าน
-  app.hidden = false;                                      // ต้องแสดงก่อนจึงวัดตำแหน่งปลายทางได้
-  const desktop = matchMedia('(min-width: 801px)').matches;
-  const target = desktop ? $('.brand-glass img') : $('.mobile-logo img');
-  const to = target.getBoundingClientRect();
-
-  // โลโก้บิน: กล่องเดียว มีรูปต้นทาง (โลโก้เต็ม) กับรูปปลายทาง (ตัวมาร์ค) ซ้อนกันแล้ว crossfade
-  const flyer = document.createElement('div');
-  flyer.className = 'logo-flyer';
-  flyer.innerHTML = `<img class="a" src="${srcImg.getAttribute('src')}" alt=""><img class="b" src="${target.getAttribute('src')}" alt="">`;
-  Object.assign(flyer.style, { left: `${from.left}px`, top: `${from.top}px`, width: `${from.width}px`, height: `${from.height}px` });
-  document.body.appendChild(flyer);
-  srcImg.style.visibility = 'hidden';
-  target.style.visibility = 'hidden';
-
-  const E = 'cubic-bezier(.65, 0, .35, 1)', OUT = 'cubic-bezier(.16, 1, .3, 1)';
-  const mine = [];                                         // เก็บเฉพาะอะนิเมชันที่สร้างเอง (ห้ามไปยกเลิกของ CSS เช่นแสงวาบ)
-  const run = (el, kf, o) => { if (!el) return Promise.resolve(); const an = el.animate(kf, { fill: 'both', ...o }); mine.push(an); return an.finished; };
-  const card = gate.querySelector('.gate-card');
-  const jobs = [];
-  // 1) ของบนการ์ด (ยกเว้นโลโก้) จางออก แล้วตัวการ์ดกระจกยุบหาย
-  [...card.children].filter(el => el !== srcImg).forEach((el, i) =>
-    jobs.push(run(el, [{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'translateY(-6px)' }], { duration: 260, delay: i * 30, easing: 'ease-out' })));
-  jobs.push(run(card, [{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'scale(.94)' }], { duration: 420, delay: 180, easing: E }));
-  // 2) โลโก้ลอย (ตำแหน่ง/ขนาดของกล่องเดียว) + crossfade ต้นทาง → ปลายทาง
-  jobs.push(run(flyer, [
-    { left: `${from.left}px`, top: `${from.top}px`, width: `${from.width}px`, height: `${from.height}px` },
-    { left: `${to.left}px`, top: `${to.top}px`, width: `${to.width}px`, height: `${to.height}px` },
-  ], { duration: 950, delay: 260, easing: E }));
-  jobs.push(run(flyer.querySelector('.a'), [{ opacity: 1 }, { opacity: 0 }], { duration: 500, delay: 560, easing: 'ease-in-out' }));
-  jobs.push(run(flyer.querySelector('.b'), [{ opacity: 0 }, { opacity: 1 }], { duration: 500, delay: 560, easing: 'ease-in-out' }));
-  // 3) ผ้าสว่างละลายเป็นผ้ามืด (หลังบ้านอยู่ใต้ชั้นนี้อยู่แล้ว)
-  jobs.push(run(gate, [{ opacity: 1 }, { opacity: 0 }], { duration: 700, delay: 420, easing: 'ease-in-out' }));
-  // หลังบ้านประกอบตัว
-  const sidebar = $('.sidebar'), topbar = $('.topbar');
-  if (desktop) {
-    jobs.push(run(sidebar, [{ opacity: 0, transform: 'translateX(-28px)' }, { opacity: 1, transform: 'none' }], { duration: 700, delay: 520, easing: OUT }));
-    jobs.push(run($('.brand-glass'), [{ opacity: 0, transform: 'scale(.9)' }, { opacity: 1, transform: 'none' }], { duration: 600, delay: 700, easing: OUT }));
-  } else {
-    jobs.push(run($('.side-nav'), [{ opacity: 0, transform: 'translateY(24px)' }, { opacity: 1, transform: 'none' }], { duration: 650, delay: 700, easing: OUT }));
-  }
-  jobs.push(run(topbar, [{ opacity: 0, transform: 'translateY(-18px)' }, { opacity: 1, transform: 'none' }], { duration: 650, delay: 620, easing: OUT }));
-  [...$('#page-content .page').children].slice(0, 6).forEach((el, i) =>
-    jobs.push(run(el, [{ opacity: 0, transform: 'translateY(22px)' }, { opacity: 1, transform: 'none' }], { duration: 700, delay: 760 + i * 70, easing: OUT })));
-
+  const gate = $('#gate');
+  gate.classList.add('leaving'); $('#app').hidden = false; render(); flow?.leave();
+  const E = 'cubic-bezier(.2, .7, .15, 1)', mine = [], jobs = [];
+  const run = (el, kf, o) => { if (!el) return; const an = el.animate(kf, { fill: 'both', easing: E, ...o }); mine.push(an); jobs.push(an.finished); };
+  const rise = (el, from, delay, duration = 1000) => run(el, [{ opacity: 0, filter: 'blur(12px)', ...from }, { opacity: 1, filter: 'blur(0px)', ...(from.translate ? { translate: '0 0' } : { transform: 'none' }) }], { duration, delay });
+  [...$('.gt-copy').children].forEach((el, i) => run(el, [{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'translateY(26px)' }], { duration: 360, delay: i * 40, easing: 'ease-in' }));
+  run($('.deck .display'), [{ transform: 'translate(-50%, -50%) scale(1.22)' }, { transform: 'translate(-50%, -50%) scale(1)' }], { duration: 1700 });
+  rise($('.topbar'), { transform: 'translateY(-14px)' }, 850); run($('.notch'), [{ opacity: 0 }, { opacity: 1 }], { duration: 700, delay: 950 });
+  rise($('.readings'), { translate: '-60px 0' }, 820); rise($('.systems'), { translate: '60px 0' }, 820); rise($('.consolebar'), { translate: '0 50px' }, 950);
+  run($('.below'), [{ opacity: 0 }, { opacity: 1 }], { duration: 600, delay: 1200 });
   await Promise.all(jobs);
-  // เก็บกวาด: คืนสภาพทุกอย่างให้เหมือนเข้าหน้าปกติ (ไม่ทิ้ง style/animation ค้าง)
-  target.style.visibility = '';
-  flyer.remove();
-  mine.forEach(an => an.cancel());
-  srcImg.style.visibility = '';
-  gate.classList.remove('gate-leaving');
-  gate.hidden = true;
-  gateBg?.stop(); gateBg = null;
+  mine.forEach(an => an.cancel());                         // คืนสภาพเหมือนเข้าหน้าปกติ
+  gate.classList.remove('leaving'); gate.hidden = true; flow?.stop(); flow = null;
 }
 
 boot();

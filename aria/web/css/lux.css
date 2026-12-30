@@ -1,0 +1,59 @@
+/* ARIA · ห้องโชว์ม่วงเข้ม (25 ธ.ค. 2026 · รอบ 3) — ชั้นบนสุด ทับ glass.css: โครงเว็บ แถบบน หน้าเข้าสู่ระบบ (หน้าข้อมูลอยู่ pages.css หน้าหลักอยู่ home.css)
+   ทุกหน้าอยู่ในห้องเดียวกัน: พื้นดำอมม่วง แสงม่วงส่องจากหลังหุ่น */
+:root { --acc: #a66bff; --acc-hi: #d9bcff; --acc-lo: #5a1fd1; --room: #04020a; --dock: 76px; --pad: 32px;
+  --ink: #f5f1ff; --muted: #b9add6; --faint: #b9aed6; --line: rgba(200, 175, 255, .11); --line-strong: rgba(200, 175, 255, .2);
+  /* แก้วแบบเดียวกับภาพโลโก้: ขอบคมสว่างข้างเดียว ด้านในเรืองนุ่ม อีกข้างกลืนหายไปในเงา */
+  --pane: radial-gradient(130% 90% at 0 0, rgba(178, 138, 255, .3), rgba(120, 80, 230, .09) 42%, transparent 66%) padding-box, radial-gradient(90% 70% at 100% 100%, rgba(104, 62, 240, .24), transparent 64%) padding-box, linear-gradient(rgba(13, 7, 32, .58), rgba(13, 7, 32, .58));
+  --edge: linear-gradient(135deg, #fbf6ff, rgba(196, 160, 255, .62) 13%, rgba(150, 110, 255, .1) 36%, rgba(150, 110, 255, .04) 64%, rgba(180, 140, 255, .34) 90%, rgba(226, 206, 255, .66));
+  --glass: var(--pane); --rim: var(--edge); --blur: blur(26px) saturate(150%); --lift: inset 22px 22px 54px -36px rgba(214, 184, 255, .62), 0 30px 70px rgba(2, 0, 10, .46); }
+body { background: radial-gradient(60% 520px at 50% -40px, #331a6e 0, #1a0c3d 38%, transparent 100%) no-repeat, var(--room); overflow-x: clip; }
+
+.main-area, .sidebar { text-shadow: none; }
+.app-shell { display: block; min-height: 100vh; }
+.main-area { display: block; min-width: 0; padding-bottom: calc(var(--dock) + 66px + env(safe-area-inset-bottom)); }
+.page { max-width: 1420px; margin: 0 auto; padding: 8px var(--pad) 0; }
+.card { border-radius: 36px; } .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.page .eyebrow { display: none; }
+.page-head h1 { font-size: 34px; font-weight: 500; letter-spacing: -.02em; }
+.btn.primary { background: linear-gradient(180deg, #8c4ff2, #6422dc); border: 0; color: #fff; box-shadow: 0 8px 24px rgba(124, 58, 237, .42), inset 0 1px 0 rgba(255, 255, 255, .38); }
+.btn.primary:hover:not(:disabled) { filter: brightness(1.1); }
+.modal-backdrop { background: rgba(4, 1, 12, .72); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
+
+/* ── แถบบน ── */
+.topbar, .topbar:is(*) { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 16px; height: 72px; max-width: 1420px; margin: 0 auto; padding: 0 var(--pad); background: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
+.topbar::before { position: fixed; inset: 0 0 auto; height: 88px; background: linear-gradient(180deg, rgba(8, 4, 20, .82), rgba(8, 4, 20, .5) 62%, transparent); opacity: 0; transition: opacity .25s; -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); }
+.scrolled .topbar::before { opacity: 1; }
+.top-left { grid-column: 1; grid-row: 1; display: flex; gap: 10px; align-items: baseline; font-size: 14px; white-space: nowrap; overflow: hidden; } .top-brand, .top-divider { display: none; } #top-page-name { font-size: 17px; font-weight: 600; color: #fff; } #top-dorm { color: var(--muted); overflow: hidden; text-overflow: ellipsis; }
+.mobile-logo { display: block; grid-column: 2; grid-row: 1; width: auto; height: 44px; background: none; overflow: visible; } .mobile-logo img { position: static; width: auto; height: 44px; max-width: none; mix-blend-mode: normal; filter: drop-shadow(0 0 18px rgba(166, 107, 255, .55)); }
+.top-right { grid-column: 3; grid-row: 1; justify-self: end; display: flex; align-items: center; gap: 10px; min-width: 0; } .topbar .cycle-nav .cycle-tag { white-space: nowrap; }
+.cycle-nav { background: rgba(160, 120, 255, .1); border-color: var(--line-strong); }
+button.avatar { background: linear-gradient(160deg, #b98bff, #5a1fd1); border: 0; box-shadow: 0 0 0 1px rgba(222, 202, 255, .5), 0 0 0 5px rgba(166, 107, 255, .14); }
+
+/* เมนูเก่าไม่แสดงแล้ว เหลือไว้เป็นที่เก็บหน้าปัจจุบันกับเลขรอยืนยันให้ js/notch.js อ่าน */
+.sidebar { display: none; }
+
+@media (max-width: 800px) {
+  :root { --pad: 16px; }
+  .topbar, .topbar:is(*) { height: 62px; grid-template-columns: auto minmax(0, 1fr); } .top-left { display: none; } .mobile-logo { grid-column: 1; height: 34px; } .mobile-logo img { height: 34px; } .top-right { grid-column: 2; }
+}
+
+/* ── หน้าเข้าสู่ระบบ: ภาพโลโก้แก้วเต็มจอ แสงไหล (js/flow.js) ปุ่มอยู่ใต้โลโก้ ── */
+.gt { position: fixed; inset: 0; z-index: 100; overflow: hidden auto; background: #07040f; color: var(--ink); } .gt.leaving { background: none; pointer-events: none; overflow: visible; }
+.gt-stage { position: fixed; inset: 0; } .fl { position: absolute; inset: 0; width: 100%; height: 100%; } img.fl { object-fit: cover; opacity: .7; } canvas.fl { visibility: hidden; } canvas.fl.on { visibility: visible; }
+.gt-copy { position: relative; box-sizing: border-box; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; min-height: 100vh; min-height: 100dvh; padding: 40px 24px max(7.5vh, calc(24px + env(safe-area-inset-bottom))); text-align: center; pointer-events: none; } .gt-copy > * { pointer-events: auto; }
+.gt h1 { margin: 0; font-size: clamp(30px, 3.4vw, 46px); line-height: 1.12; font-weight: 400; letter-spacing: -.03em; color: #fff; text-shadow: 0 0 34px rgba(160, 96, 255, .9); } .gt[data-home="1"] h1 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+#gate-text { margin: 10px 0 0; max-width: 32em; font-size: 18px; line-height: 1.5; color: #e4d9fb; text-shadow: 0 1px 16px #0a0220; text-wrap: balance; overflow-wrap: anywhere; } .gt [hidden] { display: none; }
+.gt-note { display: flex; align-items: center; gap: 11px; box-sizing: border-box; margin: 18px 0 0; min-height: 24px; font-size: 16px; font-weight: 500; --c: #d9bcff; color: var(--c); text-shadow: 0 1px 12px #0a0220; } .gt-note::before { content: ""; flex: none; width: 15px; height: 15px; background: var(--c); clip-path: polygon(50% 0, 59% 41%, 100% 50%, 59% 59%, 50% 100%, 41% 59%, 0 50%, 41% 41%); } .gt-note[data-tone=good] { --c: #8af7c8; } .gt-note[data-tone=warn] { --c: #ffd07e; } .gt-note[data-tone=bad] { --c: #ffb0bf; }
+.gt-copy::after { content: ""; height: 42px; } .gt-copy:has(.gt-note:not([hidden]))::after { height: 0; } .gt-copy:has(.gt-actions:empty)::after { height: 60px; }
+.gt-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 14px; margin-top: 24px; } .gt-actions:empty { margin: 0; }
+.gt-actions button { display: flex; align-items: center; justify-content: center; gap: 12px; min-height: 62px; padding: 0 34px; border: 1.5px solid transparent; border-radius: 99px; font: 500 17px/1 Anuphan, system-ui, sans-serif; cursor: pointer; transition: box-shadow .5s, transform .5s cubic-bezier(.2, 1.4, .4, 1), filter .3s; } .gt-actions button:hover:not(:disabled) { transform: translateY(-3px) scale(1.02); } .gt-actions button:active:not(:disabled) { transform: scale(.98); } .gt-actions button:disabled { cursor: progress; opacity: 1; filter: none; } .gt-actions button:focus-visible { outline: 2px solid #fff; outline-offset: 4px; }
+.gt-main { color: #1c0b45; background: radial-gradient(90% 120% at 22% 0, #fff, transparent 70%) padding-box, linear-gradient(100deg, #f3eaff, #c7a8ff) padding-box, linear-gradient(135deg, #fff, #b48cff) border-box; box-shadow: 0 0 54px -6px rgba(166, 107, 255, .8), inset 0 -10px 24px -10px rgba(124, 58, 237, .4); } .gt-main:hover, .gt-main:focus-visible, .gt-main:disabled { box-shadow: 0 0 90px 2px rgba(180, 124, 255, 1), inset 0 -10px 24px -10px rgba(124, 58, 237, .4); } .gt-main .g-logo { width: 22px; height: 22px; }
+.gt-guest { color: #f3ebff; background: var(--pane) padding-box, var(--edge) border-box; -webkit-backdrop-filter: blur(20px) saturate(140%); backdrop-filter: blur(20px) saturate(140%); box-shadow: var(--lift); } .gt-guest .ui-icon { width: 20px; height: 20px; } .gt-guest small { font-size: 14px; font-weight: 400; color: #cfc0ee; }
+.gt-spin { width: 20px; height: 20px; border-radius: 50%; border: 2.5px solid rgba(90, 31, 209, .25); border-top-color: #5a1fd1; animation: gt-spin .8s linear infinite; } @keyframes gt-spin { to { transform: rotate(1turn); } }
+@media (max-width: 640px) { .gt-actions { flex-direction: column; width: min(360px, 100%); } .gt-actions button { width: 100%; } #gate-text { font-size: 16.5px; } }
+@media (max-height: 520px) { .gt-copy { padding-bottom: 14px; } .gt-copy::after { height: 0; } .gt-actions { margin-top: 10px; } .gt-actions button { min-height: 50px; padding: 0 24px; font-size: 16px; } #gate-text { display: none; } .gt:not([data-home="1"]) #gate-text { display: block; margin-top: 4px; } }
+@media (prefers-reduced-motion: reduce) { .gt-spin { animation-duration: 2.4s; } }
+
+/* เครื่องช้าหรือจอสัมผัส: ไม่เบลอหลังแผง (งานหนักสุดของ GPU) */
+.lite .card, .lite .topbar .cycle-nav { -webkit-backdrop-filter: none; backdrop-filter: none; }
+@media (pointer: coarse) { .card { -webkit-backdrop-filter: none; backdrop-filter: none; } }

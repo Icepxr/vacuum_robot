@@ -1,0 +1,5 @@
+/* ฟอนต์หน้าขับ (Kanit · OFL 1.1 · fonts/OFL-Kanit.txt) อยู่บน Pi ไม่ต้องมีเน็ต */
+@font-face{font-family:Kanit;font-weight:400;unicode-range:U+0E00-0E7F;src:url(/static/fonts/kanit-thai-400.woff2) format('woff2');font-display:swap}
+@font-face{font-family:Kanit;font-weight:400;src:url(/static/fonts/kanit-latin-400.woff2) format('woff2');font-display:swap}
+@font-face{font-family:Kanit;font-weight:500;unicode-range:U+0E00-0E7F;src:url(/static/fonts/kanit-thai-500.woff2) format('woff2');font-display:swap}
+@font-face{font-family:Kanit;font-weight:500;src:url(/static/fonts/kanit-latin-500.woff2) format('woff2');font-display:swap}

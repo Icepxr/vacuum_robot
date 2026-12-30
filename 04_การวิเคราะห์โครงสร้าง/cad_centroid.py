@@ -67,7 +67,7 @@ def analyze(path):
 
 
 if __name__ == '__main__':
-    results = [analyze(ROOT / '05_CAD' / name) for name in ('Robot_lowerpart.stl', 'Robot_upperpart.stl')]
+    results = [analyze(ROOT / '05_CAD' / 'ARIA_001' / name) for name in ('Robot_lowerpart.stl', 'Robot_upperpart.stl')]
     output = ROOT / '04_การวิเคราะห์โครงสร้าง' / 'cad_centroid_results.json'
     output.write_text(json.dumps(results, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
     print(json.dumps(results, ensure_ascii=False, indent=2))

@@ -1,0 +1,19 @@
+# systemd unit — บอก ARIA ว่าหุ่นเปิดอยู่ทุก 20 วิ (beat.py) ให้ปุ่ม "เริ่มการทำงาน" บนเว็บรู้สถานะ
+# ติดตั้ง: sudo cp ~/mrc/systemd/mrc-beat.service /etc/systemd/system/ && sudo systemctl daemon-reload
+#          sudo systemctl enable --now mrc-beat          ดู log: journalctl -u mrc-beat -n 20
+[Unit]
+Description=MRC-001 heartbeat to ARIA every 20 s
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=uchida
+WorkingDirectory=/home/uchida/mrc
+Environment=MRC_DATA_DIR=/home/uchida/mrc/data
+Environment=ARIA_DEVICE_TOKEN_FILE=/etc/mrc/aria_device_token
+ExecStart=/home/uchida/mrc/.venv/bin/python /home/uchida/mrc/src/beat.py
+Restart=always
+RestartSec=10
+
+[Install]
+WantedBy=multi-user.target

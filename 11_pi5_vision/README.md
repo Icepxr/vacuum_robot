@@ -87,6 +87,10 @@ sudo cp systemd/mrc-web.service /etc/systemd/system/ && sudo systemctl enable --
 
 ทดสอบ view-state และสคริปต์ควบคุมจริงกับ DOM/WebSocket จำลอง (ไม่ต่อหุ่น): `node 11_pi5_vision/tests/test_drive_state.cjs` จาก root ของ repo
 
+## ลองหน้าขับโดยไม่มี Pi (Pi จำลอง)
+
+`bash 11_pi5_vision/tools/sim_pi.sh` จาก root ของ repo แล้วเปิด `http://localhost:8000/drive` · ใช้เซิร์ฟเวอร์และหน้าขับตัวจริง ส่วนกล้องและ ESP32 เป็นของปลอม คำสั่งที่หุ่นได้รับพิมพ์ในเทอร์มินัล กด Enter ให้ ESP32 เงียบเพื่อลองลิงก์หลุด · ข้อมูลอยู่ใน `data/sim` ไม่ขึ้นคลาวด์ · ไม่ได้ทดสอบ OCR กล้อง มอเตอร์ หรือจังหวะเวลาบนฮาร์ดแวร์จริง
+
 ## หา Pi ให้เจอ — ใช้ชื่อ ไม่ใช้ IP (17 ก.ย. 2026)
 
 Pi ต่อ **hotspot iPhone (`دياس`)** เป็นวงหลัก (autoconnect-priority 10 · Wi-Fi อาคาร `JumboPlus_ISB_1415` เป็นสำรอง priority 0)

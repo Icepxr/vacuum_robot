@@ -22,6 +22,8 @@
 
 ## ชุดควบคุมรวมอีกแบบที่กำลังทดลองในเครื่อง (`env:main`)
 
+> **30 ธ.ค. 2026:** `platformio.ini` ใน repo ยังไม่มี env `main` และ `servo_web_test` คำสั่งด้านล่างจึงยังรันไม่ได้ ต้องเพิ่ม env ก่อน · ขาจอของ `system_main` (38, 39, 40, 47) ชนกับผังขา R7_v2 ห้ามแฟลชลงบอร์ด R7_v2
+
 ```bash
 pio run -e main -t upload -t monitor
 ```
