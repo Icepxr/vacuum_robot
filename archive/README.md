@@ -6,5 +6,6 @@
 |---|---|---|---|
 | `firmware_wifi_test/main.cpp` + `secrets.h.example` | `src/` (env `wifi_test`) | ทดสอบ ESP32 ต่อ Wi-Fi (commit แรกๆ) | เฟิร์มแวร์ `robot` ไม่เปิด Wi-Fi — Pi เป็นคนต่อเน็ต ESP32 คุยกับ Pi ทาง UART เท่านั้น (software_architecture.md) · env `wifi_test` ถูกถอดออกจาก `platformio.ini` |
 | `pi5/oled_status.py` | `11_pi5_vision/src/` (`--oled`) | ขับจอ OLED SSD1306 I²C บน Pi 4 บรรทัด | จอจริงเป็น GC9A01 SPI ต่อกับ ESP32 (ไฟล์ 10 C32) — จอบน Pi ไม่มี · ถ้าวันหนึ่งใส่จอ I²C ที่ Pi ค่อยหยิบกลับ (ต้อง `pip install luma.oled`) |
+| `ARIA_หลังบ้าน_mockup/` (10 ไฟล์) | `01_เอกสารโครงการ/` | ภาพร่างหน้าเว็บหลังบ้าน (16 ก.ย.) | ทำเป็นเว็บจริงแล้วที่ `aria/web` · ไม่มีเอกสารอ้างถึง (ย้าย 25 ธ.ค. 2026) |
 
 วิธีหยิบกลับ: `git mv` กลับที่เดิม แล้วดู `git log --follow <ไฟล์>` ว่าตอนถอดออกแก้อะไรไปบ้าง
