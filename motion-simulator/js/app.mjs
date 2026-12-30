@@ -241,7 +241,7 @@ class CadPreview {
     try {
       this.meshes = [];
       const filename = part === 'lower' ? 'Robot_lowerpart.stl' : 'Robot_upperpart.stl';
-      const response = await fetch(`../05_CAD/${filename}`);
+      const response = await fetch(`../05_CAD/ARIA_001/${filename}`);
       if (!response.ok) throw new Error(`${response.status} ${filename}`);
       const buffer = await response.arrayBuffer();
       if (requestId !== this.requestId) return;

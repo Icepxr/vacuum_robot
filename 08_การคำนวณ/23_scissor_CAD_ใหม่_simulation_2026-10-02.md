@@ -2,9 +2,9 @@
 
 > เปลี่ยนเลขจาก 22 → 23 (2 ต.ค.) เพราะชนกับ `22_ทางเดินลมและแรงดูด_1มิติ.md` · เนื้อหาเดิมไม่แก้
 
-**ไฟล์ต้นทาง:** `05_CAD/scissorPart/assembly/arm assembly.f3z/.step/.stl` และ STL รายชิ้นทั้งหมด
-**สคริปต์:** `05_CAD/simulation/cad_mesh_audit.py`, `step_bom.py`, `scissor_full_sim.py`
-**ผลดิบ:** `05_CAD/simulation/results/`
+**ไฟล์ต้นทาง:** `05_CAD/ARIA_001/scissorPart/assembly/arm assembly.f3z/.step/.stl` และ STL รายชิ้นทั้งหมด
+**สคริปต์:** `05_CAD/ARIA_001/simulation/cad_mesh_audit.py`, `step_bom.py`, `scissor_full_sim.py`
+**ผลดิบ:** `05_CAD/ARIA_001/simulation/results/`
 **สถานะ:** ผลทั้งหมดเป็น **[คำนวณ]** จาก geometry ที่ export; ยังไม่มีผลใดเป็น **[วัดจริง]** และยังไม่ใช่ nonlinear/contact FEA
 
 ---
