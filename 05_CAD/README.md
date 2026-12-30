@@ -8,7 +8,7 @@
 
 | รุ่น | โฟลเดอร์หรือไฟล์ | สถานะ |
 |---|---|---|
-| **R7_v2** | [`ARIA_R7_v2/`](ARIA_R7_v2/README.md) | **ล่าสุด 28 ธ.ค. 2026** แก้เซนเซอร์และที่วางบอร์ดไฟ · มี STEP แล้ว ยังไม่มี `.SLDPRT` ของชิ้นที่แก้ |
+| **R7_v2** | [`ARIA_R7_v2/`](ARIA_R7_v2/README.md) | **ล่าสุด 28 ธ.ค. 2026** แก้เซนเซอร์และที่วางบอร์ดไฟ · `.SLDPRT` 89 ไฟล์อยู่บน Windows `E:\ARIA_V2_CAD\ARIA_R7_v2\CAD\` (ตรวจ 30 ธ.ค. 2026) |
 | R7 | [`ARIA_R7/`](ARIA_R7/README.md) | ฐานของ R7_v2 · `.SLDPRT` ครบ 92 ไฟล์ · กรรไกรสั้น 55 mm ประตูซ้ายขวา |
 | R6 | บนเครื่อง Windows `E:\ARIA_V2_CAD\ARIA_R5\ARIA_R6_CAD\` | แทนด้วย R7 |
 | R5 | [`ARIA_R2-R5_old/`](ARIA_R2-R5_old/) → `ARIA_Visor_R5/`, `ARIA_R5_Latest/`, `ARIA_R5_SolidWorks/`, `ARIA_R5_Exploded/`, `ARIA_R5_Engineering_A/`, `ARIA_R5_renders/` | แทนด้วย R7 · เก็บไว้เพราะภาพหุ่นบนเว็บ (`design/r5-turntable/`) ยังเรนเดอร์จาก `ARIA_Visor_R5` |
