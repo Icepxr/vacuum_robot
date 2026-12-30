@@ -1,0 +1,18 @@
+[Unit]
+Description=MRC-001 Raspberry Pi web and UART gateway
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=pi
+WorkingDirectory=/home/pi/vacuum_robot/11_pi5_vision
+Environment=MRC_SERIAL_PORT=/dev/serial0
+Environment=MRC_WIFI_INTERFACE=wlan0
+Environment=MRC_WEB_PORT=8000
+ExecStart=/home/pi/vacuum_robot/11_pi5_vision/.venv/bin/uvicorn control_app.app:app --host 0.0.0.0 --port 8000
+Restart=always
+RestartSec=2
+
+[Install]
+WantedBy=multi-user.target
