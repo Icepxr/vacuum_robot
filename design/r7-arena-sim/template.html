@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="th"><head><meta charset="utf-8"><title>สนามจำลอง R7_v2</title>
+<meta name="claude:search" content="Top-down playback of a simulated 3-minute robot mission on an L-shaped field with black tape, trash and six meters. Play, pause or scrub time and switch between two sweeping routes to compare coverage and time. Robot arena simulator, path replay.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;600;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f4f1ea,#17181b);--ink:light-dark(#17181b,#f1eee7);--mute:light-dark(#5d5a53,#aaa69d);--line:light-dark(#17181b,#f1eee7);--blue:light-dark(#1638c8,#8ea4ff);--sw:light-dark(#ffc933,#c08d00)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 'IBM Plex Sans Thai',system-ui,sans-serif;overflow-x:clip}
+main{max-width:1180px;margin:auto;padding:24px 16px 48px}
+h1{font-size:clamp(28px,4.6vw,44px);line-height:1.2;margin:0 0 8px;font-weight:700}
+h2{font-size:22px;margin:36px 0 8px}p{max-width:68ch;margin:0 0 12px}
+.app{display:grid;grid-template-columns:minmax(0,1.9fr) minmax(0,1fr);gap:20px;margin-top:16px;align-items:start}
+canvas{width:100%;display:block;border-radius:6px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0}
+button{font:600 16px/1 inherit;font-family:inherit;min-height:44px;padding:0 16px;border:2px solid var(--line);background:none;color:inherit;border-radius:6px;cursor:pointer}
+button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+input[type=range]{flex:1 1 180px;height:44px;accent-color:var(--blue)}
+dl{display:grid;grid-template-columns:1fr 1fr;gap:12px 16px;margin:0}dt{font-size:14px;color:var(--mute)}dd{margin:0;font-size:30px;font-weight:700;line-height:1.15;font-variant-numeric:tabular-nums}
+#now{font-weight:600;min-height:52px;margin-top:16px}
+table{border-collapse:collapse;width:100%;max-width:760px}th,td{text-align:left;padding:10px 12px 10px 0;border-bottom:1px solid var(--mute);vertical-align:top}td{font-variant-numeric:tabular-nums}
+ul{padding-left:20px;max-width:70ch}li{margin:6px 0}
+@media(max-width:620px){.app{grid-template-columns:minmax(0,1fr)}table{font-size:14px}dl{grid-template-columns:repeat(4,minmax(0,1fr))}dd{font-size:21px}dt{font-size:13px}}
+</style></head><body><main>
+<h1>หวีสองทิศกวาดได้ 86% ใน 153 วินาที</h1>
+<p>ภาพจำลองจากด้านบน สีเหลืองคือพื้นที่แปรงผ่านแล้ว เป็นผลบนคอม ยังไม่ใช่ผลจากหุ่นจริง</p>
+<div class="app"><div>
+<canvas id="c" role="img" aria-label="สนามรูปตัว L มองจากด้านบน พร้อมหุ่นและแนวที่กวาด"></canvas>
+<div class="row"><button id="play">เล่น</button><input id="t" type="range" min="0" value="0" aria-label="เวลา"><button id="sp" aria-label="ความเร็วการเล่น">×8</button></div>
+</div><div>
+<div class="row" id="routes" style="margin-top:0"></div>
+<dl><div><dt>เวลา (วินาที)</dt><dd id="v1"></dd></div><div><dt>กวาดแล้ว</dt><dd id="v2"></dd></div><div><dt>ขยะที่ผ่าน</dt><dd id="v3"></dd></div><div><dt>มิเตอร์</dt><dd id="v4"></dd></div></dl>
+<div id="now" aria-live="off"></div>
+</div></div>
+<h2>เมื่อหุ่นวิ่งเพี้ยน แบบใหม่แทบไม่แตะเทป</h2>
+<p>สุ่มความเพี้ยน 200 รอบต่อเส้นทาง เช่น วางหุ่นผิด 10 มม. กับ 1° และนับล้อผิด 1% (ค่า 1σ เป็นการประมาณ)</p>
+<table><thead><tr><th>ผล</th><th>ไปแล้วกลับลำ</th><th>หวีสองทิศ</th></tr></thead><tbody>
+<tr><td>ไม่แตะเทปเลย</td><td>55 จาก 200</td><td><b>199 จาก 200</b></td></tr>
+<tr><td>เล็งมิเตอร์ครบ 6 ตัว</td><td>97 จาก 200</td><td><b>192 จาก 200</b></td></tr>
+<tr><td>กวาดเฉลี่ย</td><td>62%</td><td><b>86%</b></td></tr>
+<tr><td>ไม่แตะเทป เมื่อเพี้ยนสองเท่า</td><td>19 จาก 200</td><td><b>164 จาก 200</b></td></tr></tbody></table>
+<h2>สิ่งที่ภาพจำลองยังบอกไม่ได้</h2>
+<ul><li>แปรงผ่านขยะแล้วดูดขึ้นจริงไหม ที่นี่นับว่าเก็บได้ทุกชิ้นที่แปรงผ่าน</li>
+<li>อ่านตัวเลขออกไหม ที่นี่ตรวจแค่ว่าหุ่นนิ่งและเล็งถูกระยะ มิเตอร์ไฟตัวริมต้องมองเฉียงราว 26°</li>
+<li>จุดเริ่มต้นจริง ที่นี่สมมติว่าเริ่มในส่วนต่อ หันหากำแพงมิเตอร์ไฟ</li>
+<li>หน้าหุ่นยื่นข้ามเทปราว 34 มม. โดยไม่แตะ ถ้ากติกานับว่าผิด ต้องเปลี่ยนวิธีใช้เซนเซอร์เทป</li>
+<li>เส้นทาง "ไปแล้วกลับลำ" เขียนไว้เทียบ ยังปรับให้ดีกว่านี้ได้</li></ul>
+</main><script>{
+const D=/*DATA*/;
+const $=i=>document.getElementById(i),c=$('c'),g=c.getContext('2d'),off=document.createElement('canvas'),names=Object.keys(D).reverse();
+const X0=-170,Y1=1240,W0=2840,H0=2340,M={W1:[1100,-100],W2:[90,1130],W3:[1085,1105],E1:[1750,-987],E2:[2000,-987],E3:[2250,-987]};
+let cur=names[0],T=0,on=false,speed=8,last=0,k=1,upto=0,got=new Set(),cov=0;
+const grid=new Uint8Array(248*98),B=[197.26,-140,214.54,62];
+const css=v=>{const e=document.createElement('i');e.style.color=`var(${v})`;document.body.append(e);const r=getComputedStyle(e).color;e.remove();return r};
+const px=x=>(x-X0)*k,py=y=>(Y1-y)*k;
+const at=(p,a,b)=>[p[1]+a*Math.cos(p[3])-b*Math.sin(p[3]),p[2]+a*Math.sin(p[3])+b*Math.cos(p[3])];
+function wipe(){upto=0;cov=0;got.clear();grid.fill(0);off.getContext('2d').clearRect(0,0,off.width,off.height)}
+function paint(n){const P=D[cur].path,o=off.getContext('2d');o.fillStyle=css('--sw');
+ for(;upto<n;upto++){const a=P[upto],b=P[upto+1];if(!b||!b[4]||(b[1]-a[1])*Math.cos(a[3])+(b[2]-a[2])*Math.sin(a[3])<.5)continue;
+  const q=[at(a,B[0],B[1]),at(a,B[0],B[3]),at(b,B[2],B[3]),at(b,B[2],B[1])];o.beginPath();q.forEach((v,i)=>o[i?'lineTo':'moveTo'](px(v[0]),py(v[1])));o.fill();
+  for(let s=0;s<=6;s++){const f=s/6,p=[0,a[1]+(b[1]-a[1])*f,a[2]+(b[2]-a[2])*f,a[3]+(b[3]-a[3])*f];for(let y=B[1];y<=B[3];y+=5){for(const x of[B[0],B[2]]){const[u,v]=at(p,x,y),i=Math.floor((u-12.5)/10),j=Math.floor((v-12.5)/10);if(i>=0&&i<248&&j>=0&&j<98&&!grid[i+248*j]){grid[i+248*j]=1;cov++}}}}
+  D[cur].pile.forEach((z,i)=>{const dx=z[0]-b[1],dy=z[1]-b[2],f=dx*Math.cos(b[3])+dy*Math.sin(b[3]),l=-dx*Math.sin(b[3])+dy*Math.cos(b[3]);if(f>B[0]-40&&f<B[2]+8&&l>=B[1]&&l<=B[3])got.add(i)})}}
+function draw(){const R=D[cur],P=R.path,end=P[P.length-1][0];T=Math.min(T,end);let n=Math.min(P.length-1,Math.round(T*10));if(n<upto)wipe();paint(n);const p=P[n],done=T>=end-.05;
+ g.clearRect(0,0,c.width,c.height);g.fillStyle='#d9d4c9';g.fillRect(0,0,c.width,c.height);
+ g.fillStyle='#8f8a80';g.fillRect(px(1450),py(-1000),1150*k,60*k);
+ g.drawImage(off,0,0);
+ g.strokeStyle='#111';g.lineWidth=25*k;g.lineJoin='miter';g.beginPath();[[1500,-1000],[1500,0],[0,0],[0,1000],[2500,1000],[2500,-1000]].forEach((v,i)=>g[i?'lineTo':'moveTo'](px(v[0]),py(v[1])));g.stroke();
+ R.pile.forEach((z,i)=>{if(got.has(i))return;g.fillStyle='#c22f1c';g.beginPath();g.arc(px(z[0]),py(z[1]),Math.max(2.6,10*k),0,7);g.fill()});
+ for(const m in M){const[x,y]=M[m],ok=R.shots[m]&&T>=R.shots[m][0];g.fillStyle=ok?'#0d7a43':'#1638c8';g.beginPath();m[0]=='W'?g.arc(px(x),py(y),58*k,0,7):g.rect(px(x-55),py(y+35),110*k,75*k);g.fill();g.fillStyle='#fff';g.font=`600 ${Math.max(10,46*k)}px 'IBM Plex Sans Thai',sans-serif`;g.textAlign='center';g.textBaseline='middle';g.fillText(ok?'✓':m,px(x),py(y))}
+ g.strokeStyle='#1638c8';g.lineWidth=Math.max(1,5*k);g.beginPath();for(let i=0;i<=n;i+=3)g[i?'lineTo':'moveTo'](px(P[i][1]),py(P[i][2]));g.stroke();
+ g.save();g.translate(px(p[1]),py(p[2]));g.rotate(-p[3]);g.scale(k,-k);g.fillStyle='#2b2d33';for(const s of[-1,1])g.fillRect(-43,s>0?127:-157,87,30);
+ g.fillStyle='#fbfaf7ee';g.strokeStyle='#17181b';g.lineWidth=7;g.beginPath();g.roundRect(-115,-130,390,260,24);g.fill();g.stroke();
+ g.fillStyle=p[4]?'#ffb300':'#9a958a';g.fillRect(B[0]-12,B[1]+10,40,182);g.fillStyle='#1638c8';g.beginPath();g.moveTo(150,-35);g.lineTo(150,35);g.lineTo(188,0);g.fill();g.restore();
+ $('v1').textContent=T.toFixed(0);$('v2').textContent=Math.round((done?R.cover:Math.min(R.cover,cov/248/98))*100)+'%';$('v3').textContent=got.size+'/30';$('v4').textContent=Object.values(R.shots).filter(s=>s[0]<=T).length+'/6';
+ $('now').textContent=done?'จบภารกิจ':'กำลังทำ: '+(R.steps.filter(s=>s[0]<=T).pop()||['','เริ่ม'])[1];$('t').max=end;$('t').step=.1;$('t').value=T}
+function size(){const w=c.clientWidth,d=Math.min(2,devicePixelRatio||1);c.width=off.width=w*d;k=c.width/W0;c.height=off.height=H0*k;c.style.height=H0/W0*w+'px';wipe();draw()}
+function loop(t){if(!on)return;T+=Math.min(.1,(t-last)/1000)*speed;last=t;draw();if(T>=D[cur].path.at(-1)[0])stop();else requestAnimationFrame(loop)}
+function stop(){on=false;$('play').textContent='เล่น'}
+$('play').onclick=()=>{if(on)return stop();if(T>=D[cur].path.at(-1)[0]-.1)T=0;on=true;$('play').textContent='หยุด';last=performance.now();requestAnimationFrame(loop)};
+$('sp').onclick=()=>{speed=speed==8?20:speed==20?1:8;$('sp').textContent='×'+speed};
+$('t').oninput=e=>{stop();T=+e.target.value;draw()};
+names.forEach((n,i)=>{const b=document.createElement('button');b.id='r'+i;b.textContent=n;b.onclick=()=>{cur=n;wipe();draw();mark()};$('routes').append(b)});
+const mark=()=>names.forEach((n,i)=>$('r'+i).setAttribute('aria-pressed',n==cur));mark();
+T=75;const ro=new ResizeObserver(size);ro.observe(c.parentElement);
+new MutationObserver(size).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+}</script></body></html>
